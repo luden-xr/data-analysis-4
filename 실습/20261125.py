@@ -564,11 +564,51 @@ print("=" * 60)
 print("[실습 7] 빈 칸이 섞인 열에서 평균 내기")
 
 # TODO ① 그냥 평균을 내 보고, 터지는 오류를 try / except 로 받아 찍으세요
+try:
+    op = [float(row[4]) for row in rows]
+    print(sum(op))
+except ValueError as e:
+    print("ValueError:", e)
 # TODO ② 빈 칸을 건너뛰고 평균을 내고, 개수와 평균을 같이 찍으세요
+blank = 0
+pure = []
+for row in rows:
+    if row[4] == "":
+        blank += 1
+    elif row[4] != "":
+        pure.append(row[4])
+if blank > 0:
+    pure_x = sum([float(row) for row in pure])
+    print(
+        "빈 칸의 개수:",
+        blank,
+        "개 수:",
+        len(pure),
+        "빈 칸 없는 평균:",
+        round((pure_x / len(pure)), 2),
+    )
 # TODO ③ 빈 칸을 0.0 으로 채우고 평균을 내고, 개수와 평균을 같이 찍으세요
+all = []
+for row in rows:
+    if row[4] == "":
+        all.append(0.0)
+    elif row[4] != "":
+        all.append(row[4])
+all_s = sum(float(row) for row in all)
+print("총 개수:", len(all), "평균:", round((all_s / len(all)), 2))
 # TODO ④ 두 평균의 차이와 검산 두 줄을 찍으세요
-
-
+print("두 평균의 차이:", round((pure_x / len(pure)), 2) - round((all_s / len(all)), 2))
+print("검산1:", blank, "+", len(pure), "=", len(rows))
+print(
+    "검산2:",
+    round((pure_x / len(pure)), 2),
+    "x",
+    "6",
+    "/",
+    len(rows),
+    "=",
+    round((pure_x / len(pure)), 2) - round((all_s / len(all)), 2),
+)
 # =====================================================================
 # 실습 8 — 세 줄 보고서
 # =====================================================================
@@ -604,6 +644,16 @@ print("=" * 60)
 print("[실습 8] 세 줄 보고서")
 
 # TODO ①~⑤ 다섯 줄을 f-string 으로 찍으세요
-
+print(
+    f"소입로온도1존 {len(z1)}건의 평균은 {round(temp1_avg,2)}, 흔들림은 {round(temp1_spread, 2)} 입니다."
+)
+print(
+    f'result 이상 {len([row for row in r if row[7] == "이상"])}건의 온도 평균은 {stat([float(row[1]) for row in rows if row[7] == "이상"])["평균"]},정상 {len([row for row in r if row[7] == "정상"])}건은 {stat([float(row[1]) for row in rows if row[7] == "정상"])["평균"]}'
+)
+print(
+    f"단 이상 표본이 {len([row for row in r if row[7] == "이상"])}건으로 적어 평균의 안정성은 낮습니다."
+)
+print(f"OP값은 빈 칸 {blank}개를 건너뛰고  {len(pure)}건으로 평균을 냈습니다.")
+print(f"OP값이 무엇인지는 확인하지 못했습니다.")
 print("=" * 60)
 print("실습 8개 끝. 수고하셨습니다.")
