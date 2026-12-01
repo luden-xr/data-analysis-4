@@ -165,8 +165,29 @@ print("=" * 60)
 print("[실습 2] 자료형 함정 두 개를 진짜 데이터에서")
 
 # TODO ① 판정을 정수(lab_i)로 바꾸고 전·후의 앞 5개와 dtype 을 찍으세요
+lab = np.loadtxt(WELD, skiprows=1, delimiter=",", usecols=5, encoding="utf-8-sig")
+lab_i = lab.astype(int)
+print("정수로 바꾸기전 앞 5개:", lab[:5], lab.dtype)
+print("정수로 바꾸고 앞 5개:", lab_i[:5], lab_i.dtype)
 # TODO ② kc 를 만들고 버림·반올림 앞 5개, 다른 칸 수, 세 평균을 찍으세요
+# 통전전류(3번 열)를 1000 으로 나눈 값(kc)을 만들어 앞 5개를 찍으세요.
+kc = np.loadtxt(WELD, skiprows=1, delimiter=",", usecols=3, encoding="utf-8-sig")
+kc_i = kc.astype(int) / 1000
+x = kc_i
+y = np.floor(kc_i)
+z = np.round(kc_i)
+print("kc의 앞 5개:", kc_i[:5], "평균:", np.mean(x))
+print("kc의 버림 앞 5개:", np.floor(kc_i)[:5], "평균:", round(np.mean(y), 2))
+print("kc의 반올림 앞 5개:", np.round(kc_i)[:5], "평균:", round(np.mean(z), 2))
+
+print("다른 칸 수:", (y != z).sum(), "개")
 # TODO ③ np.arange 그릇과 np.zeros 그릇에 kc[0] 을 넣고 찍으세요
+zero = np.zeros(3)
+zero[0] = kc[0]
+print(zero)
+arange = np.arange(0, 3)
+arange[0] = y[0]
+print(arange)
 
 
 # =====================================================================
@@ -212,12 +233,31 @@ print("[실습 2] 자료형 함정 두 개를 진짜 데이터에서")
 
 print("=" * 60)
 print("[실습 3] 칸 꺼내기와 모양 바꾸기")
-
+weld = np.loadtxt(WELD, skiprows=1, delimiter=",", encoding="utf-8-sig")
 # TODO ① 첫 줄·마지막 줄·첫 줄 가압력·가압력 앞 5개·40줄마다 한 줄을 찍으세요
+print("첫 줄:", weld[0, :], "마지막 줄:", weld[-1, :])
+print("첫 줄 가압력:", weld[:, 4][0])
+print("가압력 앞 5줄:", weld[:, 4][:5])
+print(weld[:, 4].size)
+print(
+    weld[:, 4][np.arange(0, weld[:, 4].size, 40)],
+    "몇 번째 인가?",
+    np.arange(0, weld[:, 4].size, 40),
+)
 # TODO ② 판정을 18 x 9 로 접어 찍고, 펼쳐서 원본과 같은지 찍으세요
+lab_re = lab_i.reshape(18, -1)
+if (lab_re.flatten() == lab_i).all:
+    print("똑같다!")
 # TODO ③ 오류 두 개를 받아 찍고, weld[150:200] 의 shape 를 찍으세요
-
-
+try:
+    print(weld[:, 162])
+except IndexError as e:
+    print("IndexError :", e)
+try:
+    weld.reshape(16, 10)
+except ValueError as e:
+    print("ValueError :", e)
+print(weld[150:200].shape)
 # =====================================================================
 # 실습 4 — 브로드캐스팅으로 자 하나에 올리기
 # =====================================================================
@@ -262,8 +302,24 @@ print("=" * 60)
 print("[실습 4] 브로드캐스팅으로 자 하나에 올리기")
 
 # TODO ① 통전전류를 0~1 로 옮기고 앞 5개·최소·최대·개수를 찍으세요
+tc = weld[:, 3]
+tc_max = weld[:, 3].max()
+tc_min = weld[:, 3].min()
+tc_n = (weld[:, 3] - tc_min) / (tc_max - tc_min)
+print(weld[:, 3][:5], "----->", np.round(tc_n[:5], 2))
+print("최소:", tc_min, "최대:", tc_max, "개수:", tc_n.size)
 # TODO ② 표준화한 z 를 만들고 앞 5개와 z 의 평균·표준편차를 찍으세요
+z = (tc - tc.mean()) / tc.std()
+print("앞 5개:", z[:5], "z 평균:", round(z.mean(), 2), "z 표준편차:", z.std())
 # TODO ③ 흔들림을 한 줄로 내고 표준편차와 나란히 찍으세요
+# sum([abs(t - sum(list_1) / len(list_1)) for t in list_1])
+# / len([abs(t - sum(list_1) / len(list_1)) for t in list_1]),
+print(
+    "흔들림:",
+    round(abs(tc - tc.mean()).sum() / tc.size, 2),
+    "표준편차:",
+    round(tc.std(), 2),
+)
 
 
 # =====================================================================
@@ -315,12 +371,45 @@ print("[실습 4] 브로드캐스팅으로 자 하나에 올리기")
 
 print("=" * 60)
 print("[실습 5] 라벨을 보지 않고 수상한 줄 찾기")
-
+#  판정 칸(누군가 적어 준 정답)을 ★쓰지 않고 통전전류 z 만으로 수상한 줄을 찾습니다.
+# #        생각은 한 줄입니다 — "평균에서 표준편차 k 개보다 멀면 수상하다"
 # TODO ① k = 2, 3 으로 건수·줄 번호·불량/정상 건수·잡은 비율을 찍으세요
+tc_i = tc.astype(int)
+print(tc_i.size)
+for k in (2, 3):
+    print(
+        k,
+        "초과:",
+        len(np.where(abs(tc_i - tc_i.mean()) > k * tc_i.std())[0]),
+        "개",
+        np.where(abs(tc_i - tc_i.mean()) > k * tc_i.std())[0][0],
+        "~",
+        np.where(abs(tc_i - tc_i.mean()) > k * tc_i.std())[0][-1],
+        "번",
+        "불량:",
+        len(np.where(abs(tc_i - tc_i.mean()) > k * tc_i.std())[0]),
+        "/",
+        "정상:",
+        len(np.where(abs(tc_i - tc_i.mean()) < k * tc_i.std())[0])
+        - len(np.where(abs(tc_i - tc_i.mean()) < k * tc_i.std())[0]),
+        "비율",
+        (
+            len(np.where(abs(tc_i - tc_i.mean()) > k * tc_i.std())[0])
+            / len(np.where(abs(tc_i - tc_i.mean()) > 2 * tc_i.std())[0])
+        )
+        * 100,
+        "%",
+    )
 # TODO ② k = 2 로 잡힌 줄을 통째로 꺼내 앞 3줄을 찍으세요
+x = np.where(abs(tc_i - tc_i.mean()) > 2 * tc_i.std())[0]
+print(weld[x][:3])
 # TODO ③ 잡힌 줄과 나머지 줄의 가압력 평균, 줄 수 검산을 찍으세요
-
-
+pred = abs(tc_i - tc_i.mean()) > 2 * tc_i.std()
+print("잡힌 줄의 평균:", np.mean(weld[pred][:, 4]))
+print("나머지 줄의 평균", round(np.mean(weld[~pred][:, 4]), 2))
+print(
+    "검산!:", weld[pred][:, 4].size, "+", weld[~pred][:, 4].size, "=", weld[:, 4].size
+)
 # =====================================================================
 # 실습 6 — 평균과 중앙값, 표준편차 두 개
 # =====================================================================
@@ -373,11 +462,47 @@ print("[실습 5] 라벨을 보지 않고 수상한 줄 찾기")
 print("=" * 60)
 print("[실습 6] 평균과 중앙값, 표준편차 두 개")
 
-# TODO ① 다섯 열의 평균·중앙값·표준편차·최소·최대를 한 줄씩 찍으세요
-# TODO ② 가압력의 평균·중앙값, 작은 쪽·큰 쪽 5개, 평균보다 큰·작은 줄 수를 찍으세요
-# TODO ③ 가압력 표준편차를 두 가지로 찍으세요
-# TODO ④ 정상 줄만 골라 가압력 평균과 중앙값을 찍으세요
 
+# TODO ① 다섯 열의 평균·중앙값·표준편차·최소·최대를 한 줄씩 찍으세요
+def stat(x):
+    """열의 평균, 중앙값, 표준편차, 최대, 최소 출력함수"""
+    col = weld[:, x]
+    return print(
+        f"{head[x]}의 평균:{round(np.mean(col),2)} / 중앙값: {np.median(col)} / 표준편차: {round(col.std(),2)} / 최대:{np.max(col)} / 최소:{np.min(col)}"
+    )
+
+
+for i in range(0, 6):
+    stat(i)
+
+
+# TODO ② 가압력의 평균·중앙값, 작은 쪽 큰 쪽 5개, 평균보다 큰·작은 줄 수를 찍으세요
+def stat_1(x):
+    """열의 평균, 중앙값 출력함수"""
+    col = weld[:, x]
+    return print(f"{head[x]}의 평균:{round(np.mean(col),2)} / 중앙값: {np.median(col)}")
+
+
+stat_1(4)
+print("가압력의 작은쪽 5개 :", np.sort(weld[:, 4])[:5])
+print("가압력의 큰쪽 5개 :", np.sort(weld[:, 4])[-5:])
+print(
+    "가압력의 평균보다 큰 줄 개수:", len(weld[:, 4][weld[:, 4] > np.mean(weld[:, 4])])
+)
+print(
+    "가압력의 평균보다 작은 줄 개수:", len(weld[:, 4][weld[:, 4] < np.mean(weld[:, 4])])
+)
+
+# TODO ③ 가압력 표준편차를 두 가지로 찍으세요
+print(
+    "가압력 표준편차 ver1:",
+    weld[:, 4].std(),
+    "가압력 표준편차 ver2:",
+    weld[:, 4].std(ddof=1),
+)
+# TODO ④ 정상 줄만 골라 가압력 평균과 중앙값을 찍으세요
+print("정상 줄 평균:", round(weld[:, 4][weld[:, 5] == 1].mean(), 2))
+print("정상 줄 중앙값:", round(np.median(weld[:, 4][weld[:, 5] == 1]), 2))
 
 # =====================================================================
 # 실습 7 — axis 로 방향 정하기   ★오늘의 핵심
@@ -432,7 +557,16 @@ print("=" * 60)
 print("[실습 7] axis 로 방향 정하기")
 
 # TODO ① axis=0, axis=1 평균의 개수와 값을 찍으세요
+col_m = weld.mean(axis=0)
+row_m = weld.mean(axis=1)
+print(weld[0:][0])
+print("axis=0의 평균과 개수:", np.round(col_m, 2), col_m.size)
+print("axis=1의 평균과 개수:", np.round(row_m, 2), row_m.size)
 # TODO ② 첫 줄로 손 검산을 찍으세요
+if (weld[0:][0].sum() / 5) == row_m[0]:
+    print("검산 했더니 맞아요")
+else:
+    print("다시해보기")
 # TODO ③ 정상·불량 줄의 열별 평균과 차이를 한 줄씩 찍으세요
 # TODO ④ bad 를 18 x 9 로 접어 axis=1, axis=0 으로 각각 세고 합을 찍으세요
 
