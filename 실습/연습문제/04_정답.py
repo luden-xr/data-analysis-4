@@ -35,47 +35,23 @@ two = small[["오일온도"]]
 print(type(one).__name__, one.shape)
 print(type(two).__name__, two.shape)
 
-# ---- 문제 3 [초급] 글자 열 세기
+# ---- 문제 3 [중급] 세미콜론 파일 골라 읽기
 print("[문제 3]")
-df = pd.read_csv(COMP, encoding="utf-8-sig")
-print(df["가동상태"].value_counts().to_string())
-print(df["가동상태"].nunique())
-
-# ---- 문제 4 [중급] 세미콜론 파일 골라 읽기
-print("[문제 4]")
 semi = pd.read_csv(SEMI, encoding="utf-8-sig", sep=";",
                    usecols=["측정시각", "오일온도", "모터전류"], index_col="측정시각")
 print(semi.shape)
 print(semi.head(3))
 
-# ---- 문제 5 [중급] 빈 칸의 분모
-print("[문제 5]")
+# ---- 문제 4 [중급] 빈 칸의 분모
+print("[문제 4]")
 df = pd.read_csv(COMP, encoding="utf-8-sig")
 print(df.isna().sum().to_string())
 print(len(df), df["오일온도"].count(), "%.4f" % df["오일온도"].mean())
 
-# ---- 문제 6 [중급] 평균과 중앙값
-print("[문제 6]")
-amp = pd.read_csv(COMP, encoding="utf-8-sig")["모터전류"]
-print("%.4f %.2f %.1f" % (amp.mean(), amp.median(), amp.mean() / amp.median()))
-
-# ---- 문제 7 [고급] 시각을 시간으로 읽기
-print("[문제 7]")
+# ---- 문제 5 [고급] 시각을 시간으로 읽기
+print("[문제 5]")
 timed = pd.read_csv(COMP, encoding="utf-8-sig", parse_dates=["측정시각"])
 t = timed["측정시각"]
 print(t.min())
 print(t.max())
 print(t.max() - t.min())
-
-# ---- 문제 8 [고급] 0/1 신호 요약
-print("[문제 8]")
-digi = pd.read_csv(DIGI, encoding="utf-8-sig")
-for c in ["압축기", "타워", "저압스위치"]:
-    print(c, "%.1f" % (digi[c].mean() * 100), "%.3f" % digi[c].std())
-
-# ---- 문제 9 [고급] 구조 요약표 만들기
-print("[문제 9]")
-df = pd.read_csv(COMP, encoding="utf-8-sig")
-scan = pd.DataFrame({"값있는칸": df.count(), "빈칸": df.isna().sum(), "종류수": df.nunique()})
-scan["빈칸비율%"] = (scan["빈칸"] / len(df) * 100).round(1)
-print(scan.to_string())
