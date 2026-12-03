@@ -572,10 +572,30 @@ if (f[0:][0].sum() / 5) == row_m[0]:
 else:
     print("다시해보기")
 # TODO ③ 정상·불량 줄의 열별 평균과 차이를 한 줄씩 찍으세요
+good = np.where(full[:, 5] == 1)[0]
+incor = np.where(full[:, 5] == 0)[0]
+good_colm = full[good].mean(axis=0)
+incor_colm = full[incor].mean(axis=0)
 
+for i in range(0, 6):
+    print(
+        head[i],
+        "정상 평균:",
+        good_colm[i],
+        "불량 평균:",
+        incor_colm[i],
+        "차이",
+        np.max(full[:, i]) - np.min(full[:, i]),
+    )
 # TODO ④ bad 를 18 x 9 로 접어 axis=1, axis=0 으로 각각 세고 합을 찍으세요
+bad = full[:, 5] == 0
+folded = bad.reshape(18, 9)
 
+row_c = folded.sum(axis=1)
+col_c = folded.sum(axis=0)
 
+print("axis=0:", col_c, "/ 합", col_c.sum())
+print("axis=1:", row_c, "합:", row_c.sum())
 # =====================================================================
 # 실습 8 — 다섯 줄 보고서
 # =====================================================================
@@ -612,8 +632,28 @@ else:
 
 print("=" * 60)
 print("[실습 8] 다섯 줄 보고서")
-
+wp = full[:, 4]
+far = np.abs(z) > 2
 # TODO ①~⑤ 다섯 줄을 f-string 으로 찍으세요
+print(
+    f" 용접 {bad.size}건 중 판정 0(불량)은 {bad.sum()}건({bad.mean() * 100:.1f}%)입니다."
+)
+
+lower = (full[bad, :5].mean(axis=0) < full[~bad, :5].mean(axis=0)).all()
+word = "모두 낮습니다" if lower else "모두 낮지는 않습니다"
+print(
+    f" 불량 {bad.sum()}건의 다섯 열 평균은 정상 {(~bad).sum()}건보다 {word}(통전전류 {tc[bad].mean():.2f} 대 {tc[~bad].mean():.2f})"
+)
+
+print(
+    f" 통전전류 표준화 값 2 기준으로 {far.sum()}건을 잡았고 그중 불량은 {(far & bad).sum()}건이었습니다. 3 기준이면 {(np.abs(z) > 3).sum()}건만 잡힙니다."
+)
+print(
+    f"가압력 평균 {wp.mean():.2f}은 중앙값 {np.median(wp)}보다 낮습니다. "
+    "값이 작은 불량 줄이 평균을 끌어내렸습니다."
+)
+
+print("5) 단위, 판정 기준, 파일 순서가 시간 순서인지는 확인하지 못했습니다.")
 
 print("=" * 60)
 print("실습 8개 끝. 수고하셨습니다.")
