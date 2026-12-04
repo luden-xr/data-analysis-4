@@ -35,10 +35,13 @@ img{max-width:100%;background:#fff}
 #party .zoo canvas{position:absolute;margin:-24px;width:48px;height:48px;image-rendering:pixelated;animation:dance .5s steps(2,jump-none) infinite alternate}
 #party strong{position:relative;z-index:1;padding:0 20px;font-size:clamp(24px,min(6vw,8vh),80px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
 #party i{z-index:1;position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
+/* 도장: 글자가 뜬 뒤 1초에 크게 내려와 쾅 찍힌다 */
+#party .stamp{position:absolute;z-index:2;right:5vw;bottom:6vh;rotate:-14deg;width:min(210px,30vh);aspect-ratio:1;display:grid;place-content:center;text-align:center;border-radius:50%;border:8px double #d62f2f;color:#d62f2f;background:#fff8f0ee;font:min(46px,6.5vh)/1.15 'Jua','Malgun Gothic',sans-serif;white-space:pre;animation:stamp .45s cubic-bezier(.5,0,.9,.4) 1s backwards}
+@keyframes stamp{from{opacity:0;scale:3}60%{opacity:1}}
 @keyframes dance{from{transform:translateY(4px) rotate(-12deg)}to{transform:translateY(-12px) rotate(12deg)}}
 @keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(900deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){#party strong,#party .zoo canvas{animation:none}#party i{display:none}}
+@media(prefers-reduced-motion:reduce){#party strong,#party .zoo canvas,#party .stamp{animation:none}#party i{display:none}}
 #tools{position:sticky;top:-16px;z-index:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fcf9f0;padding:6px 0;flex:none}
 .page{position:relative;display:flex;flex-direction:column;gap:10px;flex:none}
 .page svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -86,6 +89,14 @@ img{max-width:100%;background:#fff}
 const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
 let unit, data, cur=0, esc=false, mode="home", quizUnits=[], studies={}, turn=0;
 const key=n=>`ex:${unit}:${n}`;
+// 완료 표시: 푼 문제는 done:단원:번호, 단원의 문제를 모두 풀면 done:단원 으로 브라우저에 남긴다
+const doneText=k=>localStorage.getItem("done:"+k)?" 완료!!":"";
+const problemText=p=>`문제 ${p.n} · ${p.level}${doneText(`${unit}:${p.n}`)}`;
+const unitText=(x,on)=>`${on?"▼":"▶"} ${label(x)}${doneText(x)}`;
+function paintDone(){const all=data.problems.every(p=>doneText(`${unit}:${p.n}`));
+ all?localStorage.setItem("done:"+unit,1):localStorage.removeItem("done:"+unit);
+ [...($("tabs")?.children??[])].forEach((b,i)=>b.textContent=problemText(data.problems[i]));
+ const b=$("qtoc").querySelector(".unit.on");if(b)b.textContent=unitText(unit,b.getAttribute("aria-expanded")=="true")}
 // 브라우저 초안은 문제 파일이 그대로일 때만 쓴다. 파일을 에디터에서 고쳤으면 파일이 우선이고 옛 초안은 :old 에 남긴다
 function codeOf(p){const raw=localStorage.getItem(key(p.n));if(raw===null)return p.mine;
  let d;try{d=JSON.parse(raw)}catch{}
@@ -127,7 +138,7 @@ function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.
 const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
 const label=u=>`${u} ${studies[u] ?? (u=="11"?"종합실습":"")}`;
 function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원을 배울까?":"✏️ 어떤 단원을 풀까?";
- $("list").replaceChildren(...unitsOf(m).map(u=>button(label(u),()=>open_(m,u))));view("choose")}
+ $("list").replaceChildren(...unitsOf(m).map(u=>button(label(u)+(m=="quiz"?doneText(u):""),()=>open_(m,u))));view("choose")}
 async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=unitsOf(m)[0];
  const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
  unit=u;data=d;const entering=$(m).hidden;view(m);
@@ -137,10 +148,10 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
   $("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));
   if(d.exam.length){const b=button("🏆 단원 이해도 평가",()=>evaluate());b.className="exam";$("toc").append(b)}read(0)}
  else{$("pre").textContent=d.preamble;// 목차: 단원 아래에 그 단원의 문제를 들여써서 보여 준다
-  const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(`문제 ${p.n} · ${p.level}`,()=>show(i))));
-  $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(`${x==u?"▼":"▶"} ${label(x)}`,()=>{if(x!=u)return open_("quiz",x);
-    const on=b.getAttribute("aria-expanded")!="true";slide(tabs,on);b.textContent=`${on?"▼":"▶"} ${label(x)}`;b.setAttribute("aria-expanded",on)});if(x==u)b.setAttribute("aria-expanded",true);b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
-  show(0);tabs.scrollIntoView({block:"nearest"});if(!entering)slide(tabs,true)}}
+  const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(problemText(p),()=>show(i))));
+  $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(unitText(x,x==u),()=>{if(x!=u)return open_("quiz",x);
+    const on=b.getAttribute("aria-expanded")!="true";slide(tabs,on);b.textContent=unitText(x,on);b.setAttribute("aria-expanded",on)});if(x==u)b.setAttribute("aria-expanded",true);b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
+  paintDone();show(0);tabs.scrollIntoView({block:"nearest"});if(!entering)slide(tabs,true)}}
 // 목록을 높이 0 ↔ 전체로 부드럽게 여닫는다 (움직임 줄이기 설정이면 바로)
 function slide(box,on){const from=box.hidden?0:box.offsetHeight;box.getAnimations().forEach(a=>a.cancel());box.hidden=false;
  const shut={height:"0px",opacity:0}, full={height:box.offsetHeight+"px",opacity:1};
@@ -223,7 +234,7 @@ function party(){const box=$("party"),msg=el("strong","🎉 정답입니다! �
  zoo.append(...animals.map((e,i)=>{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=16;
   x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
   const a=i/animals.length*6.283;c.style.left=`calc(50% + ${Math.cos(a)}*min(44vw,42vh))`;c.style.top=`calc(50% + ${Math.sin(a)}*min(44vw,42vh))`;c.style.animationDelay=-(i%2)*.5+"s";return c}));
- box.replaceChildren(zoo,...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
+ box.replaceChildren(zoo,...bits,msg,el("div","참\n잘했어요","stamp"));box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
 const graphs=list=>list.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m});
 async function padGo(){if($("padGo").disabled)return;$("padGo").disabled=true;$("padResult").textContent="실행 중...";
  try{const at=unit,r=await api("/try",{unit,code:$("pad").value});
@@ -238,7 +249,9 @@ async function go(){if($("go").disabled)return;$("go").disabled=true;$("result")
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf),base:data.problems[cur].mine});
   if(mode!="quiz"||at!=`${unit}/${cur}`)return;
   if(r.correct){const p=data.problems[cur],code=codeOf(p);p.mine=r.mine;keep(p,r.changed?code:r.mine)}
-  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":(r.changed?"✅ 정답! 문제 파일이 그사이 바뀌어서 덮어쓰지 않았어":"✅ 정답! (파일 저장 자리를 못 찾았어)")):"❌ 빠진 항목이 있거나 예상 결과에 없는 게 출력됐어";
+  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":(r.changed?"✅ 정답! 문제 파일이 그사이 바뀌어서 덮어쓰지 않았어":"✅ 정답! (파일 저장 자리를 못 찾았어)")):"❌ 예상 결과 중에 빠진 항목이 있어";
+  // 그래프 문제는 자동 채점이 없어서, 에러 없이 그래프가 나오면 완료로 친다
+  if(r.correct||(r.correct===null&&r.images.length&&!r.out.includes("Traceback"))){localStorage.setItem(`done:${unit}:${data.problems[cur].n}`,1);paintDone()}
   if(r.correct)party();
   $("imgs").replaceChildren(...graphs(r.images))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}

@@ -173,10 +173,10 @@ def run_study(unit, code):
 
 
 def correct(out, expected):
-    """예상 결과의 항목을 같은 순서로, 빠짐도 더함도 없이 출력하면 정답 (줄바꿈·괄호·쉼표는 안 본다)"""
-    items = lambda t: re.findall(r"""[^\s\[\](){},:'"/]+""", t)
-    got = items(out)
-    return bool(got) and got == items(expected) and "Traceback" not in out
+    """예상 결과의 항목이 모두 출력되면 정답 (순서·줄바꿈·괄호·쉼표와 덤으로 찍은 것은 안 본다)"""
+    items = lambda t: Counter(re.findall(r"""[^\s\[\](){},:'"/]+""", t))
+    want = items(expected)
+    return bool(want) and not want - items(out) and "Traceback" not in out
 
 
 PAGE = (HERE / "풀이페이지.html").read_text(encoding="utf-8")
@@ -245,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
-    assert correct("행 수: 44", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("2 1", "1 2") and not correct("", "44")
+    assert correct("2 1", "1 2") and correct("44 5", "44") and not correct("44", "행 수: 44") and not correct("1", "1 1") and not correct("", "44")
     assert run_study("01", "print(1 + 1)")["out"] == "2", "따라치기 실행 오류"
     bad = 0
     q = exam()
