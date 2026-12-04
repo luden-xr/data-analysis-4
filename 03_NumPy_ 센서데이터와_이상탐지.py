@@ -12,6 +12,11 @@ def dp(name):
     """
 
     here = os.path.dirname(os.path.abspath(__file__))
+    # ★쉬운 설명: for 로 '파일이 있을 만한 곳' 후보를 하나씩 뒤져보는 거야~
+    #   · os.path.join = 폴더 이름과 파일 이름을 경로 모양으로 이어 붙여줘
+    #   · ( 후보1, 후보2, 후보3 ) 은 튜플이야. c 에 하나씩 차례로 들어와!
+    #   · os.path.exists(c) 가 True 면 바로 return c 하고 함수 끝. ".." 은 한 칸 위 폴더야 ㅎㅎ
+    #   예) [name for name in ("a.csv", "b.csv") if name.startswith("b")][0]  → 'b.csv'
     for c in (
         os.path.join("data", name),
         os.path.join(here, "data", name),
@@ -30,6 +35,9 @@ OUT = os.path.join(
 )
 
 OUT_SHOW = "outputs/03_NumPy_이상탐지"
+# ★쉬운 설명: os.makedirs = 폴더 만들어 줘! 중간 폴더가 없으면 그것까지 만들어~
+#   · exist_ok=True 는 "이미 있어도 화내지 마" 라는 뜻이야
+#   · 이걸 빼먹으면 두 번째 실행부터 FileExistsError 가 나. 자주 하는 실수!
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -41,12 +49,24 @@ os.makedirs(OUT, exist_ok=True)
 print("=" * 60)
 print("[0] 오늘 쓰는 파일 두 개의 첫 줄")
 
+# ★쉬운 설명: 파일을 열어서 '첫 줄 하나만' 읽어오는 한 줄짜리 코드야~
+#   · 왼쪽부터 순서대로: open(열기) → readline(한 줄 읽기) → strip(양끝 공백·줄바꿈 떼기)
+#   · 점(.)으로 줄줄이 이어 쓰면 앞의 결과에 다음 일을 시키는 거야
+#   · split(",") 은 쉼표마다 잘라 리스트로, [1:] 은 1번 칸부터 끝까지!
+#   예) "  a,b,c\n".strip().split(",")  → ['a', 'b', 'c']
+#   예) "a,b,c".split(",")[1:]  → ['b', 'c']
 head_die = open(DIE, encoding="utf-8").readline().strip()
 head_cool = open(COOL, encoding="utf-8").readline().strip()
 print("    다이캐스팅 열 이름:", head_die)
 print("    유압쿨러   열 이름:", head_cool.split(",")[1:])
 print()
 print("[0-1] 첫 칸을 repr 로 다시 - 눈에 안 보이는 글자가 있는지")
+# ★쉬운 설명: repr = 글자를 '속살까지' 보여주는 함수야. 숨은 글자 탐정~
+#   · print 로는 안 보이는 글자가 repr 로 보면 '\ufeff' 처럼 드러나
+#   · '\ufeff' 는 BOM 이라는, 파일 맨 앞에 몰래 붙는 표시야
+#   · encoding="utf-8-sig" 로 읽으면 이 BOM 을 알아서 떼줘!
+#   예) repr("\ufeffcycle")  → "'\\ufeffcycle'"
+#   예) len("\ufeffcycle")  → 6
 print("    다이캐스팅 첫 칸:", repr(head_die.split(",")[0]))
 print("    유압쿨러   첫 칸:", repr(head_cool.split(",")[0]))
 
@@ -69,6 +89,10 @@ print(
 # 현장에서 실제로 이렇게 됩니다 - 센서마다 파일이 따로 오거나, 필요한 열만
 # 하나씩 꺼내 쓰다가 변수가 다섯 개, 열 개로 늘어납니다.
 #
+# ★쉬운 설명: np.loadtxt = 숫자만 있는 표 파일을 NumPy 배열로 읽어와~
+#   · NumPy 배열은 숫자를 한 줄(1차원)이나 표(2차원)로 담는 상자야
+#   · usecols 에 숫자 하나만 주면 그 칸만 뽑아서 1차원 배열이 돼
+#   · 번호는 0부터! usecols=1 은 두 번째 칸이야. 헷갈리기 쉬워~
 tick = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=0, encoding="utf-8-sig")
 ct = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=1, encoding="utf-8-sig")
 cyl = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=2, encoding="utf-8-sig")
@@ -82,6 +106,12 @@ clamp = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=4, encoding="utf-8-si
 #   encoding="utf-8-sig"   한글로 읽고, 맨 앞에 BOM 이 있으면 떼라
 #   ★ usecols 가 0·1·2·3·4 로 바뀌는 게 전부입니다. 그래서 변수가 다섯 개가 됐어요.
 #     파일을 다섯 번 읽는 건 낭비지만, "따로 들면 이렇게 된다" 를 보여 주는 자리입니다.
+# ★쉬운 설명: [:3] 은 앞에서 3개, shape 는 배열의 모양이야!
+#   · ct[:3] = 0, 1, 2번 값. 끝 번호 3은 포함 안 돼
+#   · shape (50,) 는 "50개짜리 한 줄", ndim 은 차원 수(한 줄이면 1)
+#   · shape 와 ndim 뒤에는 () 를 안 붙여. 함수가 아니라 '정보'거든~
+#   예) np.array([5, 6, 7, 8])[:3].tolist()  → [5, 6, 7]
+#   예) np.array([5, 6, 7, 8]).shape  → (4,)
 print("    사이클타임 앞 3개:", ct[:3], "/ shape", ct.shape)
 print("    실린더압력 앞 3개:", cyl[:3], "/ shape", cyl.shape)
 print("    주조압력   앞 3개:", inj[:3], "/ shape", inj.shape)
@@ -96,19 +126,39 @@ print("    변수 4개 · 전부 1차원 · 각각 ndim", ct.ndim)
 
 print()
 print("[1-1] column_stack 으로 네 개를 한 덩어리로")
+# ★쉬운 설명: column_stack = 한 줄짜리들을 세로 기둥으로 세워 표 만들기!
+#   · shape (50, 4) 는 50줄 4칸, size 는 전체 값 개수(50×4)
+#   예) np.column_stack([[1, 2], [10, 20]]).tolist()  → [[1, 10], [2, 20]]
+#   예) int(np.column_stack([[1, 2], [10, 20]]).size)  → 4
 sensors = np.column_stack([ct, cyl, inj, clamp])
 names = ["사이클타임", "실린더압력", "주조압력", "형체력"]
 print("    shape:", sensors.shape, "/ ndim", sensors.ndim, "/ size", sensors.size)
 print("    앞 3줄:")
 print(sensors[:3])
 print("    검산: 50 x 4 =", 50 * 4, "/ size", sensors.size)
+# ★쉬운 설명: sensors[:, 0] = "모든 줄의 0번 칸" 을 꺼내는 거야~
+#   · 대괄호 안은 [줄, 칸] 순서! 콜론(:) 하나만 쓰면 '전부'
+#   · np.array_equal 은 두 배열이 모양도 값도 똑같으면 True
+#   예) np.array([[1, 2], [3, 4]])[:, 0].tolist()  → [1, 3]
+#   예) np.array_equal([1, 2], [1, 2])  → True
 print("    0번 열이 사이클타임과 같나:", np.array_equal(sensors[:, 0], ct))
 
 # 합쳤으니 02단원의 axis 가 바로 쓸모가 생깁니다.
 print()
 print("[1-2] 덩어리가 되면 한 줄로 끝나는 일")
+# ★쉬운 설명: axis=0 은 "세로로 내려가며" 계산해서 칸(열)마다 답 하나씩!
+#   · 헷갈리면 이렇게 외워: axis=0 은 줄이 사라지고 칸만 남아
+#   · axis 를 안 쓰면 전체 값을 몽땅 합쳐 답이 하나만 나와
+#   예) np.array([[1, 10], [3, 30]]).mean(axis=0).tolist()  → [2.0, 20.0]
+#   예) np.array([[1, 10], [3, 30]]).max(axis=0).tolist()  → [3, 30]
 print("    열별 평균:", sensors.mean(axis=0))
 print("    열별 최대:", sensors.max(axis=0))
+# ★쉬운 설명: % 포맷 = 글자 속 빈칸에 값을 차례로 끼워 넣는 옛날 방식이야~
+#   · %s 글자, %d 정수, %f 소수. 뒤의 % (값1, 값2, ...) 가 순서대로 들어가
+#   · %-10s 는 10칸 확보하고 왼쪽 정렬, %9.2f 는 9칸에 소수 2자리
+#   · range(4) 는 0, 1, 2, 3 이야
+#   예) "%.2f" % 3.14159  → '3.14'
+#   예) "%-4s|" % "ab"  → 'ab  |'
 for i in range(4):
     print(
         "      %-10s 평균 %9.2f / 최대 %7.1f"
@@ -131,6 +181,11 @@ print("[2] 쌓는 방향이 세 가지")
 a = np.array([1.0, 2.0, 3.0])
 b = np.array([10.0, 20.0, 30.0])
 print("    a:", a, "/ b:", b)
+# ★쉬운 설명: 같은 재료도 쌓는 방향에 따라 모양이 달라져!
+#   · column_stack → 세로 기둥 (3, 2) / vstack → 위아래 (2, 3) / hstack → 옆으로 (6,)
+#   · v 는 vertical(세로 방향), h 는 horizontal(가로 방향)
+#   예) np.vstack([[1, 2], [3, 4]]).tolist()  → [[1, 2], [3, 4]]
+#   예) np.hstack([[1, 2], [3, 4]]).tolist()  → [1, 2, 3, 4]
 print("    np.column_stack([a, b]) -> shape", np.column_stack([a, b]).shape)
 print(np.column_stack([a, b]))
 print("    np.vstack([a, b])       -> shape", np.vstack([a, b]).shape)
@@ -145,6 +200,10 @@ print("    vstack  shape:", stacked.shape, "<- 센서가 '줄' 이 됐습니다"
 print("    column_stack shape:", sensors.shape, "<- 센서가 '칸' 입니다")
 print("    vstack 한 것의 열별 평균 개수:", stacked.mean(axis=0).shape)
 print("    앞 3개 값:", stacked.mean(axis=0)[:3])
+# ★쉬운 설명: .T = 표의 줄과 칸을 맞바꾸기(전치)야~
+#   · (4, 50) 짜리가 (50, 4) 가 돼
+#   · 뒤에 () 없이 .T 만 써!
+#   예) np.array([[1, 2, 3], [4, 5, 6]]).T.tolist()  → [[1, 4], [2, 5], [3, 6]]
 print("    옮겨 심기(.T) 로도 같아지나:", np.array_equal(stacked.T, sensors))
 
 # ==========================================
@@ -159,6 +218,12 @@ print("[3] 길이가 안 맞으면")
 
 short = cyl[:49]  # 실린더압력에서 마지막 한 개를 뺀 것
 print("    ct 길이", ct.size, "/ short 길이", short.size)
+# ★쉬운 설명: try / except = "일단 해보고, 에러 나면 여기서 받아줄게!"
+#   · except ValueError as e: ValueError 가 나면 그 내용을 e 에 담아
+#   · type(e).__name__ 은 에러 종류의 이름이야
+#   · 덕분에 에러가 나도 프로그램이 멈추지 않고 다음 줄로 가~
+#   · 적어둔 종류가 아닌 에러는 못 받아. 그냥 멈춰!
+#   예) type(ValueError("x")).__name__  → 'ValueError'
 try:
     np.column_stack([ct, short])
 except ValueError as e:
@@ -194,6 +259,9 @@ except ValueError as e:
 #           그 자리에 nan 을 넣고 계속 읽습니다.
 #           ★ 손잡이 이름이 다릅니다 - loadtxt 는 skiprows, genfromtxt 는 skip_header 입니다.
 #             같은 일(첫 줄 건너뛰기)인데 이름이 달라요. 외우지 말고 틀리면 고치면 됩니다.
+# ★쉬운 설명: genfromtxt = 빈칸이 있어도 nan 으로 채우며 읽어주는 착한 친구~
+#   · 결과는 (50, 6) 표. 아래에서 cool[:, 0], cool[:, 1] … 로 칸마다 이름표를 붙여
+#   · 용어: nan = "여기 값 없음" 표시. 0 이랑은 완전 달라!
 cool = np.genfromtxt(COOL, delimiter=",", skip_header=1, encoding="utf-8-sig")
 print("    genfromtxt : shape", cool.shape, "/ 읽기 성공")
 cycle = cool[:, 0]
@@ -203,6 +271,11 @@ eff = cool[:, 3]
 power = cool[:, 4]
 status = cool[:, 5]
 print("    vibration 앞 8개:", vib[:8])
+# ★쉬운 설명: isnan 결과를 sum 하면 nan 이 몇 개인지 세어져!
+#   · True 는 1, False 는 0 으로 더해지거든. 개수 셀 때 최고의 꿀팁 히히
+#   · axis=0 을 주면 열마다 따로 세
+#   예) int(np.isnan([1.0, np.nan, np.nan]).sum())  → 2
+#   예) np.isnan([[1.0, np.nan], [2.0, np.nan]]).sum(axis=0).tolist()  → [0, 2]
 print("    nan 총 개수:", np.isnan(cool).sum())
 print("    열별 nan 개수:", np.isnan(cool).sum(axis=0))
 
@@ -224,6 +297,11 @@ print("    오류는 안 났습니다. 프로그램이 멀쩡히 돌았어요.")
 # 그럼 nan 을 찾아서 빼면 되겠습니다. 02단원 10번의 불리언 인덱싱을 써 봅니다.
 print()
 print("[5-1] 그럼 nan 을 찾아 빼면 되겠네 - == 로 찾아보기")
+# ★쉬운 설명: nan 은 자기 자신과도 "안 같아". 그래서 == 로는 못 찾아!
+#   · (vib == np.nan) 은 전부 False 라서 합이 0 이 돼
+#   · 초보 때 진짜 많이 하는 실수야. nan 찾기는 무조건 np.isnan!
+#   예) np.nan == np.nan  → False
+#   예) (np.array([1.0, np.nan]) == np.nan).tolist()  → [False, False]
 print("    (vib == np.nan).sum() :", (vib == np.nan).sum())
 print("    np.nan == np.nan      :", np.nan == np.nan)
 print("    np.nan != np.nan      :", np.nan != np.nan)
@@ -233,6 +311,11 @@ print("    np.nan != np.nan      :", np.nan != np.nan)
 print()
 print("[5-2] np.isnan 으로 찾기")
 print("    np.isnan(vib).sum()   :", np.isnan(vib).sum())
+# ★쉬운 설명: 불리언 인덱싱 = True 인 자리의 값만 골라내기야~
+#   · np.isnan(vib) 가 True 인 자리의 cycle 값을 뽑아 "언제 비었나" 를 알아내
+#   · .astype(int) 는 정수로 바꾸기 (6.0 → 6)
+#   · 두 배열의 길이가 같아야 짝이 맞아!
+#   예) np.array([1.0, 2.0, 3.0])[np.array([False, True, True])].astype(int).tolist()  → [2, 3]
 print("    빈 칸이 난 시점       :", cycle[np.isnan(vib)].astype(int))
 
 
@@ -255,6 +338,11 @@ print("    두 개를 더하면     :", (vib < 0.6).sum() + (vib >= 0.6).sum(), 
 print("=" * 60)
 print("[6] nan 을 건너뛰고 재는 함수들")
 
+# ★쉬운 설명: 이름 앞에 nan 이 붙은 함수는 빈칸을 빼고 계산해줘!
+#   · "%.4f" % 값 은 소수 4자리로 보여주기
+#   · vib.nanmean() 은 없어. np.nanmean(vib) 처럼 써야 해. 자주 틀려~
+#   예) float(np.nanmean([1.0, np.nan, 3.0]))  → 2.0
+#   예) float(np.nansum([1.0, np.nan, 3.0]))  → 4.0
 print("    vib.mean()        :", vib.mean())
 print("    np.nanmean(vib)   : %.4f" % np.nanmean(vib))
 print("    np.nanstd(vib)    : %.4f" % np.nanstd(vib))
@@ -264,6 +352,11 @@ print("    np.nanmin/nanmax  : %.2f / %.2f" % (np.nanmin(vib), np.nanmax(vib)))
 # nanmean 이 "몇 개로 나눈 평균" 인지 직접 확인합니다.
 print()
 print("[6-1] 몇 개로 나눈 평균인가")
+# ★쉬운 설명: ~ 는 True 와 False 를 홀라당 뒤집는 기호야!
+#   · np.isnan 은 "비었니?", ~np.isnan 은 "값 있니?"
+#   · 괄호로 먼저 감싼 다음 .sum() 해야 해. 괄호 위치 중요!
+#   예) (~np.array([True, False])).tolist()  → [False, True]
+#   예) int((~np.isnan([1.0, np.nan, 3.0])).sum())  → 2
 alive = (~np.isnan(vib)).sum()  # ~ 는 "뒤집기". nan 이 아닌 것의 개수
 
 
@@ -306,10 +399,19 @@ print("efficiency 열 결측 개수:", (np.isnan(col_s[:, 1])).sum())
 #   ③ [ 6 13 20 27 34 41]
 print(cycle[np.isnan(col_s[:, 0])].astype(int))
 #   ④ 그냥 mean -> [ nan 44.7]  ·  nanmean -> 0.5660 / 44.7038
+# ★쉬운 설명: [ A, B ] 로 두 열의 평균을 리스트에 나란히 담아 찍는 거야~
+#   · nan 이 하나라도 섞인 열은 mean 이 nan 이 돼
+#   · round(값, 2) 는 소수 둘째 자리까지 반올림
+#   예) round(3.14159, 2)  → 3.14
 print([col_s[:, 0].mean(), col_s[:, 1].mean()])
 print(round(np.nanmean(col_s[:, 0]), 2), np.nanmean(col_s[:, 1]))
 #   ⑤ 채운 뒤 평균 0.5660(같음) / 표준편차 0.1101(줄었음)
 print("--------실습5-------")
+# ★쉬운 설명: np.where(조건, 참일 때, 거짓일 때) = 자리마다 골라 담기!
+#   · 여기선 "비었으면 평균을 넣고, 아니면 원래 값 그대로"
+#   · vib 원본은 안 바뀌고 새 배열 filled 가 생겨
+#   · 평균값을 채우면 평균은 그대로인데 흩어짐(std)은 줄어들어~
+#   예) np.where(np.isnan([1.0, np.nan, 3.0]), 2.0, [1.0, np.nan, 3.0]).tolist()  → [1.0, 2.0, 3.0]
 filled = np.where(np.isnan(vib), np.nanmean(vib), vib)
 print(filled.mean(), filled.std())
 print("채우기 전 표준편차:", np.nanstd(col_s[:, 0]))
@@ -358,11 +460,20 @@ for i in range(4):
 print()
 print("[7-1] '평균에서 2 이상 떨어지면 이상' 이라는 규칙을 그대로 적용하면")
 for i in range(4):
+    # ★쉬운 설명: "평균에서 2 넘게 떨어진 값" 이 몇 개인지 세는 한 줄이야~
+    #   · 안쪽부터: 값 - 평균 → np.abs(절댓값) → > 2 (True/False) → sum(개수)
+    #   · 절댓값을 쓰는 이유: 위로 튀든 아래로 튀든 똑같이 '거리' 로 보려고!
+    #   예) np.abs(np.array([-3, 1, 4])).tolist()  → [3, 1, 4]
+    #   예) int((np.abs(np.array([1, 5, 9]) - 5) > 2).sum())  → 2
     far = (np.abs(cols[i] - np.nanmean(cols[i])) > 2).sum()
     print("      %-19s 2 이상 떨어진 값 %2d 개" % (labels[i], far))
 
 print()
 print("[7-2] 그런데 실제로 고장난 시점은")
+# ★쉬운 설명: status == 1 인 자리(고장 난 시점)만 골라보는 거야!
+#   · == 는 "같니?" 묻기, = 는 "넣어라". 헷갈리면 안 돼~
+#   · 같은 조건으로 cycle 도 vib 도 골라낼 수 있어
+#   예) np.array([10, 20, 30])[np.array([0, 1, 1]) == 1].tolist()  → [20, 30]
 print("    status 가 1 인 시점:", cycle[status == 1].astype(int))
 print("    그때 진동        :", vib[status == 1])
 print("    평소 진동(앞 5개):", vib[:5])
@@ -382,6 +493,11 @@ print("=" * 60)
 print("[8] 자를 통일하는 두 가지 방법")
 
 print("[8-1] 정규화 - 가장 작은 값을 0, 가장 큰 값을 1 로")
+# ★쉬운 설명: 정규화 = 제일 작은 값은 0, 제일 큰 값은 1 로 자를 다시 긋기~
+#   · 식: (값 - 최소) / (최대 - 최소)
+#   · 괄호를 빼먹으면 나눗셈이 먼저 계산돼서 엉뚱한 값이 나와!
+#   · 브로드캐스팅 = 값 하나를 배열의 모든 칸에 알아서 적용해 주는 것
+#   예) ((np.array([10, 20, 30]) - 10) / (30 - 10)).tolist()  → [0.0, 0.5, 1.0]
 scaled = (oil - oil.min()) / (oil.max() - oil.min())
 # ★ 이 한 줄에 네 가지가 겹쳐 있습니다. ★안쪽부터 떼어 보세요 -
 #   oil.min()                50개 중 가장 낮은 온도
@@ -391,6 +507,11 @@ scaled = (oil - oil.min()) / (oil.max() - oil.min())
 #   ★ 가운데 두 줄이 02단원의 브로드캐스팅입니다. 값 하나(최솟값)를 50개 전부에서
 print("    oil 원본 앞 5개  :", oil[:5])
 print("    정규화 앞 5개    :", scaled[:5])
+# ★쉬운 설명: tuple(...) 로 바꿔서 % 빈칸 5개에 값 5개를 한 번에 넣는 거야!
+#   · % 는 여러 값을 튜플로 받아야 해. 배열을 그대로 넣으면 에러~
+#   · [-4:] 는 "뒤에서 4개"
+#   예) "%d-%d" % tuple([1, 2])  → '1-2'
+#   예) np.array([1, 2, 3, 4, 5])[-4:].tolist()  → [2, 3, 4, 5]
 print("    소수점 4자리로   : %.4f %.4f %.4f %.4f %.4f" % tuple(scaled[:5]))
 print("    정규화 뒤 4개    :", scaled[-4:])
 print("    최솟값 / 최댓값  :", scaled.min(), "/", scaled.max())
@@ -403,6 +524,10 @@ print(
     "    같은 자로 정규화  : %.4f  <- 1 을 넘었습니다"
     % ((newval - oil.min()) / (oil.max() - oil.min()))
 )
+# ★쉬운 설명: np.clip(값, 아래, 위) = 범위를 벗어난 값을 끝선에 딱 붙여줘~
+#   · 1.3 은 1 로, -0.2 는 0 으로 눌러 담아
+#   · 주의: 얼마나 크게 벗어났는지는 사라져 버려!
+#   예) np.clip([-0.2, 0.5, 1.3], 0, 1).tolist()  → [0.0, 0.5, 1.0]
 print(
     "    np.clip 으로 묶으면: %.4f"
     % np.clip((newval - oil.min()) / (oil.max() - oil.min()), 0, 1)
@@ -410,6 +535,12 @@ print(
 
 print()
 print("[8-2] 표준화 - 평균을 0, 표준편차를 1 로")
+# ★쉬운 설명: 표준화 = "평균에서 표준편차 몇 개만큼 떨어졌나" 로 바꾸기!
+#   · 식: (값 - 평균) / 표준편차. 이 결과를 Z-score 라고 불러
+#   · 평균인 값은 0, 위면 +, 아래면 - 가 나와
+#   · 단위가 사라져서 온도랑 진동도 나란히 비교할 수 있어 히히
+#   예) ((np.array([1.0, 3.0]) - 2.0) / 1.0).tolist()  → [-1.0, 1.0]
+#   예) float(np.std([1.0, 3.0]))  → 1.0
 zoil = (oil - oil.mean()) / oil.std()
 print("    oil 평균 %.4f / 표준편차 %.4f" % (oil.mean(), oil.std()))
 print("    표준화 앞 5개    :", zoil[:5])
@@ -418,6 +549,10 @@ print("    표준화한 것의 평균 / 표준편차: %.10f / %.10f" % (zoil.mea
 
 print()
 print("[8-3] 네 센서를 전부 표준화해서 같이 놓으면")
+# ★쉬운 설명: 진동은 빈칸이 있어서 nanmean, nanstd 로 표준화해야 해!
+#   · 그냥 vib.mean() 을 쓰면 평균이 nan → 결과 50개가 전부 nan 이 돼
+#   · 원래 빈칸인 자리는 표준화 뒤에도 nan 으로 남아~
+#   예) np.isnan(np.array([1.0, 2.0]) - np.nan).tolist()  → [True, True]
 zvib = (vib - np.nanmean(vib)) / np.nanstd(vib)
 zeff = (eff - eff.mean()) / eff.std()
 zpow = (power - power.mean()) / power.std()
@@ -455,6 +590,11 @@ print("[9] Z-score 로 이상을 고르기")
 
 zabs = np.abs(zoil)  # 절댓값. 위로 튄 것과 아래로 튄 것을 같이 보려고
 print("    oil 의 |Z| 앞 5개:", zabs[:5])
+# ★쉬운 설명: argmax = 제일 큰 값의 '자리 번호' 를 알려줘~
+#   · cycle[zabs.argmax()] 는 그 자리의 시점(cycle 값)이야
+#   · 자리 번호는 0부터라서 cycle 번호와 1 차이가 나. 그래서 cycle 에서 꺼내는 것!
+#   예) int(np.array([3, 9, 5]).argmax())  → 1
+#   예) int(np.array([3, 9, 5]).max())  → 9
 print("    |Z| 가 가장 큰 값: %.4f / 그 시점 %d" % (zabs.max(), cycle[zabs.argmax()]))
 print("    3 시그마 밖 개수 :", (zabs > 3).sum(), "/ 시점", cycle[zabs > 3].astype(int))
 print("    2 시그마 밖 개수 :", (zabs > 2).sum(), "/ 시점", cycle[zabs > 2].astype(int))
@@ -501,6 +641,11 @@ print("[10-1] 1차 - 50개 전부로 평균과 표준편차를 재서 3시그마
 mean0, sd0 = ct.mean(), ct.std()
 z0 = np.abs(ct - mean0) / sd0
 print("    평균 %.2f / 표준편차 %.2f" % (mean0, sd0))
+# ★쉬운 설명: 중앙값 = 줄 세웠을 때 한가운데 값이야!
+#   · 튀는 값이 있어도 거의 안 흔들려. 평균은 확 끌려가고~
+#   · 평균과 중앙값이 많이 다르면 "튀는 값이 있나?" 하고 의심해 봐
+#   · mean0, sd0 = A, B 처럼 쉼표로 쓰면 변수 두 개에 한 번에 담겨
+#   예) float(np.median([1, 2, 100]))  → 2.0
 print("    중앙값 %.2f  <- 평균과 이만큼 다릅니다" % np.median(ct))
 print("    3시그마 밖:", (z0 > 3).sum(), "개 / 시점", tick[z0 > 3].astype(int))
 print("    2시그마 밖:", (z0 > 2).sum(), "개 / 시점", tick[z0 > 2].astype(int))
@@ -508,6 +653,11 @@ print("    임계값을 2 로 낮춰도 개수가 그대로입니다")
 
 print()
 print("[10-2] 2차 - 1차에서 잡힌 것을 빼고 다시 재기")
+# ★쉬운 설명: keep = "살려둘 값" 을 True 로 표시한 명단이야~
+#   · ct[keep] 은 True 인 값만! 이걸로 평균과 표준편차를 다시 재
+#   · 그런데 z1 은 ct 전체 50개에 대해 계산해. 뺐던 값도 다시 심사받는 거야
+#   · True/False 배열을 '마스크' 라고 불러
+#   예) int((np.array([0.5, 4.0, 1.0]) <= 3).sum())  → 2
 keep = z0 <= 3
 mean1, sd1 = ct[keep].mean(), ct[keep].std()
 z1 = np.abs(ct - mean1) / sd1
@@ -516,9 +666,19 @@ print("    3시그마 밖:", (z1 > 3).sum(), "개 / 시점", tick[z1 > 3].astype
 
 print()
 print("[10-3] 멈출 때까지 반복")
+# ★쉬운 설명: np.ones(..., dtype=bool) = 전부 True 인 배열 만들기!
+#   · 처음엔 "모두 성한 값" 으로 시작하는 거야
+#   · dtype=bool 을 빼면 1.0 이 들어간 소수 배열이 돼서 마스크로 못 써~
+#   예) np.ones(3, dtype=bool).tolist()  → [True, True, True]
 mask = np.ones(ct.size, dtype=bool)
 
 
+# ★쉬운 설명: 이상치 빼고 다시 재기를 결과가 안 바뀔 때까지 반복해~
+#   · range(1, 6) 은 1, 2, 3, 4, 5 (끝 6은 빠져!)
+#   · far 는 이번에 이상인 자리, ~far 는 성한 자리
+#   · 새 명단(~far)이 지난 명단(mask)과 같으면 break 로 반복 탈출!
+#   · mask = ~far 로 명단을 갱신하고 다음 차수로 가
+#   예) list(range(1, 6))  → [1, 2, 3, 4, 5]
 for turn in range(1, 6):
     m, s = ct[mask].mean(), ct[mask].std()
     far = np.abs(ct - m) / s > 3
@@ -560,12 +720,21 @@ for t in (1.0, 1.5, 2.0, 2.5, 3.0):
 
 print()
 print("[11-1] 사분위수로 한 번에 - 평균을 안 쓰는 자")
+# ★쉬운 설명: percentile = 작은 순으로 줄 세워서 25%, 75% 위치의 값 찾기!
+#   · q1 = 1사분위, q3 = 3사분위, IQR = q3 - q1 (가운데 절반의 폭)
+#   · q1 - 1.5×IQR 아래, q3 + 1.5×IQR 위면 "바깥" 으로 봐
+#   · 평균을 안 쓰니까 튀는 값에 잘 안 속아~
+#   예) np.percentile([1, 2, 3, 4, 5], [25, 75]).tolist()  → [2.0, 4.0]
 q1, q3 = np.percentile(ct, [25, 75])
 iqr = q3 - q1
 low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
 
 print("    1사분위 %.2f / 3사분위 %.2f / IQR %.2f" % (q1, q3, iqr))
 print("    바깥 경계: %.2f 아래 또는 %.2f 위" % (low, high))
+# ★쉬운 설명: | 는 "또는" 이야. 너무 낮거나 너무 높으면 True!
+#   · 배열 조건에는 or 대신 |, and 대신 & 를 써
+#   · 조건마다 괄호 필수! 빼먹으면 에러 나. 단골 실수야~
+#   예) ((np.array([1, 5, 9]) < 3) | (np.array([1, 5, 9]) > 7)).tolist()  → [True, False, True]
 far_iqr = (ct < low) | (ct > high)
 print("    바깥 개수:", far_iqr.sum(), "개 / 시점", tick[far_iqr].astype(int))
 print(

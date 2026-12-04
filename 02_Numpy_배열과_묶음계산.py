@@ -1,5 +1,9 @@
 import csv
 import os
+# ★쉬운 설명: NumPy(넘파이)는 숫자 묶음을 한 번에 계산하는 도구상자야~
+#   as np = "앞으로 numpy 를 np 라고 짧게 부를게!" 하는 별명 붙이기야
+#   · 파이썬에 기본으로 든 게 아니라서 설치가 안 돼 있으면 ModuleNotFoundError 가 나
+#   예) np.array([1, 2, 3]).tolist()  → [1, 2, 3]
 import numpy as np
 
 
@@ -37,18 +41,31 @@ print("=" * 60)
 print("[0] 리스트로 묶음 계산을 해 보면")
 temps = [30, 30, 31, 29]
 temps2 = [5, 6, 7, 8]
+# ★쉬운 설명: 리스트로 "전부 두 배" 를 하려면 하나씩 꺼내서 담아야 해
+#   빈 리스트 만들기 → for 로 꺼내기 → append 로 뒤에 붙이기, 이 세 단계야
+#   · 리스트에 * 2 를 하면 값이 두 배가 아니라 리스트가 두 번 이어 붙어. 자주 하는 실수!
+#   예) [30, 31] * 2  → [30, 31, 30, 31]
+#   예) [2 * t for t in [30, 31]]  → [60, 62]
 doubled = []
 for t in temps:
     doubled.append(2 * t)
 
 # 같은 일을 배열로 해 봅니다
 print("[0-1] 같은 일을 배열로")
+# ★쉬운 설명: np.array(리스트) = 리스트를 '배열'로 바꿔 주는 거야!
+#   배열은 * 2, + 5 같은 계산이 안에 있는 값 하나하나에 전부 적용돼 히히
+#   예) (np.array([30, 31]) * 2).tolist()  → [60, 62]
+#   예) (np.array([30, 31]) + 5).tolist()  → [35, 36]
 arr = np.array(temps)
 arr2 = np.array(temps2)
 print("배열:", arr)
 print("arr*2:", arr * 2)
 print(" arr + 5:", arr + 5)
 print("화씨로 바꾸기:", arr * 1.8 + 32)
+# ★쉬운 설명: 배열끼리 곱하면 같은 자리끼리 짝지어 곱해~
+#   첫째는 첫째랑, 둘째는 둘째랑! 그래서 여기처럼 길이가 같으면 문제없어
+#   · 길이가 다르면 보통 ValueError 가 나 (예외는 9번의 브로드캐스팅에서!)
+#   예) (np.array([1, 2, 3]) * np.array([4, 5, 6])).tolist()  → [4, 10, 18]
 print("배열 곱 가능?", arr * arr2)  # 배열의 길이를 맞춰줘야 곱하기가 가능함!
 
 # 그럼 for 로 하면 되는데 왜 Numpy를 쓰냐?
@@ -78,6 +95,11 @@ print("배열 곱 가능?", arr * arr2)  # 배열의 길이를 맞춰줘야 곱�
 
 print("=" * 60)
 print("[1] 리스트와 배열은 무엇이 다른가")
+# ★쉬운 설명: type(값) 은 "이거 무슨 종류야?" 를 물어보는 함수야
+#   .__name__ 을 붙이면 종류 이름만 깔끔한 글자로 나와
+#   · .dtype 은 배열 '안에 담긴 값'의 종류야. type 이랑 헷갈리지 않기~
+#   예) type([1, 2]).__name__  → 'list'
+#   예) type(np.array([1, 2])).__name__  → 'ndarray'
 print("type(temps):", type(temps).__name__)
 print("type(arr):", type(arr).__name__)
 print("arr.dtype:", arr.dtype)
@@ -86,6 +108,11 @@ print("arr.dtype:", arr.dtype)
 box = [1, 2.5, "삼십"]
 print("리스트에 섞어 담기:", box, "/ 값의 자료형:", [type(v).__name__ for v in box])
 
+# ★쉬운 설명: 정수랑 소수를 섞어 담으면 전부 소수(float64)가 돼
+#   배열은 한 가지 종류만 담으니까, 정보를 안 잃는 쪽인 소수로 맞춰 주는 거야
+#   · 화면의 1. 은 1.0 이라는 뜻이야. 점만 찍혀 있어도 놀라지 마 ㅎㅎ
+#   예) np.array([1, 2, 3.5]).tolist()  → [1.0, 2.0, 3.5]
+#   예) str(np.array([1, 2, 3.5]).dtype)  → 'float64'
 mixed = np.array([1, 2, 3.5])
 print(
     "배열에 정수와 소수를 섞으면:", mixed, "/ dtype ", mixed.dtype
@@ -115,11 +142,24 @@ print(
 # * 두 개만 기억하면 됩니다 - arange는 간격, linspace는 개수!
 print("=" * 60)
 print("[2] 규칙적인 배열을 한 줄로 만들기")
+# ★쉬운 설명: np.arange(시작, 끝, 간격) = 일정한 간격으로 숫자를 만들어 줘
+#   괄호에 하나만 쓰면 '끝'이야. 0부터 시작해서 끝 바로 앞까지!
+#   · 끝값은 안 들어가! range 랑 같은 규칙인데, 소수 간격도 된다는 게 달라
+#   예) np.arange(5).tolist()  → [0, 1, 2, 3, 4]
+#   예) np.arange(0, 10, 2).tolist()  → [0, 2, 4, 6, 8]
 print("    np.arange(5)           :", np.arange(5))
 print("    np.arange(0, 10, 2)    :", np.arange(0, 10, 2))
 print("    np.arange(0, 1, 0.3)   :", np.arange(0, 1, 0.3))
+# ★쉬운 설명: np.linspace(시작, 끝, 개수) = 시작부터 끝까지 '개수'만큼 똑같이 나눠 줘
+#   세 번째 숫자가 간격이 아니라 개수라는 게 핵심이야!
+#   예) np.linspace(0, 1, 5).tolist()  → [0.0, 0.25, 0.5, 0.75, 1.0]
 print("    np.linspace(0, 1, 5)   :", np.linspace(0, 1, 5))
 print("    np.linspace(0, 100, 5) :", np.linspace(0, 100, 5))
+# ★쉬운 설명: zeros, ones, full 은 같은 값으로 꽉 채운 배열을 만들어
+#   · zeros 와 ones 는 기본이 소수라서 0. 1. 처럼 점이 찍혀
+#   · full(개수, 값) 은 넣은 값의 종류를 따라가~
+#   예) np.zeros(3).tolist()  → [0.0, 0.0, 0.0]
+#   예) np.full(3, 7).tolist()  → [7, 7, 7]
 print("    np.zeros(3)            :", np.zeros(3))
 print("    np.ones(3)             :", np.ones(3))
 print("    np.full(3, 7)          :", np.full(3, 7))
@@ -158,6 +198,11 @@ print("=" * 60)
 print("[3] 배열 하나에는 한 가지 자료형만 들어갑니다")
 ints = np.array([1, 2, 3])
 print("    ints        :", ints, "/ dtype", ints.dtype)
+# ★쉬운 설명: 배열[0] = 값 은 첫 칸을 새 값으로 바꾸는 거야
+#   그런데 정수 배열이라 2.7 의 소수점 아래가 말없이 잘리고 2 만 남아!
+#   · 에러가 안 나서 더 위험해. 소수를 담을 거면 처음부터 1.0 처럼 소수로 만들자
+#   예) np.array([1.0, 2.0]).dtype.kind  → 'f'
+#   예) np.array([1, 2], dtype=float).tolist()  → [1.0, 2.0]
 ints[0] = 2.7  # 정수 배열의 첫 칸에 소수를 넣어 봅니다
 print("    ints[0] = 2.7 한 뒤:", ints, "<- 2.7 이 2 가 됐습니다")
 print("    ints.dtype  :", ints.dtype, "<- 정수 배열은 끝까지 정수입니다")
@@ -175,7 +220,15 @@ print("=" * 60)
 print("[4] astype - 자료형을 바꾼 새 배열을 받습니다")
 raw = np.array([1.7, -1.7, 2.3, 3.9])
 print("    원본          :", raw, "/ dtype", raw.dtype)
+# ★쉬운 설명: astype(int) = 정수로 바꾼 '새 배열'을 돌려줘 (소수점 아래는 버림!)
+#   · 원본은 안 바뀌니까 쓰려면 변수 = raw.astype(int) 처럼 받아 둬야 해
+#   예) np.array([1.7, -1.7]).astype(int).tolist()  → [1, -1]
 print("    astype(int)   :", raw.astype(int), "<- 1.7 이 2 가 아니라 1 입니다")
+# ★쉬운 설명: np.round 는 반올림, np.floor 는 내림이야~
+#   둘 다 결과는 여전히 소수 종류라서 2. 처럼 보여
+#   · np.round 는 딱 .5 일 때 가까운 '짝수'로 가. 2.5 가 3 이 아니라 2 야!
+#   예) np.round(np.array([-1.7, 2.5])).tolist()  → [-2.0, 2.0]
+#   예) np.floor(np.array([1.7, -1.7])).tolist()  → [1.0, -2.0]
 print("    np.round      :", np.round(raw), "<- 반올림은 이쪽")
 print("    np.floor      :", np.floor(raw), "<- 내림은 또 다릅니다. -1.7 을 보세요")
 print("    원본은 그대로 :", raw, "<- astype 은 원본을 바꾸지 않습니다")
@@ -206,15 +259,28 @@ print("    원본은 그대로 :", raw, "<- astype 은 원본을 바꾸지 않�
 # attribute = 함수가 아니라 '이미 가지고 있는 정보'
 print("=" * 60)
 print("[5] 배열에게 물어보는 네 가지")
+# ★쉬운 설명: 대괄호 안에 대괄호를 넣으면 표(2차원 배열)가 돼!
+#   안쪽 대괄호 하나가 표의 한 줄이야
+#   · 바깥 대괄호를 빼먹지 않게 조심~ 줄마다 칸 수도 똑같아야 해
+#   예) np.array([[1, 2, 3], [4, 5, 6]]).shape  → (2, 3)
 table = np.array(
     [[30, 15.44, 4603], [30, 18.69, 4603]]
 )  # 데이터 파일 앞 두 줄에서 세 칸만 떼 온 것입니다
 print("    table")
 print(table)
+# ★쉬운 설명: shape, ndim, size, dtype 은 괄호 없이 쓰는 '정보'야
+#   · shape = (행, 열), ndim = 차원 수, size = 값 개수
+#   · table.shape() 처럼 괄호를 붙이면 TypeError 가 나. 자주 하는 실수!
+#   예) np.array([[1, 2], [3, 4]]).ndim  → 2
+#   예) np.array([[1, 2], [3, 4]]).size  → 4
 print("    table.shape :", table.shape, "<- (행, 열)")
 print("    table.ndim  :", table.ndim, "<- 몇 차원인가")
 print("    table.size  :", table.size, "<- 값이 모두 몇 개인가")
 print("    table.dtype :", table.dtype, "<- 어떤 자료형인가")
+# ★쉬운 설명: shape 는 튜플이라 [0] 은 행 수, [1] 은 열 수를 꺼내~
+#   여기 print 는 행 수와 "x" 까지만 찍어. 열 수와 곱한 결과는 안 나와!
+#   예) np.array([[1, 2, 3], [4, 5, 6]]).shape[0]  → 2
+#   예) np.array([[1, 2, 3], [4, 5, 6]]).shape[1]  → 3
 print(
     "    검산:",
     table.shape[0],
@@ -229,16 +295,28 @@ print("=" * 60)
 print("[6] 모양 바꾸기 - 값은 그대로, 모양만")
 seq = np.arange(12)
 print("    seq                  :", seq)
+# ★쉬운 설명: reshape(행, 열) = 값은 그대로 두고 모양만 다시 접기!
+#   행 x 열이 원래 개수랑 똑같아야 해
+#   · -1 을 쓰면 그 자리는 NumPy 가 알아서 계산해 줘. 편하지? 히히
+#   예) np.arange(6).reshape(2, 3).tolist()  → [[0, 1, 2], [3, 4, 5]]
+#   예) np.arange(12).reshape(-1, 2).shape  → (6, 2)
 print("    seq.reshape(3, 4)")
 print(seq.reshape(3, 4))
 print(
     "    seq.reshape(-1, 2).shape :", seq.reshape(-1, 2).shape, "<- -1 은 '알아서 계산'"
 )
+# ★쉬운 설명: flatten() 은 표를 다시 한 줄로 쫙 펴 줘
+#   reshape(3, 4).flatten() 처럼 점으로 이어 쓰면 왼쪽부터 차례로 실행돼~
+#   예) np.array([[1, 2], [3, 4]]).flatten().tolist()  → [1, 2, 3, 4]
 print("    reshape(3, 4).flatten()  :", seq.reshape(3, 4).flatten())
 print("    원본 seq             :", seq, "<- reshape 도 원본을 바꾸지 않습니다")
 
 print()
 print("[6-1] 개수가 안 맞으면")
+# ★쉬운 설명: try / except = "일단 해 보고, 에러가 나면 여기로 와!"
+#   except ValueError as e 는 그 종류의 에러를 잡아서 e 라는 이름으로 담아
+#   · 덕분에 프로그램이 안 멈추고 계속 가. 수업에서 에러를 구경하려고 쓰는 거야 ㅎㅎ
+#   · 다른 종류의 에러는 안 잡히고 그대로 터져
 try:
     seq.reshape(5, 3)  # 12개를 15칸에 넣으라는 말이 됩니다
 except ValueError as e:
@@ -254,6 +332,11 @@ print("    12 는 3x4, 2x6, 1x12 로는 접히고 5x3 = 15 로는 안 접힙니�
 
 print("=" * 60)
 print("[7] CSV 파일을 배열로 읽기")
+# ★쉬운 설명: np.loadtxt = 숫자로 된 글 파일을 통째로 배열로 읽어 줘!
+#   · delimiter="," 쉼표로 칸 나누기
+#   · skiprows=1 맨 윗줄(열 이름) 건너뛰기. 빼먹으면 글자를 숫자로 못 바꿔서 에러!
+#   · encoding="utf-8-sig" 파일 맨 앞의 안 보이는 표시(BOM)를 떼고 읽기
+#   · full[:2] 는 앞의 두 줄만 보여 달라는 뜻이야
 full = np.loadtxt(MCT, delimiter=",", skiprows=1, encoding="utf-8-sig")
 print("    shape:", full.shape, "/ dtype:", full.dtype)
 print("    앞 2줄")
@@ -262,6 +345,10 @@ print(full[:2])
 # 위 결과가 눈에 안 들어옵니다. 보기 설정을 한 줄 바꿉니다.
 print()
 print("[7-1] 같은 배열인데 보기가 달라집니다")
+# ★쉬운 설명: 4.3000007e+07 은 4.3000007 x 10의 7제곱, 즉 43000007 이야~
+#   suppress=True 는 이런 지수 표기 대신 보통 숫자로 보여 달라는 설정이야
+#   · '보여 주는 모양'만 바뀌고, 이 줄 뒤의 모든 출력에 계속 적용돼
+#   예) float("4.3e+07")  → 43000000.0
 np.set_printoptions(suppress=True)  # 지수 표기를 끄는 설정. 값은 안 바뀝니다
 print(full[:2])
 
@@ -272,12 +359,21 @@ with open(MCT, encoding="utf-8-sig") as f:
 print("    열 이름:", head)
 print(
     "    공구번호 종류:",
+    # ★쉬운 설명: full[:, 0] 은 모든 줄의 0번 열, np.unique 는 중복을 뺀 값 목록이야
+    #   len() 으로 그 개수를 세면 "몇 종류인지" 알 수 있어!
+    #   · unique 결과는 작은 것부터 정렬돼서 나와
+    #   예) np.unique(np.array([3, 1, 3, 1])).tolist()  → [1, 3]
     np.unique(full[:, 0]),
     "->",
     len(np.unique(full[:, 0])),
     "가지",
 )
 
+# ★쉬운 설명: usecols = 읽고 싶은 열 번호만 골라 읽기!
+#   (1, 2, 3, 4, 5) 라서 0번 열(공구번호)만 빠져
+#   · 번호는 0부터 세는 거 잊지 마~
+#   · head[1:] 도 똑같이 첫 번째 이름만 빼고 가져와
+#   예) ["a", "b", "c"][1:]  → ['b', 'c']
 mct = np.loadtxt(
     MCT, delimiter=",", skiprows=1, usecols=(1, 2, 3, 4, 5), encoding="utf-8-sig"
 )
@@ -300,6 +396,10 @@ try:
 except ValueError as e:
     print("    loadtxt    :", type(e).__name__, "-", e)
 print("    genfromtxt :")
+# ★쉬운 설명: np.genfromtxt 는 loadtxt 의 너그러운 친구야~
+#   빈 칸이 있어도 멈추지 않고 그 자리에 nan(값 없음)을 채워 줘
+#   · nan 이 섞인 배열은 평균을 내도 nan 이 나오니까 조심!
+#   예) bool(np.isnan(np.genfromtxt(["4,,6"], delimiter=",")[1]))  → True
 print(np.genfromtxt(sample, delimiter=","))
 
 
@@ -312,13 +412,24 @@ print(np.genfromtxt(sample, delimiter=","))
 # 1 - np.arrange 로 측정 순번 0~39를 만드세요. 앞 5개와 뒤 3개, shape, dtype을 찍으세요!
 print("=====실습1=====")
 num = np.arange(0, 40, 1)
+# ★쉬운 설명: num[:5] 는 앞 5개, num[-3:] 은 뒤 3개야!
+#   음수 번호는 뒤에서부터 센다는 뜻이야~
+#   예) np.arange(40)[:5].tolist()  → [0, 1, 2, 3, 4]
+#   예) np.arange(40)[-3:].tolist()  → [37, 38, 39]
 print(num[:5], num[-3:], num.shape, num.dtype)
 # 2 - 10_mct_tool.csv에서 전류 열(3열)만 배열로 읽어 앞5개를 찍으세요
 print("======실습2=====")
 new = np.loadtxt(MCT, delimiter=",", skiprows=1, encoding="utf-8-sig")
+# ★쉬운 설명: 표에서 줄을 하나씩 꺼내 2번 칸(전류 자리라고 생각한 칸)을 모으는 코드야
+#   · 여기 new 는 공구번호까지 읽은 6열이라 2번 열은 전류가 아니라 '온도'야! 전류는 3번 열
+#   · 결과도 배열이 아니라 리스트라서 np.float64(30.0) 처럼 찍혀
+#   · 배열에서 열 하나는 new[:, 번호] 로 더 간단히 꺼낼 수 있어 (8번에서 배워~)
 new_el = [row[2] for row in new]
 print(new_el[:5])
 # 3 - 그 배열의 shape, ndim, size, dtype을 한 줄에 찍으세요
+# ★쉬운 설명: usecols=[2] 로 열 하나만 읽으면 1차원 배열이 돼
+#   new 라는 이름에 새로 담았으니 위의 표는 덮어써진 거야
+#   · 파일 전체 기준 2번 열은 '온도'야. 전류를 읽으려면 번호가 3이어야 해!
 new = np.loadtxt(MCT, delimiter=",", skiprows=1, usecols=[2], encoding="utf-8-sig")
 print(new.shape, new.ndim, new.size, new.dtype)
 # 4 - 전류 40개를 8줄 5칸으로 접고, flatten 해서 원본과 같은지 확인하ㄱ세요
@@ -326,6 +437,9 @@ print("======실습4======")
 new = np.loadtxt(MCT, delimiter=",", skiprows=1, usecols=2, encoding="utf-8-sig")
 new_1 = new.reshape(8, 5)
 print(new_1)
+# ★쉬운 설명: 8 x 5 = 40 으로 접었던 걸 flatten() 으로 다시 펴면 순서까지 그대로야~
+#   눈으로 말고 코드로 확인하려면 np.array_equal 을 쓰면 돼
+#   예) np.array_equal(np.arange(4).reshape(2, 2).flatten(), np.arange(4))  → True
 print(new_1.flatten())
 # 5 - 7줄 6칸으로 접어 보고 어떤 오류가 나는지 확인하세요!
 print("=====실습5=====")
@@ -348,12 +462,21 @@ except ValueError as e:
 #          arr[:,열]  그 열 전체  <- 앞의 콜론이 "모든 행" 입니다.
 print("=" * 60)
 print("[8] 필요한 칸만 꺼내기")
+# ★쉬운 설명: mct[:, 2] = "모든 줄에서 2번 열만!" 이야
+#   대괄호 안은 [행, 열] 순서고, 콜론 : 하나는 '전부'라는 뜻이야
+#   · mct 는 공구번호를 뺐으니까 여기서는 2번 열이 진짜 전류야~
+#   예) np.array([[1, 2], [3, 4]])[:, 1].tolist()  → [2, 4]
+#   예) int(np.array([[1, 2], [3, 4]])[1, 0])  → 3
 cur = mct[:, 2]  # 전류 열 전체. 열 번호 2 는 cols 의 세 번째
 print("    mct[0, 2]     :", mct[0, 2], "<- 0번 줄 2번 열 = 첫 줄 전류")
 print("    mct[0]        :", mct[0], "<- 0번 줄 전체")
 print("    mct[:, 2][:5] :", cur[:5], "<- 전류 열에서 앞 5개")
 print("    mct[-1]       :", mct[-1], "<- 마지막 줄")
 print("    cur[1:4]      :", cur[1:4], "<- 1번부터 3번까지 (4번은 빠집니다)")
+# ★쉬운 설명: [시작:끝:간격] 에서 세 번째 숫자는 건너뛰는 폭이야
+#   cur[::10] 은 처음부터 끝까지 10칸씩 폴짝폴짝!
+#   · mct[:, 1:3] 은 모든 줄의 1번, 2번 열이야 (3번은 빠져)
+#   예) np.arange(10)[::3].tolist()  → [0, 3, 6, 9]
 print("    cur[::10]     :", cur[::10], "<- 10칸씩 건너뛰며")
 print("    mct[:, 1:3][:3]")
 print(mct[:, 1:3][:3])
@@ -368,6 +491,10 @@ try:
     mct[0, 5]  # 열은 0~4 까지입니다
 except IndexError as e:
     print("    mct[0, 5]  :", type(e).__name__, "-", e)
+# ★쉬운 설명: 번호 하나를 콕 집을 때 넘기면 에러, 구간으로 자를 때 넘기면 조용해!
+#   38:50 이라고 해도 있는 38, 39 두 줄만 줘
+#   · 에러가 없으니까 개수가 맞는지 shape 로 확인하는 습관을 들이자~
+#   예) np.arange(5)[3:100].tolist()  → [3, 4]
 print("    mct[38:50].shape :", mct[38:50].shape, "<- 슬라이싱은 넘겨도 조용합니다")
 
 # 여기서 나머지 열도 이름을 붙여 둡니다. 뒤에서 계속 씁니다.
@@ -392,6 +519,9 @@ print("[9] 브로드캐스팅 - 짝이 안 맞는 계산을 늘려서 맞춥니�
 three = np.array([70, 72, 71])
 print("    three             :", three)
 print("    three + 5         :", three + 5, "<- 5 가 세 개로 늘어났습니다")
+# ★쉬운 설명: 숫자 하나는 모든 칸에 퍼지고, 길이가 같은 배열은 같은 자리끼리 더해~
+#   · 3개짜리랑 2개짜리처럼 어중간하면 늘릴 방법이 없어서 ValueError!
+#   예) (np.array([70, 72, 71]) + np.array([1, 2, 3])).tolist()  → [71, 74, 74]
 print("    three + [1, 2, 3] :", three + np.array([1, 2, 3]), "<- 같은 자리끼리")
 try:
     three + np.array([1, 2])  # 3개와 2개는 늘릴 방법이 없습니다
@@ -402,6 +532,11 @@ except ValueError as e:
 # 지금은 2를 넘는 것만 골라 찍었다로 읽으면 됩니다. 몰라도 안 막힘.
 print()
 print("[9-1] 전류를 0~1 사이로 옮기기 (최소-최대 정규화)")
+# ★쉬운 설명: (값 - 최소) / (최대 - 최소) 로 모든 값을 0~1 사이에 옮겨
+#   cur.min() 처럼 뒤에 괄호 붙은 건 배열이 가진 기능(메서드)이야
+#   · 앞쪽 괄호를 빼먹으면 나눗셈이 먼저 돼서 엉뚱한 값이 나와!
+#   · 값이 전부 같으면 0 으로 나누게 되니 조심~
+#   예) ((np.array([10, 20, 30]) - 10) / (30 - 10)).tolist()  → [0.0, 0.5, 1.0]
 scaled = (cur - cur.min()) / (cur.max() - cur.min())
 print("    전류 앞 5개  :", cur[:5])
 print("    옮긴 값 앞 5개:", np.round(scaled[:5], 2))
@@ -409,6 +544,10 @@ print("    최소", scaled.min(), "/ 최대", scaled.max(), "/ 개수", scaled.s
 
 print()
 print("[9-2] 평균 0, 표준편차 1 로 옮기기 (표준화)")
+# ★쉬운 설명: (값 - 평균) / 표준편차 = "평균에서 표준편차 몇 개만큼 떨어졌나"
+#   0 이면 딱 평균, 양수면 평균보다 크고 음수면 작아~
+#   · z[z > 2] 는 2 보다 큰 것만 고르기, (z > 2).sum() 은 그 개수야 (10번에서 자세히!)
+#   예) ((np.array([1, 3]) - 2) / 1).tolist()  → [-1.0, 1.0]
 z = (cur - cur.mean()) / cur.std()
 print("    앞 8개:", np.round(z[:8], 2))
 print("    2 를 넘는 값:", np.round(z[z > 2], 2), "/", (z > 2).sum(), "건")
@@ -427,15 +566,32 @@ print("    2 를 넘는 값:", np.round(z[z > 2], 2), "/", (z > 2).sum(), "건")
 # 2) cur[그 배열] 이 True 자리의 값만 모아 새 배열을 만듭니다.
 print("=" * 60)
 print("[10] 조건으로 고르기")
+# ★쉬운 설명: 배열 > 숫자 는 칸마다 True/False 를 매긴 배열을 만들어
+#   그걸 다시 대괄호에 넣으면 True 자리만 쏙 뽑혀! 히히
+#   예) (np.array([10, 60]) > 50).tolist()  → [False, True]
+#   예) np.array([10, 60, 70])[np.array([10, 60, 70]) > 50].tolist()  → [60, 70]
 print("    cur > 50 (앞 10개):", (cur > 50)[:10])
 print("    cur[cur > 50]     :", cur[cur > 50])
+# ★쉬운 설명: True 는 1, False 는 0 으로 계산돼~
+#   그래서 .sum() 은 참인 개수, .mean() 은 참인 비율이 돼 (x 100 하면 퍼센트!)
+#   예) int(np.array([True, False, True, False]).sum())  → 2
+#   예) float(np.array([True, False, True, False]).mean())  → 0.5
 print("    몇 건인가         :", (cur > 50).sum(), "건")
 print("    몇 퍼센트인가     :", round((cur > 50).mean() * 100, 1), "%")
+# ★쉬운 설명: np.where(조건) 은 참인 자리의 '번호'를 알려 줘. [0] 으로 번호 배열을 꺼내
+#   np.where(조건, 1, 0) 처럼 셋을 주면 참은 1, 거짓은 0 으로 채운 배열이 돼
+#   · 아랫줄 끝의 [1] 은 그 배열의 두 번째 값 하나만 보여 주는 거야
+#   예) np.where(np.array([10, 60, 70]) > 50)[0].tolist()  → [1, 2]
+#   예) np.where(np.array([10, 60]) > 50, 1, 0).tolist()  → [0, 1]
 print("    몇 번째 줄인가    :", np.where(cur > 50)[0])
 print("    np.where(조건,1,0):", np.where(cur > 50, 1, 0)[1])
 
 print()
 print("[10-1] 조건 두 개를 겹칠 때")
+# ★쉬운 설명: 배열 조건은 and 대신 &, or 대신 | 를 써!
+#   · 조건마다 괄호 필수야. & 가 > 보다 먼저 계산돼서 괄호가 없으면 꼬여
+#   예) (np.array([True, True]) & np.array([True, False])).tolist()  → [True, False]
+#   예) (np.array([False, False]) | np.array([True, False])).tolist()  → [True, False]
 print("    전류>50 그리고 토크>100:", ((cur > 50) & (tq > 100)).sum(), "건")
 print("    전류>50 또는   토크>100:", ((cur > 50) | (tq > 100)).sum(), "건")
 try:
@@ -455,12 +611,21 @@ print("=" * 60)
 print("[11] 조건에 맞는 '줄' 을 통째로 꺼내기")
 print("    열 이름:", cols)
 print("    토크가 100 넘는 줄")
+# ★쉬운 설명: 표[참거짓배열] 은 True 인 '줄'을 통째로 꺼내 줘~
+#   tq 는 토크 열이라 "토크가 100 넘는 줄의 모든 칸"이 나와
+#   · 참거짓 배열의 길이는 줄 수랑 같아야 해
+#   예) np.array([[1, 5], [2, 200]])[np.array([False, True])].tolist()  → [[2, 200]]
 print(mct[tq > 100])
 
 # 01단원에서 로트A/B/C 로 나눠 재던 걸 여기서도 하고 싶습니다.
 # 그런데 공구번호가 한 종류뿐이라(7-2) 그걸로는 못 나눕니다. 회전수를 보니 길이 있었습니다.
 print()
 print("[11-1] 회전수로 두 묶음을 나눠 재 봅니다")
+# ★쉬운 설명: = 는 담기, == 는 "같아?" 라고 묻기야!
+#   usual 에는 줄마다 True/False 가 담겨. ~usual 은 그걸 뒤집은 것!
+#   · cur[usual] 처럼 한 열의 조건으로 다른 열도 고를 수 있어
+#   예) (np.array([4603, 58]) == 4603).tolist()  → [True, False]
+#   예) (~np.array([True, False])).tolist()  → [False, True]
 usual = rpm == 4603  # 가장 많이 나온 회전수. 아래 검산으로 확인합니다
 print("    회전수 4603 인 줄:", usual.sum(), "줄 / 아닌 줄:", (~usual).sum(), "줄")
 print(
@@ -507,6 +672,10 @@ print("[12] 통계는 메서드 한 개씩입니다")
 print("    전류 합계    :", round(cur.sum(), 2))
 print("    전류 개수    :", cur.size)
 print("    전류 평균    :", round(cur.mean(), 2))
+# ★쉬운 설명: 중앙값은 줄 세웠을 때 한가운데 값이야. 개수가 짝수면 가운데 둘의 평균!
+#   아주 큰 값 하나에 평균은 확 끌려가지만 중앙값은 잘 안 흔들려~
+#   예) float(np.median(np.array([1, 2, 100])))  → 2.0
+#   예) float(np.median(np.array([1, 2, 3, 4])))  → 2.5
 print("    전류 중앙값  :", np.median(cur))
 print("    전류 최소/최대:", cur.min(), "/", cur.max())
 print("    전류 표준편차:", round(cur.std(), 2))
@@ -514,6 +683,11 @@ print("    전류 표준편차:", round(cur.std(), 2))
 # 다섯 열을 한 번에 재 봅니다. for 는 '열을 돌기' 위한 것이고 계산은 전부 NumPy 가 합니다.
 print()
 print("[12-1] 다섯 열을 한 줄씩 재 봅니다")
+# ★쉬운 설명: i 를 0, 1, 2... 로 바꿔 가며 열을 하나씩 재는 반복문이야
+#   range(len(cols)) = 열 개수만큼의 번호, mct[:, i] = i번 열
+#   · {c.mean():>9.2f} 는 오른쪽 정렬, 폭 9칸, 소수 2자리라는 뜻!
+#   · 윗줄 끝에 쉼표 없이 나란히 쓴 f-string 두 개는 한 글자로 붙어~
+#   예) f"{3.14159:>9.2f}"  → '     3.14'
 for i in range(len(cols)):
     c = mct[:, i]
     print(
@@ -525,6 +699,10 @@ for i in range(len(cols)):
 print()
 print("[12-2] 토크 한 줄만 다시 보세요")
 print("    토크 평균:", round(tq.mean(), 2), "/ 중앙값:", np.median(tq))
+# ★쉬운 설명: np.sort 는 작은 것부터 줄 세운 '새 배열'을 줘 (원본은 그대로)
+#   [:5] 는 작은 쪽 5개, [-5:] 는 큰 쪽 5개야
+#   예) np.sort(np.array([3, 1, 2])).tolist()  → [1, 2, 3]
+#   예) np.sort(np.array([3, 1, 2]))[-2:].tolist()  → [2, 3]
 print("    줄 세워서 작은 쪽 5개:", np.sort(tq)[:5], "/ 큰 쪽 5개:", np.sort(tq)[-5:])
 print(
     "    평균보다 큰 줄:",
@@ -537,6 +715,11 @@ print(
 # 네 번째 함정. 같은 데이터에서 표준편차가 두 개 나옵니다.
 print()
 print("[12-3] 표준편차는 두 가지가 있습니다")
+# ★쉬운 설명: std() 는 개수로 나누고, std(ddof=1) 은 개수-1 로 나눠~
+#   그래서 ddof=1 쪽이 살짝 더 커. 보고할 때 어느 쪽인지 알고 쓰자!
+#   · var() 는 분산이고, 제곱근을 씌우면 std() 야
+#   예) float(np.array([1, 3]).std())  → 1.0
+#   예) float(np.array([1, 3]).var(ddof=1))  → 2.0
 print("    cur.std()       :", round(cur.std(), 4), "<- 분모가 40")
 print("    cur.std(ddof=1) :", round(cur.std(ddof=1), 4), "<- 분모가 39")
 print(
@@ -563,6 +746,11 @@ print(
 print("=" * 60)
 print("[13] axis - 어느 방향으로 재는가")
 print("    mct.shape:", mct.shape, "<- 40줄 5열")
+# ★쉬운 설명: axis=0 은 세로로 훑어서 열마다 하나, axis=1 은 가로로 훑어서 줄마다 하나!
+#   · axis 를 안 쓰면 표 전체를 하나로 계산해
+#   · 행별 평균은 온도, 회전수처럼 단위가 다른 값을 섞은 거라 숫자에 뜻은 없어. 방향 연습용이야~
+#   예) np.array([[1, 2], [3, 4]]).mean(axis=0).tolist()  → [2.0, 3.0]
+#   예) np.array([[1, 2], [3, 4]]).mean(axis=1).tolist()  → [1.5, 3.5]
 down = mct.mean(axis=0)  # 줄 방향으로 훑어 없앰 -> 열별 평균 5개
 across = mct.mean(axis=1)  # 칸 방향으로 훑어 없앰 -> 행별 평균 40개
 print("    mct.mean(axis=0) -> 값", len(down), "개")
@@ -598,6 +786,10 @@ with open(MCT, encoding="utf-8-sig") as f:  # 01단원 방식: csv 모듈로 읽
 
 vals = []  # 1) 빈 리스트를 만들고
 for row in rows:  # 2) for 로 돌면서
+    # ★쉬운 설명: 여기 mct 가 아니라 csv 로 읽은 값은 전부 '글자'라서 float 로 바꿔야 해
+    #   row[3] 은 공구번호까지 있는 원본 줄의 전류 칸이야~
+    #   · abs( ) 는 부호를 떼는 함수. 평균에서 떨어진 '거리'만 재려는 거야
+    #   예) abs(float("15.5") - 20)  → 4.5
     vals.append(float(row[3]))  # 3) 전류 칸을 숫자로 바꿔 담습니다
 avg = sum(vals) / len(vals)  # 4) 평균
 gaps = []  # 5) 또 빈 리스트
@@ -619,6 +811,9 @@ print(
 
 print()
 print("[14-1] 같은 일을 NumPy 로")
+# ★쉬운 설명: 위의 for 두 번이 배열에서는 한 줄씩이면 끝나!
+#   np.abs(cur - cur.mean()).mean() 은 안쪽부터: 평균 빼기 → 부호 떼기 → 다시 평균
+#   예) float(np.abs(np.array([1, 5]) - 3).mean())  → 2.0
 print(
     "    NumPy      : 개수",
     cur.size,
@@ -634,6 +829,11 @@ print(
 
 print()
 print("[14-2] 두 평균을 끝자리까지 비교하면")
+# ★쉬운 설명: 두 평균이 아주 끝자리에서 다를 수 있어. 틀린 게 아니야~
+#   컴퓨터는 소수를 근삿값으로 저장해서 더하는 순서에 따라 티끌만큼 달라져
+#   · 그래서 소수는 == 대신 np.isclose 로 비교하는 게 안전해!
+#   예) 0.1 + 0.2 == 0.3  → False
+#   예) bool(np.isclose(0.1 + 0.2, 0.3))  → True
 print("    순수 파이썬:", avg)
 print("    NumPy      :", cur.mean())
 
@@ -651,6 +851,10 @@ z = np.loadtxt(
     MCT, delimiter=",", skiprows=1, usecols=(0, 1, 2, 3, 4, 5), encoding="utf-8-sig"
 )
 
+# ★쉬운 설명: 이번 z 는 6열 전부라서 번호가 mct 때랑 한 칸씩 밀려!
+#   전류 3, 회전수 4, 토크 5 야
+#   · z 는 9번에서 표준화 값에 썼던 이름인데, 여기서 새 표로 덮어썼어
+#   · for x in locate 는 찾은 줄 번호를 하나씩 꺼내 z[x] (그 줄)를 찍어~
 torque = z[:, 5]  # 토크 인덱스 5 # 회전수 인덱스 4 #전류 인덱스 3
 locate = np.where(torque > 100)[0]
 print("토크 100넘는 줄은 몇번째 줄인가?", locate)
@@ -660,6 +864,10 @@ print("토크 100넘는 건수:", len(locate))
 
 # 2. 그 줄들의 회전수와 전류를 전체 평균과 나란히 찍으세요.
 print("=======실습2=======")
+# ★쉬운 설명: 위에서 찾은 줄 번호 9 와 35 를 직접 적어 넣은 거야
+#   z[9, 4] = 9번 줄의 회전수!
+#   · 데이터가 바뀌면 번호도 달라지니까, z[locate, 4] 처럼 찾은 번호를 그대로 쓰면 더 안전해~
+#   예) np.array([10, 20, 30])[np.array([0, 2])].tolist()  → [10, 30]
 print("회전수:", z[9, 4], "회전수 평균:", np.mean(z[:, 4]))
 print("전류:", z[9, 3], "전류 평균:", np.mean(z[:, 3]))
 print("회전수:", z[35, 4], "회전수 평균:", np.mean(z[:, 4]))
@@ -669,12 +877,19 @@ print("전류:", z[35, 3], "전류 평균:", np.mean(z[:, 3]))
 # 3. 회전수 4000 미만인 줄과 4000 이상인 줄의 토크 평균을 각각 내세요.
 print("========실습3======")
 rotate_n = z[:, 4]
+# ★쉬운 설명: 회전수 배열을 회전수 조건으로 골라서, 아래에 찍히는 건 '회전수' 평균이야
+#   · 문제 3번이 묻는 건 '토크' 평균! z[:, 5][rotate_n < 4000] 처럼 골라야 해
+#   예) np.array([147, 2, 3])[np.array([3000, 4600, 4700]) < 4000].tolist()  → [147]
 rotate_low = rotate_n[rotate_n < 4000]
 rotate_high = rotate_n[rotate_n >= 4000]
 print("회전수 4000미만 평균:", np.mean(rotate_low))
 print("회전수 4000이상 평균:", np.mean(rotate_high))
 # 4. 열별 평균과 행별 평균의 '개수'를 찍어 어느 쪽이 열별인지 확인하세요.
 print("======실습4======")
+# ★쉬운 설명: 행 별 평균은 40개(줄 수), 열 별 평균은 6개(열 수)가 나와~
+#   개수를 보면 어느 방향인지 바로 알 수 있어!
+#   예) np.array([[1, 2, 3], [4, 5, 6]]).mean(axis=1).size  → 2
+#   예) np.array([[1, 2, 3], [4, 5, 6]]).sum(axis=0).tolist()  → [5, 7, 9]
 row_m = z.mean(axis=1)
 col_m = z.mean(axis=0)
 col_s = z.sum(axis=0)
