@@ -1,0 +1,139 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Luden의 코드 학습소</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;color:#4a3a2a;font:15px/1.7 'Jua','Malgun Gothic',sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1}
+.panel{background:#fffaf0f2;border:4px solid #8a5a3b;border-radius:14px;box-shadow:6px 6px 0 #0003}
+button{font:inherit;padding:4px 14px;border:3px solid #8a5a3b;border-radius:10px;background:#fff3c4;color:inherit;cursor:pointer;box-shadow:0 3px 0 #8a5a3b}
+button:hover{background:#ffe58a}button:active{transform:translateY(3px);box-shadow:none}button.on{background:#ff9eb5}
+button.go{background:#8fe388}
+header{margin:10px;padding:6px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sep{width:3px;align-self:stretch;background:#8a5a3b55}
+main{flex:1;min-height:0;display:grid;gap:10px;margin:0 10px 10px}
+#home{place-content:center;justify-items:center;text-align:center;gap:24px}
+#home .panel{padding:28px 48px}h1{margin:0;font-size:clamp(28px,5vw,52px);color:#e0567a;text-shadow:3px 3px 0 #ffe58a}
+.big{font-size:22px;padding:14px 28px;margin:8px}
+#choose{place-content:center;justify-items:center}#choose .panel{padding:20px;width:min(760px,92vw);max-height:100%;overflow:auto;text-align:center}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+#quiz{grid-template-columns:2fr 3fr}#study{grid-template-columns:260px 1fr}
+section,nav{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+nav button{text-align:left;flex:none}h2{margin:0}
+pre,textarea{font:14px/1.5 Consolas,'Malgun Gothic',monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+textarea{min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
+pre.note{background:#fff3c4;font-family:'Malgun Gothic',sans-serif}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
+.task{border:3px dashed #e0567a;border-radius:10px;padding:10px 14px;font-size:17px;background:#fff0f4}.task ol{margin:6px 0 0;padding-left:22px}
+img{max-width:100%;background:#fff}
+#party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
+#party .zoo{position:absolute;inset:0}
+#party .zoo canvas{position:absolute;margin:-24px;width:48px;height:48px;image-rendering:pixelated;animation:dance .5s steps(2,jump-none) infinite alternate}
+#party strong{position:relative;z-index:1;padding:0 20px;font-size:clamp(24px,min(6vw,8vh),80px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
+#party i{z-index:1;position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes dance{from{transform:translateY(4px) rotate(-12deg)}to{transform:translateY(-12px) rotate(12deg)}}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(900deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#party strong,#party .zoo canvas{animation:none}#party i{display:none}}
+@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study{display:block}}
+</style>
+<canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
+<div id="party" aria-hidden="true"></div>
+<header class="panel" id="bar" hidden>
+ <button data-go="home">🏠 처음</button><button data-go="study" id="mStudy">📚 단원 학습</button><button data-go="quiz" id="mQuiz">✏️ 문제 풀기</button>
+ <span class="sep"></span><span id="units"></span><span class="sep" id="sep2"></span><span id="tabs"></span>
+</header>
+<main id="home"><div class="panel"><h1>🛝 Luden의 코드 학습소 🛝</h1><p>오늘도 한 칸씩, 놀면서 배우자!</p>
+ <button class="big" data-go="choose:study">📚 단원 학습</button><button class="big" data-go="choose:quiz">✏️ 단원별 문제 풀기</button></div></main>
+<main id="choose" hidden><div class="panel"><h2 id="chooseTitle"></h2><div id="list"></div><p><button data-go="home">🏠 처음으로</button></p></div></main>
+<main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section></main>
+<main id="quiz" hidden><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
+<details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
+<section class="panel"><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
+<div><button class="go" id="go">▶ 실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
+<pre id="out"></pre><div id="imgs"></div>
+<details><summary>준비 코드 (자동으로 먼저 실행돼)</summary><pre id="pre"></pre></details>
+<small>앞 문제에서 쓴 코드는 자동으로 이어서 실행돼. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></main>
+<script>
+const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
+let unit, data, cur=0, esc=false, mode="home", quizUnits=[], studies={}, turn=0;
+const key=n=>`ex:${unit}:${n}`, codeOf=p=>localStorage.getItem(key(p.n)) ?? p.mine;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const button=(text,on)=>{const b=el("button",text);b.onclick=on;return b};
+const mark=(box,i)=>[...box.children].forEach((b,j)=>b.className=j==i?"on":"");
+async function api(url,body){const r=await fetch(url,{method:body?"POST":"GET",headers:{"X-Token":TOKEN},body:body&&JSON.stringify(body)});
+ if(!r.ok) throw new Error("서버 응답 "+r.status+" (페이지를 새로고침해 줘)"); return r.json()}
+
+function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose"}
+const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
+const label=u=>`${u} ${studies[u] ?? (u=="11"?"종합실습":"")}`;
+function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원을 배울까?":"✏️ 어떤 단원을 풀까?";
+ $("list").replaceChildren(...unitsOf(m).map(u=>button(label(u),()=>open_(m,u))));view("choose")}
+async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=unitsOf(m)[0];
+ const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
+ unit=u;data=d;view(m);
+ $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(x,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
+ $("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("tabs").hidden=$("sep2").hidden=m!="quiz";
+ if(m=="study"){$("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));read(0)}
+ else{$("pre").textContent=d.preamble;$("tabs").replaceChildren(...d.problems.map((p,i)=>button(p.n,()=>show(i))));show(0)}}
+function read(i){const s=data.sections[i];
+ const move=[];if(i>0)move.push(button("◀ 이전",()=>read(i-1)));if(i<data.sections.length-1)move.push(button("다음 ▶",()=>read(i+1)));
+ move.push(button("✏️ 이 단원 문제 풀기",()=>open_("quiz",unit)));
+ const row=el("div","");row.append(...move.flatMap(b=>[b," "]));
+ $("lesson").replaceChildren(el("h2",s.title),...s.blocks.map(b=>el("pre",b.text,b.kind)),row);$("lesson").scrollTop=0;
+ [...$("toc").children].forEach((b,j)=>b.className=j==i+1?"on":"")}
+document.addEventListener("click",e=>{const to=e.target.dataset?.go;if(!to)return;
+ if(to=="home"){turn++;view("home")}else if(to.startsWith("choose:"))choose(to.slice(7));else open_(to,unit)});
+
+function show(i){cur=i;const p=data.problems[i];
+ $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["expected","hint","answer"])$(k).textContent=p[k];
+ const lines=p.text.split("\n"), isCode=l=>l.startsWith("코드 힌트:");
+ $("codehint").textContent=lines.filter(isCode).join("\n").replaceAll("코드 힌트: ","");
+ // 파일에서 줄바꿈된 설명을 다시 이어 붙인 뒤 문장 단위 목록으로
+ $("todo").replaceChildren(...lines.filter(l=>!isCode(l)).map(l=>l.trim()).join(" ").split(/(?<=[.?!])\s+/).filter(Boolean).map(t=>el("li",t)));
+ $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();mark($("tabs"),i)}
+let timer;
+function party(){const box=$("party"),msg=el("strong","🎉 정답입니다! 🎉");
+ const bits=Array.from({length:220},(_,i)=>{const c=document.createElement("i"),a=Math.random()*6.283,d=15+Math.random()*60;
+  c.style.cssText=`background:hsl(${Math.random()*360} 95% 62%);animation-delay:${i%3*.35}s;--x:${Math.cos(a)*d}vw;--y:${Math.sin(a)*d+15}vh`;return c});
+ // 이모지를 16x16 캔버스에 그린 뒤 크게 늘려 픽셀 동물로 만든다
+ const zoo=el("div","","zoo"),animals=[..."🐶🐱🐰🦊🐻🐼🐯🐸🐵🐧🐷🐥"].sort(()=>Math.random()-.5);
+ zoo.append(...animals.map((e,i)=>{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=16;
+  x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
+  const a=i/animals.length*6.283;c.style.left=`calc(50% + ${Math.cos(a)}*min(44vw,42vh))`;c.style.top=`calc(50% + ${Math.sin(a)}*min(44vw,42vh))`;c.style.animationDelay=-(i%2)*.5+"s";return c}));
+ box.replaceChildren(zoo,...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
+async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
+ try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
+  if(mode!="quiz"||at!=`${unit}/${cur}`)return;
+  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":"✅ 정답! (파일 저장 자리를 못 찾았어)"):"❌ 빠진 항목이 있거나 예상 결과에 없는 게 출력됐어";
+  if(r.correct)party();
+  $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
+ catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
+$("go").onclick=go;
+$("code").oninput=e=>localStorage.setItem(key(data.problems[cur].n),e.target.value);
+$("code").onkeydown=e=>{const t=e.target;
+ if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();go()}
+ else if(e.key=="Tab"&&!esc&&!e.shiftKey){e.preventDefault();document.execCommand("insertText",false,"    ")}
+ else if(e.key=="Enter"){e.preventDefault();const line=t.value.slice(0,t.selectionStart).split("\n").pop();
+  document.execCommand("insertText",false,"\n"+line.match(/^ */)[0]+(line.trimEnd().endsWith(":")?"    ":""))}
+ esc=e.key=="Escape"};
+
+// 픽셀 놀이터 배경 (320x180 에 그려서 크게 늘린다)
+(()=>{const g=$("bg").getContext("2d"),R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ R("#a8e0ff",0,0,320,180);R("#c9ecff",0,70,320,50);
+ R("#ffe066",276,14,22,22);R("#ffe066",280,10,14,30);R("#ffe066",272,18,30,14);
+ for(const [x,y] of [[30,22],[118,38],[205,18]]){R("#fff",x,y,34,9);R("#fff",x+7,y-5,18,6);R("#fff",x+4,y+9,24,3)}
+ R("#9bd67a",0,112,320,68);R("#7cc45f",0,112,320,4);
+ for(let i=0;i<90;i++){const x=i*47%320,y=120+i*29%58;R(["#6fb552","#fff","#ff9eb5","#ffe066"][i%7%4],x,y,2,2)}
+ for(let x=0;x<320;x+=14){R("#fff",x,102,5,16);R("#fff",x+1,100,3,2)}R("#fff",0,107,320,3);
+ for(const x of [6,292]){R("#8a5a3b",x+9,90,6,36);R("#4fa65a",x,66,24,28);R("#4fa65a",x-4,74,32,14);R("#6cc46f",x+4,70,10,8);R("#ff5e7e",x+16,80,4,4)}
+ // 미끄럼틀
+ R("#8a5a3b",38,112,3,44);R("#8a5a3b",50,112,3,44);for(let y=118;y<156;y+=7)R("#8a5a3b",38,y,15,2);
+ R("#e0567a",36,108,22,5);R("#e0567a",36,98,3,12);R("#e0567a",55,98,3,12);for(let i=0;i<22;i++)R("#ffd23f",56+i*2,111+i*2,5,5);R("#ffd23f",98,153,12,5);
+ // 그네
+ R("#4c8fe0",222,108,62,4);R("#4c8fe0",224,108,4,50);R("#4c8fe0",278,108,4,50);
+ for(const x of [236,260]){R("#555",x,112,1,28);R("#555",x+11,112,1,28);R("#ff7a45",x-1,140,14,4)}
+ // 시소와 모래밭
+ R("#8a5a3b",160,164,8,10);for(let i=0;i<14;i++)R("#e0567a",130+i*5,170-i,6,4);R("#4c8fe0",130,164,8,5);R("#4c8fe0",192,151,8,5);
+ R("#8a5a3b",108,128,44,20);R("#f2d28b",111,131,38,14);R("#ff5e7e",118,133,7,7);R("#555",122,129,2,5);R("#4c8fe0",136,138,8,5);
+})();
+
+Promise.all([api("/units"),api("/studies")]).then(([q,s])=>{quizUnits=q;studies=s});
+</script>

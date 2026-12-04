@@ -61,6 +61,39 @@ def load(unit, folder=HERE):
     return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
 
 
+def study_files():
+    """학습 화면에 보여 줄 01~10 단원 파일 (저장소 맨 위 폴더)"""
+    return {p.name[:2]: p for p in sorted(HERE.parents[1].glob("[0-9][0-9]_*.py")) if p.name[:2] <= "10"}
+
+
+def study(unit):
+    """단원 파일 → 구분선(# ====) 제목별 섹션, 각 섹션은 설명(note)과 코드(code) 덩어리"""
+    path = study_files()[unit]
+    text = path.read_text(encoding="utf-8-sig")
+    bar = r"# *[=─]{5,} *\n"
+    parts = re.split(rf"^{bar}((?:(?!{bar})#.*\n){{1,6}}?){bar}", text, flags=re.M)
+    sections = []
+    for head, body in zip([""] + parts[1::2], parts[0::2]):
+        lines = [l for l in (re.sub(r"^# ?", "", x).strip() for x in head.split("\n")) if l]
+        blocks = []
+        for line in body.split("\n"):
+            if re.fullmatch(r"# *[=─]{5,} *", line):
+                continue
+            kind = "note" if line.startswith("#") else "code" if line.strip() else None
+            line = re.sub(r"^# ?", "", line) if kind == "note" else line
+            if kind is None:  # 빈 줄은 앞 덩어리에 붙인다
+                if blocks:
+                    blocks[-1][1].append("")
+            elif blocks and blocks[-1][0] == kind:
+                blocks[-1][1].append(line)
+            else:
+                blocks.append((kind, [line]))
+        blocks = [{"kind": k, "text": "\n".join(v).strip("\n")} for k, v in blocks]
+        if lines or blocks:
+            sections.append({"title": " ".join(lines) or "시작하기 (준비 코드)", "blocks": blocks})
+    return {"title": path.stem[3:].replace("_", " ").strip(), "sections": sections}
+
+
 def save(unit, n, code, folder=HERE):
     """정답 코드를 NN_문제.py 의 실습 N 표시 아래에 넣는다. 원래 파일은 .백업 에 남긴다"""
     path = folder / f"{unit}_문제.py"
@@ -107,80 +140,7 @@ def correct(out, expected):
     return bool(got) and got == items(expected) and "Traceback" not in out
 
 
-PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>연습문제 풀이</title><style>
-*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:#1e252d;color:#dde4ea;font:15px/1.6 'Malgun Gothic',sans-serif}
-header{padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #3a4550}
-main{flex:1;display:grid;grid-template-columns:2fr 3fr;min-height:0}section{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-section+section{border-left:1px solid #3a4550}pre,textarea{font:14px/1.5 Consolas,'Malgun Gothic',monospace;background:#151b21;color:inherit;padding:10px;border-radius:6px;margin:0;white-space:pre-wrap}
-textarea{border:1px solid #3a4550;min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
-select,button{font:inherit;padding:4px 14px;border-radius:6px;border:1px solid #4a5866;background:#2b353f;color:inherit;cursor:pointer}
-button.go{background:#2563eb;border-color:#2563eb;color:#fff}button.on{border-color:#7fb0ff}.task{border:2px solid #7fb0ff;border-radius:8px;padding:10px 14px;font-size:17px}.task ol{margin:6px 0 0;padding-left:22px}
-img{max-width:100%;background:#fff}
-#party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
-#party strong{font-size:clamp(24px,min(6vw,8vh),80px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
-#party i{z-index:1;position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
-#party .zoo{position:absolute;inset:0}
-#party .zoo canvas{position:absolute;margin:-24px;width:48px;height:48px;image-rendering:pixelated;animation:dance .5s steps(2,jump-none) infinite alternate}
-#party strong{position:relative;z-index:1;padding:0 20px}
-@keyframes dance{from{transform:translateY(4px) rotate(-12deg)}to{transform:translateY(-12px) rotate(12deg)}}
-@keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(900deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){#party strong,#party .zoo canvas{animation:none}#party i{display:none}}
-@media(max-width:800px){body{height:auto}main{display:block}}</style>
-<div id="party" aria-hidden="true"></div>
-<header><label>단원 <select id="unit"></select></label><span id="tabs"></span></header>
-<main><section><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
-<details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
-<section><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
-<div><button class="go" id="go">실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
-<pre id="out"></pre><div id="imgs"></div>
-<details><summary>준비 코드 (자동으로 먼저 실행돼)</summary><pre id="pre"></pre></details>
-<small>앞 문제에서 쓴 코드는 자동으로 이어서 실행돼. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></main>
-<script>
-const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
-let unit, data, cur=0, esc=false;
-const key=n=>`ex:${unit}:${n}`, codeOf=p=>localStorage.getItem(key(p.n)) ?? p.mine;
-async function api(url,body){const r=await fetch(url,{method:body?"POST":"GET",headers:{"X-Token":TOKEN},body:body&&JSON.stringify(body)});
- if(!r.ok) throw new Error("서버 응답 "+r.status+" (페이지를 새로고침해 줘)"); return r.json()}
-function show(i){cur=i;const p=data.problems[i];
- $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["expected","hint","answer"])$(k).textContent=p[k];
- const lines=p.text.split("\\n"), isCode=l=>l.startsWith("코드 힌트:");
- $("codehint").textContent=lines.filter(isCode).join("\\n").replaceAll("코드 힌트: ","");
- // 파일에서 줄바꿈된 설명을 다시 이어 붙인 뒤 문장 단위 목록으로
- $("todo").replaceChildren(...lines.filter(l=>!isCode(l)).map(l=>l.trim()).join(" ").split(/(?<=[.?!])\\s+/).filter(Boolean).map(t=>{const li=document.createElement("li");li.textContent=t;return li}));
- $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();
- [...$("tabs").children].forEach((b,j)=>b.className=j==i?"on":"")}
-async function pick(u){unit=u;data=await api("/unit?u="+u);$("pre").textContent=data.preamble;
- $("tabs").replaceChildren(...data.problems.map((p,i)=>{const b=document.createElement("button");b.textContent=p.n;b.onclick=()=>show(i);return b}));show(0)}
-let timer;
-function party(){const box=$("party"),msg=document.createElement("strong");msg.textContent="🎉 정답입니다! 🎉";
- const bits=Array.from({length:220},(_,i)=>{const c=document.createElement("i"),a=Math.random()*6.283,d=15+Math.random()*60;
-  c.style.cssText=`background:hsl(${Math.random()*360} 95% 62%);animation-delay:${i%3*.35}s;--x:${Math.cos(a)*d}vw;--y:${Math.sin(a)*d+15}vh`;return c});
- // 이모지를 16x16 캔버스에 그린 뒤 크게 늘려 픽셀 동물로 만든다
- const zoo=document.createElement("div"),animals=[..."🐶🐱🐰🦊🐻🐼🐯🐸🐵🐧🐷🐥"].sort(()=>Math.random()-.5);zoo.className="zoo";
- zoo.append(...animals.map((e,i)=>{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=16;
-  x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
-  const a=i/animals.length*6.283;c.style.left=`calc(50% + ${Math.cos(a)}*min(44vw,42vh))`;c.style.top=`calc(50% + ${Math.sin(a)}*min(44vw,42vh))`;c.style.animationDelay=-(i%2)*.5+"s";return c}));
- box.replaceChildren(zoo,...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
-async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
- try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
-  if(at!=`${unit}/${cur}`)return;
-  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":"✅ 정답! (파일 저장 자리를 못 찾았어)"):"❌ 빠진 항목이 있거나 예상 결과에 없는 게 출력됐어";
-  if(r.correct)party();
-  $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
- catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
-$("go").onclick=go;
-$("code").oninput=e=>localStorage.setItem(key(data.problems[cur].n),e.target.value);
-$("code").onkeydown=e=>{const t=e.target;
- if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();go()}
- else if(e.key=="Tab"&&!esc&&!e.shiftKey){e.preventDefault();document.execCommand("insertText",false,"    ")}
- else if(e.key=="Enter"){e.preventDefault();const line=t.value.slice(0,t.selectionStart).split("\\n").pop();
-  document.execCommand("insertText",false,"\\n"+line.match(/^ */)[0]+(line.trimEnd().endsWith(":")?"    ":""))}
- esc=e.key=="Escape"};
-$("unit").onchange=e=>pick(e.target.value);
-api("/units").then(us=>{$("unit").append(...us.map(u=>new Option(u,u)));pick(us[0])});
-</script>"""
+PAGE = (HERE / "풀이페이지.html").read_text(encoding="utf-8")
 
 
 def units():
@@ -207,6 +167,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({}, code=403)
         if self.path == "/units":
             return self.send(units())
+        if self.path == "/studies":
+            return self.send({u: study(u)["title"] for u in study_files()})
+        if self.path.startswith("/study?u="):
+            u = self.path.removeprefix("/study?u=")
+            return self.send(study(u)) if u in study_files() else self.send({}, code=404)
         u = self.path.removeprefix("/unit?u=")
         if u not in units():
             return self.send({}, code=404)
@@ -236,6 +201,12 @@ def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
     assert correct("44 행 수:", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("", "44")
     bad = 0
+    assert list(study_files()) == [f"{i:02}" for i in range(1, 11)], "학습 단원 파일이 01~10 이 아니야"
+    for u, path in study_files().items():  # 단원 파일의 코드 줄이 학습 화면에서 빠지지 않았는지
+        shown = "\n".join(b["text"] for x in study(u)["sections"] for b in x["blocks"] if b["kind"] == "code")
+        missing = Counter(l for l in path.read_text(encoding="utf-8-sig").split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n"))
+        assert not missing, (u, list(missing)[:3])
+        print("학습", u, len(study(u)["sections"]), "섹션")
     for u in units():
         problems = load(u)[1]
         assert len(problems) == 5 and all(p["answer"] for p in problems), f"{u}: 문제/정답 파싱 실패"
