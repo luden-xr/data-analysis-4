@@ -52,7 +52,7 @@ def load(unit, folder=HERE):
     ans = re.split(head, a, flags=re.M)
     label = r"^print\(.*(문제 \d+|실습\d+).*\)\n?"
     answers = {int(n): re.sub(label, "", c, flags=re.M).strip() for n, c in zip(ans[1::3], ans[3::3])}
-    problems = []
+    problems, links = [], csv_links(parts[0])
     for n, level, block in zip(parts[1::3], parts[2::3], parts[3::3]):
         meta = re.match(r"(?:#(?! TODO| =).*\n)*", block)[0]
         body = block[len(meta):]
@@ -66,16 +66,29 @@ def load(unit, folder=HERE):
         mine = user_code(body)
         problems.append({"n": int(n), "level": level, "text": text.strip(), "expected": expected,
                          "hint": hint, "mine": mine, "answer": answers.get(int(n), ""),
-                         "csv": csv_previews(parts[0], text + "\n" + answers.get(int(n), ""))})
+                         "csv": csv_previews(links, text, answers.get(int(n), ""))})
     return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
 
 
-def csv_previews(pre, used):
-    """문제나 정답에 파일 이름·변수가 나오는 CSV 의 앞부분 (제목 줄 + 10줄)"""
+def csv_links(pre):
+    """준비 코드의 변수 → 그 값이 나온 CSV 파일 이름들"""
+    return {v: {n} for v, n in re.findall(r"""^(\w+) *=.*\bdp\(["']([^"']+\.csv)["']\)""", pre, flags=re.M)}
+
+
+def csv_previews(links, text, answer):
+    """문제와 연관된 CSV 의 앞부분 (제목 줄 + 10줄). 정답에서 새로 만든 변수도 links 에 이어 둔다"""
+    used = text + "\n" + answer
+    names = set(re.findall(r"[\w가-힣]+\.csv", used))
+    for var, files in links.items():
+        if re.search(rf"(?<![A-Za-z0-9_.]){var}(?![A-Za-z0-9_])", used):
+            names |= files
+    for targets in re.findall(r"^[ \t]*([A-Za-z_]\w*(?: *, *[A-Za-z_]\w*)*) *=(?!=)", answer, flags=re.M):
+        for var in re.findall(r"\w+", targets):
+            links[var] = links.get(var, set()) | names
     out = []
-    for var, name in re.findall(r"""^(\w+) *=.*\bdp\(["']([^"']+\.csv)["']\)""", pre, flags=re.M):
-        path = next((d / "data" / name for d in (HERE, HERE.parent, HERE.parent.parent) if (d / "data" / name).exists()), None)
-        if path and (name in used or re.search(rf"(?<![A-Za-z0-9_]){var}(?![A-Za-z0-9_])", used)):
+    for name in sorted(names):
+        path = next((d / "data" / name for d in (HERE, HERE.parent, HERE.parent.parent) if (d / "data" / name).is_file()), None)
+        if path:
             with path.open(encoding="utf-8-sig", errors="replace") as fp:
                 lines = [l.rstrip("\n") for l in itertools.islice(fp, 12)]
             out.append({"name": name, "head": "\n".join(lines[:11] + ["..."] * (len(lines) > 11))})
