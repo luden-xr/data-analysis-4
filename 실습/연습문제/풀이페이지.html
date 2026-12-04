@@ -4,17 +4,17 @@
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;height:100vh;display:flex;flex-direction:column;color:#4a3a2a;font:16px/1.7 'Gowun Dodum','Malgun Gothic',sans-serif}
-#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1;filter:saturate(.45) brightness(.93)}
-.panel{background:#f8f5eef5;border:4px solid #8c7b6b;border-radius:14px;box-shadow:3px 3px 0 #0002}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1;filter:saturate(.72) brightness(.97)}
+.panel{background:#fcf9f0f4;border:4px solid #8b6b53;border-radius:14px;box-shadow:3px 3px 0 #0002}
 h1,h2,#party strong{font-family:'Jua','Malgun Gothic',sans-serif;font-weight:400}
-button{font:inherit;padding:4px 14px;border:3px solid #8c7b6b;border-radius:10px;background:#f1eadb;color:inherit;cursor:pointer;box-shadow:0 3px 0 #8c7b6b}
-button:hover{background:#e6dcc6}button:active{transform:translateY(3px);box-shadow:none}button.on{background:#d9b8bc}
-button.go{background:#b7cfad}
+button{font:inherit;padding:4px 14px;border:3px solid #8b6b53;border-radius:10px;background:#f8efd0;color:inherit;cursor:pointer;box-shadow:0 3px 0 #8b6b53}
+button:hover{background:#f3e1a8}button:active{transform:translateY(3px);box-shadow:none}button.on{background:#ecabb8}
+button.go{background:#a3d99b}
 header{margin:10px;padding:6px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sep{width:3px;align-self:stretch;background:#8c7b6b55}
+.sep{width:3px;align-self:stretch;background:#8b6b5355}
 main{flex:1;min-height:0;display:grid;gap:10px;margin:0 10px 10px}
 #home{place-content:center;justify-items:center;text-align:center;gap:24px}
-#home .panel{padding:28px 48px}h1{margin:0;font-size:clamp(28px,5vw,52px);color:#8f4a5c;text-shadow:3px 3px 0 #e6dcc6}
+#home .panel{padding:28px 48px}h1{margin:0;font-size:clamp(28px,5vw,52px);color:#aa3f5c;text-shadow:3px 3px 0 #f3e1a8}
 .big{font-size:22px;padding:14px 28px;margin:8px}
 #choose{place-content:center;justify-items:center}#choose .panel{padding:20px;width:min(760px,92vw);max-height:100%;overflow:auto;text-align:center}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
@@ -23,8 +23,8 @@ section,nav{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10
 nav button{text-align:left;flex:none}h2{margin:0}
 pre,textarea{font:14px/1.5 'Nanum Gothic Coding',Consolas,monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
 textarea{min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
-pre.note{background:#f1eadb}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
-.task{border:3px dashed #b98591;border-radius:10px;padding:10px 14px;font-size:17px;background:#f7f1ef}.task ol{margin:6px 0 0;padding-left:22px}
+pre.note{background:#f8efd0}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
+.task{border:3px dashed #cd6e86;border-radius:10px;padding:10px 14px;font-size:17px;background:#fbf1f2}.task ol{margin:6px 0 0;padding-left:22px}
 img{max-width:100%;background:#fff}
 #party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
 #party .zoo{position:absolute;inset:0}
