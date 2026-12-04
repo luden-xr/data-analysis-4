@@ -33,6 +33,7 @@ df = pd.read_csv(dp("18_열처리.csv"), encoding="utf-8-sig")
 lines = ["주간", "야간", "특근"]  # 모든 그림·표는 이 순서
 
 # ── 문제 1 [초급] 건조출력 히스토그램
+# 코드 힌트: np.histogram(s, bins=12), plt.hist(s, bins=12, edgecolor='white'), edges[1] - edges[0]
 # 건조출력의 히스토그램을 bins=12 로 그리고, np.histogram 으로 구간별 개수와 칸 폭(소수 3자리)을 출력하세요.
 #
 # 예상 결과 (출력)
@@ -45,6 +46,7 @@ print("=== 문제 1 ===")
 
 
 # ── 문제 2 [초급] 세정기 박스플롯
+# 코드 힌트: plt.boxplot([s.values]), plt.xticks([1], ['이름']), s.quantile(0.25 / 0.5 / 0.75)
 # 세정기 열의 박스플롯을 그리고 Q1, 중앙값, Q3, IQR 을 소수 2자리로 출력하세요.
 #
 # 예상 결과 (출력)

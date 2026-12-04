@@ -26,6 +26,7 @@ np.set_printoptions(suppress=True)
 
 # ============================================================
 # 문제 1 (초급)
+# 코드 힌트: np.loadtxt(..., usecols=번호), np.column_stack([a, b]), .shape, .ndim, pair[:3], .mean(axis=0)
 # 11_diecasting_series.csv(DIE)의 실린더압력(열 2)과 주조압력(열 3)을 각각 1차원으로 읽은 뒤
 # column_stack 으로 묶어 shape 와 ndim, 앞 3줄, 열별 평균을 출력하세요.
 #
@@ -43,6 +44,7 @@ np.set_printoptions(suppress=True)
 
 # ============================================================
 # 문제 2 (초급)
+# 코드 힌트: np.genfromtxt(파일, delimiter=',', skip_header=1), np.isnan().sum(axis=0), 불리언 인덱싱, .astype(int)
 # 11_hydraulic_cooler.csv(COOL)를 빈 칸까지 읽어 배열 cool 에 담고
 # shape, 전체 결측 개수, 열별 결측 개수, 진동(열 2, vib)이 결측인 cycle 값을 출력하세요.
 #

@@ -26,6 +26,7 @@ np.set_printoptions(suppress=True)
 
 # ============================================================
 # 문제 1 (초급)
+# 코드 힌트: np.loadtxt(파일, delimiter=',', skiprows=1, encoding='utf-8-sig'), .shape .ndim .size .dtype, data[0], data[-1]
 # 10_mct_tool.csv(MCT) 전체를 배열 data 로 읽고, 열 이름 리스트 head 는 csv 로 읽으세요.
 # head, 그리고 data 의 shape, ndim, size, dtype 을 출력하고 첫 줄과 마지막 줄을 출력하세요.
 #
@@ -42,6 +43,7 @@ np.set_printoptions(suppress=True)
 
 # ============================================================
 # 문제 2 (초급)
+# 코드 힌트: data[:, 3], .mean(), np.median(), .min(), .max(), .std(), round()
 # 전류 열(열 번호 3)을 cur 로 꺼내 평균(소수 둘째 자리), 중앙값,
 # 최소와 최대, 표준편차(소수 둘째 자리)를 출력하세요.
 #

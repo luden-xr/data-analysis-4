@@ -34,6 +34,7 @@ ai = pd.read_csv(dp("19_ai4i_샘플.csv"), encoding="utf-8-sig")  # 고장여부
 sensors = [c for c in heat.columns if c.startswith("sensor_")]
 
 # ── 문제 1 [초급] 처음 보는 표 열기
+# 코드 힌트: df.shape, [c for c in df.columns if c.startswith('sensor_')], df.isna().sum().sum(), value_counts().to_dict()
 # heat 의 크기, 센서 열 개수, 전체 빈 칸 수, 판정별 줄 수를 출력하세요.
 #
 # 예상 결과 (출력)
@@ -48,6 +49,7 @@ print("=== 문제 1 ===")
 
 
 # ── 문제 2 [초급] 중복 줄 처리
+# 코드 힌트: df.duplicated().sum(), df.drop_duplicates().reset_index(drop=True), len()
 # 완전히 같은 줄(두 번째 이후)의 수를 세고, 지운 뒤의 줄 수를 출력하세요. 원본 heat 는 바꾸지 마세요.
 #
 # 예상 결과 (출력)

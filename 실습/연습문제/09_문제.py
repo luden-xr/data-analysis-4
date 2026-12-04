@@ -32,6 +32,7 @@ df = pd.read_csv(dp("17_열처리.csv"), encoding="utf-8-sig")  # 열처리 로�
 proc = pd.read_csv(dp("17_열처리_공정.csv"), encoding="utf-8-sig")  # 공정 로그 (빈 칸 있음)
 
 # ── 문제 1 [초급] 로트B 온도 선 그래프
+# 코드 힌트: df[df['배치'] == '로트B'], plt.figure(figsize=), plt.plot(x, y, marker='o'), title/xlabel/ylabel, plt.xticks(rotation=45), plt.show()
 # df 에서 로트B 만 골라 가로축 측정시각, 세로축 온도의 선 그래프를 그리세요.
 # 점 표시(marker)·제목·축 이름을 붙이고, 줄 수 / 최저 온도 / 최고 온도를 출력하세요.
 #
@@ -45,6 +46,7 @@ print("=== 문제 1 ===")
 
 
 # ── 문제 2 [초급] 배치별 줄 수 막대
+# 코드 힌트: df['배치'].value_counts(), plt.bar(count.index, count.values), .to_dict()
 # 배치별 줄 수를 세어 막대 그래프로 그리고, 센 결과를 딕셔너리로 출력하세요.
 #
 # 예상 결과 (출력)
