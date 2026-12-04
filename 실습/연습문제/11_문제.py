@@ -46,6 +46,7 @@ sensors = [c for c in heat.columns if c.startswith("sensor_")]
 # 힌트: shape, len, isna().sum().sum(), value_counts().
 print("=== 문제 1 ===")
 # TODO
+print("====================실습1====================")
 
 
 # ── 문제 2 [초급] 중복 줄 처리
@@ -59,6 +60,7 @@ print("=== 문제 1 ===")
 # 힌트: duplicated() 와 drop_duplicates().
 print("=== 문제 2 ===")
 # TODO
+print("====================실습2====================")
 
 
 # ── 문제 3 [중급] 빈 칸 많은 센서 가로 막대
@@ -71,6 +73,7 @@ print("=== 문제 2 ===")
 # 힌트: isna().mean() * 100. 조건 필터 후 sort_values.
 print("=== 문제 3 ===")
 # TODO
+print("====================실습3====================")
 
 
 # ── 문제 4 [중급] 열 버리고 중앙값 채우기
@@ -85,6 +88,7 @@ print("=== 문제 3 ===")
 # 힌트: drop(columns=...), 그리고 for 로 fillna(median()).
 print("=== 문제 4 ===")
 # TODO
+print("====================실습4====================")
 
 
 # ── 문제 5 [고급] IQR 로 sensor_09 채점
@@ -99,3 +103,4 @@ print("=== 문제 4 ===")
 # 힌트: 맞춤 = (picked & truth).sum(). 놓침은 ~picked, 헛맞춤은 ~truth.
 print("=== 문제 5 ===")
 # TODO
+print("====================실습5====================")
