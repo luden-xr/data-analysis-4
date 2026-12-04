@@ -256,6 +256,7 @@ async function go(){if($("go").disabled)return;$("go").disabled=true;$("result")
   $("imgs").replaceChildren(...graphs(r.images))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
 $("go").onclick=go;
+addEventListener("keydown",e=>{if(e.key=="Escape")$("party").classList.remove("on")});
 $("code").oninput=e=>keep(data.problems[cur],e.target.value);
 const editorKeys=run=>e=>{if(e.isComposing)return;const t=e.target;
  if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();run()}
