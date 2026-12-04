@@ -28,7 +28,7 @@ nav button{text-align:left;flex:none}h2{margin:0}
 pre,textarea{font:14px/1.5 'Nanum Gothic Coding',Consolas,monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
 textarea{min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
 #code,#pad{background:#1e1e1e;color:#fff;caret-color:#fff}
-pre.note{background:#f8efd0}mark{background:#bff0a8;color:inherit;border-radius:3px;text-decoration:underline 2px #d62f2f;text-underline-offset:4px}mark::before{content:"★ ";color:#d62f2f}h3{margin:14px 0 0;padding-bottom:4px;border-bottom:3px dotted #8b6b53;font-size:18px;font-weight:700}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
+#csv{display:contents}pre.csv{white-space:pre;overflow:auto}pre.note{background:#f8efd0}mark{background:#bff0a8;color:inherit;border-radius:3px;text-decoration:underline 2px #d62f2f;text-underline-offset:4px}mark::before{content:"★ ";color:#d62f2f}h3{margin:14px 0 0;padding-bottom:4px;border-bottom:3px dotted #8b6b53;font-size:18px;font-weight:700}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
 .task{border:3px dashed #cd6e86;border-radius:10px;padding:10px 14px;font-size:17px;background:#fbf1f2}.task ol{margin:6px 0 0;padding-left:22px}
 img{max-width:100%;background:#fff}
 #party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
@@ -80,7 +80,7 @@ img{max-width:100%;background:#fff}
 <div id="padwrap"><section class="panel" aria-label="따라치기 실행 칸"><b>💻 따라치기</b><textarea id="pad" spellcheck="false" aria-label="따라치기 코드 입력"></textarea>
 <div><button class="go" id="padGo">▶ 실행 (Ctrl+Enter)</button> <b id="padResult" role="status"></b></div><pre id="padOut"></pre><div id="padImgs"></div>
 <small>칸에 있는 코드를 처음부터 모두 실행해. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></div></main>
-<main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
+<main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><div id="csv"></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
 <details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
 <section class="panel"><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
 <div><button class="go" id="go">▶ 실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
@@ -226,6 +226,7 @@ function show(i){cur=i;const p=data.problems[i];
  $("codehint").textContent=lines.filter(isCode).join("\n").replaceAll("코드 힌트: ","");
  // 파일에서 줄바꿈된 설명을 다시 이어 붙인 뒤 문장 단위 목록으로
  $("todo").replaceChildren(...lines.filter(l=>!isCode(l)).map(l=>l.trim()).join(" ").split(/(?<=[.?!])\s+/).filter(Boolean).map(t=>el("li",t)));
+ $("csv").replaceChildren(...p.csv.flatMap(c=>[el("b",`📄 ${c.name} (처음 10줄)`),el("pre",c.head,"csv")]));
  $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();mark($("tabs"),i)}
 let timer;
 function party(){const box=$("party"),msg=el("strong","🎉 정답입니다! 🎉");

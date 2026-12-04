@@ -1,6 +1,6 @@
 # 연습문제를 브라우저에서 푸는 페이지.  실행: python 풀이페이지.py   (자가 점검: python 풀이페이지.py --check)
 # 입력한 코드는 이 PC의 파이썬으로 실행된다. 그래서 127.0.0.1 에서만, 이 페이지의 요청만 받는다.
-import json, os, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
+import itertools, json, os, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -65,8 +65,21 @@ def load(unit, folder=HERE):
         # 파일에 이미 풀어 둔 코드가 있으면 처음 화면에 보여 준다
         mine = user_code(body)
         problems.append({"n": int(n), "level": level, "text": text.strip(), "expected": expected,
-                         "hint": hint, "mine": mine, "answer": answers.get(int(n), "")})
+                         "hint": hint, "mine": mine, "answer": answers.get(int(n), ""),
+                         "csv": csv_previews(parts[0], text + "\n" + answers.get(int(n), ""))})
     return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
+
+
+def csv_previews(pre, used):
+    """문제나 정답에 파일 이름·변수가 나오는 CSV 의 앞부분 (제목 줄 + 10줄)"""
+    out = []
+    for var, name in re.findall(r"""^(\w+) *=.*\bdp\(["']([^"']+\.csv)["']\)""", pre, flags=re.M):
+        path = next((d / "data" / name for d in (HERE, HERE.parent, HERE.parent.parent) if (d / "data" / name).exists()), None)
+        if path and (name in used or re.search(rf"(?<![A-Za-z0-9_]){var}(?![A-Za-z0-9_])", used)):
+            with path.open(encoding="utf-8-sig", errors="replace") as fp:
+                lines = [l.rstrip("\n") for l in itertools.islice(fp, 12)]
+            out.append({"name": name, "head": "\n".join(lines[:11] + ["..."] * (len(lines) > 11))})
+    return out
 
 
 def library():
