@@ -101,10 +101,10 @@ def run(unit, codes):
 
 
 def correct(out, expected):
-    """출력한 항목이 모두 예상 결과 안에 있으면 정답 (순서·줄바꿈·괄호·쉼표는 안 본다)"""
+    """예상 결과의 항목을 빠짐없이, 그 밖의 것 없이 출력하면 정답 (순서·줄바꿈·괄호·쉼표는 안 본다)"""
     items = lambda t: Counter(re.findall(r"""[^\s\[\](){},:'"/]+""", t))
     got = items(out)
-    return bool(got) and not got - items(expected) and "Traceback" not in out
+    return bool(got) and got == items(expected) and "Traceback" not in out
 
 
 PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -157,7 +157,7 @@ function party(){const box=$("party"),msg=document.createElement("strong");msg.t
 async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
   if(at!=`${unit}/${cur}`)return;
-  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":"✅ 정답! (파일 저장 자리를 못 찾았어)"):"❌ 예상 결과에 없는 값이 있거나 출력이 없어";
+  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":"✅ 정답! (파일 저장 자리를 못 찾았어)"):"❌ 빠진 항목이 있거나 예상 결과에 없는 게 출력됐어";
   if(r.correct)party();
   $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
@@ -225,7 +225,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
-    assert correct("44", "행 수: 44") and not correct("4", "행 수: 44") and not correct("", "44")
+    assert correct("44 행 수:", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("", "44")
     bad = 0
     for u in units():
         problems = load(u)[1]
