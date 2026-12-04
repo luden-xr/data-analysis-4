@@ -22,7 +22,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;margin:0 10px 10px}
 #choose{place-content:center;justify-items:center}#choose .panel{padding:20px;width:min(760px,92vw);max-height:100%;overflow:auto;text-align:center}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
 #quiz{grid-template-columns:230px 2fr 3fr}
-#tabs{display:flex;flex-direction:column;gap:6px;margin-left:12px;padding-left:10px;border-left:4px solid #cd6e86}#qtoc .unit{font-weight:700}#study{grid-template-columns:260px 1fr}
+#tabs{display:flex;flex-direction:column;gap:6px;margin-left:12px;padding-left:10px;border-left:4px solid #cd6e86}#qtoc .unit{font-weight:700}#tabs[hidden]{display:none}#study{grid-template-columns:260px 1fr}
 section,nav{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 nav button{text-align:left;flex:none}h2{margin:0}
 pre,textarea{font:14px/1.5 'Nanum Gothic Coding',Consolas,monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
@@ -126,7 +126,8 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
   if(d.exam.length){const b=button("🏆 단원 이해도 평가",()=>evaluate());b.className="exam";$("toc").append(b)}read(0)}
  else{$("pre").textContent=d.preamble;// 목차: 단원 아래에 그 단원의 문제를 들여써서 보여 준다
   const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(`문제 ${p.n} · ${p.level}`,()=>show(i))));
-  $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(`${x==u?"▼":"▶"} ${label(x)}`,()=>open_("quiz",x));b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
+  $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(`${x==u?"▼":"▶"} ${label(x)}`,()=>{if(x!=u)return open_("quiz",x);
+    tabs.hidden=!tabs.hidden;b.textContent=`${tabs.hidden?"▶":"▼"} ${label(x)}`;b.setAttribute("aria-expanded",!tabs.hidden)});if(x==u)b.setAttribute("aria-expanded",true);b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
   show(0);tabs.scrollIntoView({block:"nearest"})}}
 // 중요한 구절만 초록 형광펜 (innerHTML 없이 글자 노드로)
 function highlight(text){const box=el("pre","","note"),esc=h=>h.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
