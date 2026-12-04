@@ -36,6 +36,10 @@ img{max-width:100%;background:#fff}
 @keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(900deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){#party strong,#party .zoo canvas{animation:none}#party i{display:none}}
+#tools{position:sticky;top:-16px;z-index:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fcf9f0;padding:6px 0;flex:none}
+.page{position:relative;display:flex;flex-direction:column;gap:10px;flex:none}
+.page svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.page.draw svg{pointer-events:all;cursor:crosshair;touch-action:none}.page.draw.erase svg{cursor:cell}
 @media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study{display:block}}
 </style>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
@@ -85,11 +89,37 @@ function highlight(text){const box=el("pre","","note"),esc=h=>h.replace(/[.*+?^$
  const list=[...data.highlights].sort((a,b)=>b.length-a.length);
  const parts=list.length?text.split(new RegExp(`(${list.map(esc).join("|")})`)):[text];
  box.append(...parts.map((t,i)=>i%2?el("mark",t):t));return box}
+// 그리기 도구: 선은 SVG 로 얹고, 단원·주제별로 브라우저에 저장한다
+// shortcut: 좌표 기준 저장이라 창 너비나 단원 글이 바뀌면 선이 어긋난다. 글자에 붙이려면 텍스트 범위 저장으로 바꾼다
+let tool="read", pen="#d62f2f";
+const NS="http://www.w3.org/2000/svg";
+function paint(page,topic){const store=`draw:${unit}:${topic}`, svg=document.createElementNS(NS,"svg");
+ let strokes=JSON.parse(localStorage.getItem(store)||"[]"), now=null, down=false;
+ const save=()=>localStorage.setItem(store,JSON.stringify(strokes));
+ const d=pts=>"M"+pts.map(p=>p.join(" ")).join("L")+(pts.length==1?"h0.1":"");
+ const render=()=>svg.replaceChildren(...strokes.map((k,i)=>{const e=document.createElementNS(NS,"path");e.setAttribute("d",d(k.p));e.setAttribute("stroke",k.c);e.setAttribute("stroke-width",k.w);if(k.w>8)e.setAttribute("opacity",".4");e.dataset.i=i;return e}));
+ const at=e=>{const r=svg.getBoundingClientRect();return[Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)]};
+ const erase=e=>{const [x,y]=at(e);  // 지우개 둘레 8px 에 닿은 선을 통째로 지운다
+  const near=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+  const left=strokes.filter(k=>!k.p.some((a,i)=>near(a,k.p[i+1]||a)<8+k.w/2));if(left.length<strokes.length){strokes=left;render();save()}};
+ svg.onpointerdown=e=>{if(tool=="read"||e.button)return;e.preventDefault();svg.setPointerCapture(e.pointerId);down=true;
+  if(tool=="erase")return erase(e);now={c:tool=="marker"?"#ffd23f":pen,w:tool=="marker"?16:3,p:[at(e)]};strokes.push(now);render()};
+ svg.onpointermove=e=>{if(!down)return;if(tool=="erase")return erase(e);
+  if(e.shiftKey)now.p=[now.p[0],at(e)];else now.p.push(at(e));svg.lastChild.setAttribute("d",d(now.p))};
+ svg.onpointerup=svg.onpointercancel=()=>{if(down){down=false;now=null;save()}};
+ const bar=el("div","");bar.id="tools";
+ const pick=(t,c)=>{tool=t;if(c)pen=c;page.className="page"+(t=="read"?"":" draw")+(t=="erase"?" erase":"");
+  for(const b of bar.children)b.className=b.dataset.t==t&&(!b.dataset.c||b.dataset.c==pen)?"on":""};
+ for(const [text,t,c] of [["👆 읽기","read"],["🔴 빨간 펜","pen","#d62f2f"],["🔵 파란 펜","pen","#2563c9"],["⚫ 검은 펜","pen","#222222"],["🟡 형광펜","marker"],["🧽 지우개","erase"]]){
+  const b=button(text,()=>pick(t,c));b.dataset.t=t;if(c)b.dataset.c=c;bar.append(b)}
+ bar.append(button("🗑️ 이 주제 모두 지우기",()=>{if(strokes.length&&confirm("이 주제에 그린 선을 모두 지울까?")){strokes=[];render();save()}}),el("small","Shift 를 누르고 그으면 직선"));
+ render();page.append(svg);pick(tool);return bar}
 function read(i){const s=data.sections[i];
  const move=[];if(i>0)move.push(button("◀ 이전",()=>read(i-1)));if(i<data.sections.length-1)move.push(button("다음 ▶",()=>read(i+1)));
  move.push(button("✏️ 이 단원 문제 풀기",()=>open_("quiz",unit)));
  const row=el("div","");row.append(...move.flatMap(b=>[b," "]));
- $("lesson").replaceChildren(el("h2",s.title),...s.blocks.map(b=>b.kind=="head"?el("h3",b.text):b.kind=="note"?highlight(b.text):el("pre",b.text,b.kind)),row);$("lesson").scrollTop=0;
+ const page=el("div","","page");page.append(el("h2",s.title),...s.blocks.map(b=>b.kind=="head"?el("h3",b.text):b.kind=="note"?highlight(b.text):el("pre",b.text,b.kind)));
+ $("lesson").replaceChildren(paint(page,i),page,row);$("lesson").scrollTop=0;
  [...$("toc").children].forEach((b,j)=>b.className=j==i+1?"on":"")}
 document.addEventListener("click",e=>{const to=e.target.dataset?.go;if(!to)return;
  if(to=="home"){turn++;view("home")}else if(to.startsWith("choose:"))choose(to.slice(7));else open_(to,unit)});
