@@ -1,6 +1,7 @@
 # 연습문제를 브라우저에서 푸는 페이지.  실행: python 풀이페이지.py   (자가 점검: python 풀이페이지.py --check)
 # 입력한 코드는 이 PC의 파이썬으로 실행된다. 그래서 127.0.0.1 에서만, 이 페이지의 요청만 받는다.
 import json, pathlib, re, secrets, subprocess, sys, textwrap, webbrowser
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -74,9 +75,11 @@ def run(unit, codes):
             "images": [l[len(IMG):] for l in lines if l.startswith(IMG)]}
 
 
-def same(a, b):
-    norm = lambda t: [l.rstrip() for l in textwrap.dedent(t.strip("\n")).rstrip().split("\n")]
-    return norm(a) == norm(b)
+def correct(out, expected):
+    """출력한 항목이 모두 예상 결과 안에 있으면 정답 (순서·줄바꿈·괄호·쉼표는 안 본다)"""
+    items = lambda t: Counter(re.findall(r"""[^\s\[\](){},:'"/]+""", t))
+    got = items(out)
+    return bool(got) and not got - items(expected) and "Traceback" not in out
 
 
 PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -87,11 +90,19 @@ main{flex:1;display:grid;grid-template-columns:2fr 3fr;min-height:0}section{over
 section+section{border-left:1px solid #3a4550}pre,textarea{font:14px/1.5 Consolas,'Malgun Gothic',monospace;background:#151b21;color:inherit;padding:10px;border-radius:6px;margin:0;white-space:pre-wrap}
 textarea{border:1px solid #3a4550;min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
 select,button{font:inherit;padding:4px 14px;border-radius:6px;border:1px solid #4a5866;background:#2b353f;color:inherit;cursor:pointer}
-button.go{background:#2563eb;border-color:#2563eb;color:#fff}button.on{border-color:#7fb0ff}img{max-width:100%;background:#fff}
+button.go{background:#2563eb;border-color:#2563eb;color:#fff}button.on{border-color:#7fb0ff}.task{border:2px solid #7fb0ff;border-radius:8px;padding:10px 14px;font-size:17px}.task ol{margin:6px 0 0;padding-left:22px}
+img{max-width:100%;background:#fff}
+#party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
+#party strong{font-size:clamp(40px,9vw,120px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
+#party i{position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(900deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#party strong{animation:none}#party i{display:none}}
 @media(max-width:800px){body{height:auto}main{display:block}}</style>
+<div id="party" aria-hidden="true"></div>
 <header><label>단원 <select id="unit"></select></label><span id="tabs"></span></header>
-<main><section><h2 id="title"></h2><pre id="text"></pre><b>예상 결과</b><pre id="expected"></pre>
-<details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
+<main><section><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
+<details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
 <section><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
 <div><button class="go" id="go">실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
 <pre id="out"></pre><div id="imgs"></div>
@@ -104,15 +115,25 @@ const key=n=>`ex:${unit}:${n}`, codeOf=p=>localStorage.getItem(key(p.n)) ?? p.mi
 async function api(url,body){const r=await fetch(url,{method:body?"POST":"GET",headers:{"X-Token":TOKEN},body:body&&JSON.stringify(body)});
  if(!r.ok) throw new Error("서버 응답 "+r.status+" (페이지를 새로고침해 줘)"); return r.json()}
 function show(i){cur=i;const p=data.problems[i];
- $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["text","expected","hint","answer"])$(k).textContent=p[k];
+ $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["expected","hint","answer"])$(k).textContent=p[k];
+ const lines=p.text.split("\\n"), isCode=l=>l.startsWith("코드 힌트:");
+ $("codehint").textContent=lines.filter(isCode).join("\\n").replaceAll("코드 힌트: ","");
+ // 파일에서 줄바꿈된 설명을 다시 이어 붙인 뒤 문장 단위 목록으로
+ $("todo").replaceChildren(...lines.filter(l=>!isCode(l)).map(l=>l.trim()).join(" ").split(/(?<=[.?!])\\s+/).filter(Boolean).map(t=>{const li=document.createElement("li");li.textContent=t;return li}));
  $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();
  [...$("tabs").children].forEach((b,j)=>b.className=j==i?"on":"")}
 async function pick(u){unit=u;data=await api("/unit?u="+u);$("pre").textContent=data.preamble;
  $("tabs").replaceChildren(...data.problems.map((p,i)=>{const b=document.createElement("button");b.textContent=p.n;b.onclick=()=>show(i);return b}));show(0)}
+let timer;
+function party(){const box=$("party"),msg=document.createElement("strong");msg.textContent="🎉 정답입니다! 🎉";
+ const bits=Array.from({length:220},(_,i)=>{const c=document.createElement("i"),a=Math.random()*6.283,d=15+Math.random()*60;
+  c.style.cssText=`background:hsl(${Math.random()*360} 95% 62%);animation-delay:${i%3*.35}s;--x:${Math.cos(a)*d}vw;--y:${Math.sin(a)*d+15}vh`;return c});
+ box.replaceChildren(...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),3200);box.onclick=()=>box.classList.remove("on")}
 async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
   if(at!=`${unit}/${cur}`)return;
-  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?"✅ 정답!":"❌ 예상 결과와 달라";
+  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?"✅ 정답!":"❌ 예상 결과에 없는 값이 있거나 출력이 없어";
+  if(r.correct)party();
   $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
 $("go").onclick=go;
@@ -167,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
         result = run(job["unit"], job["codes"])
         expected = load(job["unit"])[1][job["n"]]["expected"]
         graph = result["images"] or "plt." in load(job["unit"])[1][job["n"]]["answer"]
-        result["correct"] = same(result["out"], expected) if expected and not graph else None
+        result["correct"] = correct(result["out"], expected) if expected and not graph else None
         self.send(result)
 
     def log_message(self, *a):
@@ -176,6 +197,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
+    assert correct("44", "행 수: 44") and not correct("4", "행 수: 44") and not correct("", "44")
     bad = 0
     for u in units():
         problems = load(u)[1]
@@ -183,7 +205,7 @@ def check():
         for i, p in enumerate(problems):
             r = run(u, [x["answer"] for x in problems[: i + 1]])
             graph = r["images"] or "plt." in p["answer"]
-            ok = "Traceback" not in r["out"] and (graph or not p["expected"] or same(r["out"], p["expected"]))
+            ok = "Traceback" not in r["out"] and (graph or not p["expected"] or correct(r["out"], p["expected"]))
             bad += not ok
             kind = "그래프" if graph else "자동채점" if p["expected"] else "예상결과 없음"
             print(u, p["n"], kind, "OK" if ok else "FAIL\n" + r["out"])
