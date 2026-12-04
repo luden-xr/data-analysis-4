@@ -230,7 +230,9 @@ function show(i){cur=i;const p=data.problems[i];
  $("csv").replaceChildren(...p.csv.flatMap(c=>[el("b",`📄 ${c.name} (처음 10줄)`),el("pre",c.head,"csv")]));
  $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();mark($("tabs"),i)}
 let timer;
-function party(){const box=$("party"),msg=el("strong","🎉 정답입니다! 🎉");
+// 도장 개수: 초급 1, 중급 2, 고급 3. 겹치지 않게 옆으로 놓고 왼쪽 것부터 차례로 찍는다
+const stamps=level=>{const n={"중급":2,"고급":3}[level]||1;return Array.from({length:n},(_,i)=>{const s=el("div","참\n잘했어요","stamp");s.style.right=`calc(3vw + ${n-1-i} * min(240px,34vh))`;s.style.animationDelay=1+i*.45+"s";return s})};
+function party(level){const box=$("party"),msg=el("strong","🎉 정답입니다! 🎉");
  const bits=Array.from({length:220},(_,i)=>{const c=document.createElement("i"),a=Math.random()*6.283,d=15+Math.random()*60;
   c.style.cssText=`background:hsl(${Math.random()*360} 95% 62%);animation-delay:${i%3*.35}s;--x:${Math.cos(a)*d}vw;--y:${Math.sin(a)*d+15}vh`;return c});
  // 이모지를 16x16 캔버스에 그린 뒤 크게 늘려 픽셀 동물로 만든다
@@ -238,7 +240,7 @@ function party(){const box=$("party"),msg=el("strong","🎉 정답입니다! �
  zoo.append(...animals.map((e,i)=>{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=16;
   x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
   const a=i/animals.length*6.283;c.style.left=`calc(50% + ${Math.cos(a)}*min(44vw,42vh))`;c.style.top=`calc(50% + ${Math.sin(a)}*min(44vw,42vh))`;c.style.animationDelay=-(i%2)*.5+"s";return c}));
- box.replaceChildren(zoo,...bits,msg,el("div","참\n잘했어요","stamp"));box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
+ box.replaceChildren(zoo,...bits,msg,...stamps(level));box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
 const graphs=list=>list.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m});
 async function padGo(){if($("padGo").disabled)return;$("padGo").disabled=true;$("padResult").textContent="실행 중...";
  try{const at=unit,r=await api("/try",{unit,code:$("pad").value});
@@ -256,7 +258,7 @@ async function go(){if($("go").disabled)return;$("go").disabled=true;$("result")
   $("out").textContent=r.out;$("result").textContent=r.out.includes("[앞 문제 코드(")?"⚠️ 앞 문제 코드에서 에러가 났어. 앞 문제부터 다시 확인하기!":r.out.startsWith("30초")?"⚠️ 30초를 넘겨서 멈췄어. 반복문을 다시 확인하기!":r.out.includes("Traceback")?"⚠️ 에러 발생! 아래 에러 내용을 보고 문제 다시 한번 확인하기!":r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":(r.changed?"✅ 정답! 문제 파일이 그사이 바뀌어서 덮어쓰지 않았어":"✅ 정답! (파일 저장 자리를 못 찾았어)")):"❌ 예상 결과 중에 빠진 항목이 있어";
   // 그래프 문제는 자동 채점이 없어서, 에러 없이 그래프가 나오면 완료로 친다
   if(r.correct||(r.correct===null&&r.images.length&&!r.out.includes("Traceback"))){localStorage.setItem(`done:${unit}:${data.problems[cur].n}`,1);paintDone()}
-  if(r.correct)party();
+  if(r.correct)party(data.problems[cur].level);
   $("imgs").replaceChildren(...graphs(r.images))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
 $("go").onclick=go;
