@@ -51,7 +51,7 @@ img{max-width:100%;background:#fff}
 .cardhead{display:flex;gap:10px;align-items:center}button.star{font-size:22px;line-height:1;padding:6px 10px;color:#8b6b53}button.star.on{background:#ffe48a;color:#c4345c}
 @media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library{display:block}}
 /* 화면이 바뀌어 main 이 다시 보일 때마다 실행된다 */
-@media (prefers-reduced-motion:no-preference){main{animation:enter .35s ease}}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:no-preference){main{animation:enter .25s ease-out}}@keyframes enter{from{opacity:0}}
 </style>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
 <div id="party" aria-hidden="true"></div>
@@ -121,7 +121,7 @@ function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원�
  $("list").replaceChildren(...unitsOf(m).map(u=>button(label(u),()=>open_(m,u))));view("choose")}
 async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=unitsOf(m)[0];
  const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
- unit=u;data=d;view(m);
+ unit=u;data=d;const entering=$(m).hidden;view(m);
  $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(x,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
  $("mLib").className="";$("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
  if(m=="study"){$("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));
@@ -130,7 +130,7 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
   const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(`문제 ${p.n} · ${p.level}`,()=>show(i))));
   $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(`${x==u?"▼":"▶"} ${label(x)}`,()=>{if(x!=u)return open_("quiz",x);
     const on=b.getAttribute("aria-expanded")!="true";slide(tabs,on);b.textContent=`${on?"▼":"▶"} ${label(x)}`;b.setAttribute("aria-expanded",on)});if(x==u)b.setAttribute("aria-expanded",true);b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
-  show(0);tabs.scrollIntoView({block:"nearest"});slide(tabs,true)}}
+  show(0);tabs.scrollIntoView({block:"nearest"});if(!entering)slide(tabs,true)}}
 // 목록을 높이 0 ↔ 전체로 부드럽게 여닫는다 (움직임 줄이기 설정이면 바로)
 function slide(box,on){const from=box.hidden?0:box.offsetHeight;box.getAnimations().forEach(a=>a.cancel());box.hidden=false;
  const shut={height:"0px",opacity:0}, full={height:box.offsetHeight+"px",opacity:1};
