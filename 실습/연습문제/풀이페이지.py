@@ -1,0 +1,201 @@
+# 연습문제를 브라우저에서 푸는 페이지.  실행: python 풀이페이지.py   (자가 점검: python 풀이페이지.py --check)
+# 입력한 코드는 이 PC의 파이썬으로 실행된다. 그래서 127.0.0.1 에서만, 이 페이지의 요청만 받는다.
+import json, pathlib, re, secrets, subprocess, sys, textwrap, webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = pathlib.Path(__file__).resolve().parent
+PORT = 8765
+TOKEN = secrets.token_hex(16)
+MARK = "\x00OUT\x00"
+IMG = "\x00IMG\x00"
+RUNNER = f"""
+import sys, io, base64, json, traceback
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+def show(*a, **k):
+    for n in plt.get_fignums():
+        b = io.BytesIO(); plt.figure(n).savefig(b, format="png", bbox_inches="tight")
+        print({IMG!r} + base64.b64encode(b.getvalue()).decode())
+    plt.close("all")
+plt.show = show
+job = json.load(sys.stdin)
+g = {{"__name__": "__main__", "__file__": job["file"]}}
+for i, code in enumerate(job["codes"]):
+    if i == len(job["codes"]) - 1:
+        print({MARK!r})
+    try:
+        exec(compile(code, "앞 문제 코드" if 0 < i < len(job["codes"]) - 1 else "내 코드", "exec"), g)
+    except BaseException:
+        if i < len(job["codes"]) - 1:
+            print({MARK!r}); print("[앞 문제 코드(또는 준비 코드)에서 에러]")
+        print(traceback.format_exc(limit=-1)); break
+    plt.close("all") if i < len(job["codes"]) - 1 else show()
+"""
+
+
+def load(unit):
+    """NN_문제.py / NN_정답.py → 준비 코드와 문제 목록"""
+    q = (HERE / f"{unit}_문제.py").read_text(encoding="utf-8-sig")
+    a = (HERE / f"{unit}_정답.py").read_text(encoding="utf-8-sig")
+    head = r"^# (?:-+ |── )?문제 (\d+) *[\[(](초급|중급|고급)[\])].*\n"  # 단원마다 구분선 모양이 다르다
+    parts = re.split(head, q, flags=re.M)
+    ans = re.split(head, a, flags=re.M)
+    label = r"^print\(.*(문제 \d+|실습\d+).*\)\n?"
+    answers = {int(n): re.sub(label, "", c, flags=re.M).strip() for n, c in zip(ans[1::3], ans[3::3])}
+    problems = []
+    for n, level, block in zip(parts[1::3], parts[2::3], parts[3::3]):
+        meta = re.match(r"(?:#(?! TODO| =).*\n)*", block)[0]
+        body = block[len(meta):]
+        meta = re.sub(r"^# ?", "", meta, flags=re.M)
+        m = re.search(r"^\[?예상 결과\]?(?: \(출력\))? *\n((?:(?![ \t]*\n|힌트:|예상 결과).*\n)*)", meta, flags=re.M)
+        expected = textwrap.dedent(m[1]).strip("\n") if m else ""
+        text = meta[: m.start()] + meta[m.end() :] if m else meta
+        hint = "\n".join(re.findall(r"^힌트:.*", text, flags=re.M))
+        text = re.sub(r"^힌트:.*\n?", "", text, flags=re.M)
+        # 파일에 이미 풀어 둔 코드가 있으면 처음 화면에 보여 준다
+        mine = re.sub(label + r"|^# (TODO|=).*\n?", "", body, flags=re.M).strip()
+        problems.append({"n": int(n), "level": level, "text": text.strip(), "expected": expected,
+                         "hint": hint, "mine": mine, "answer": answers.get(int(n), "")})
+    return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
+
+
+def run(unit, codes):
+    """준비 코드 + 1..N번 코드를 이어 실행하고 N번의 출력만 돌려준다"""
+    job = {"file": str(HERE / f"{unit}_문제.py"), "codes": [load(unit)[0], *codes]}
+    try:
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", RUNNER], input=json.dumps(job), cwd=HERE,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=30)
+    except subprocess.TimeoutExpired:
+        return {"out": "30초를 넘겨서 멈췄어 (무한 루프인지 확인)", "images": []}
+    out = p.stdout.rpartition(MARK + "\n")[2] if MARK in p.stdout else p.stdout + p.stderr
+    lines = out.split("\n")
+    return {"out": "\n".join(l for l in lines if not l.startswith(IMG)).rstrip(),
+            "images": [l[len(IMG):] for l in lines if l.startswith(IMG)]}
+
+
+def same(a, b):
+    norm = lambda t: [l.rstrip() for l in textwrap.dedent(t.strip("\n")).rstrip().split("\n")]
+    return norm(a) == norm(b)
+
+
+PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>연습문제 풀이</title><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:#1e252d;color:#dde4ea;font:15px/1.6 'Malgun Gothic',sans-serif}
+header{padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #3a4550}
+main{flex:1;display:grid;grid-template-columns:2fr 3fr;min-height:0}section{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+section+section{border-left:1px solid #3a4550}pre,textarea{font:14px/1.5 Consolas,'Malgun Gothic',monospace;background:#151b21;color:inherit;padding:10px;border-radius:6px;margin:0;white-space:pre-wrap}
+textarea{border:1px solid #3a4550;min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
+select,button{font:inherit;padding:4px 14px;border-radius:6px;border:1px solid #4a5866;background:#2b353f;color:inherit;cursor:pointer}
+button.go{background:#2563eb;border-color:#2563eb;color:#fff}button.on{border-color:#7fb0ff}img{max-width:100%;background:#fff}
+@media(max-width:800px){body{height:auto}main{display:block}}</style>
+<header><label>단원 <select id="unit"></select></label><span id="tabs"></span></header>
+<main><section><h2 id="title"></h2><pre id="text"></pre><b>예상 결과</b><pre id="expected"></pre>
+<details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
+<section><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
+<div><button class="go" id="go">실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
+<pre id="out"></pre><div id="imgs"></div>
+<details><summary>준비 코드 (자동으로 먼저 실행돼)</summary><pre id="pre"></pre></details>
+<small>앞 문제에서 쓴 코드는 자동으로 이어서 실행돼. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></main>
+<script>
+const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
+let unit, data, cur=0, esc=false;
+const key=n=>`ex:${unit}:${n}`, codeOf=p=>localStorage.getItem(key(p.n)) ?? p.mine;
+async function api(url,body){const r=await fetch(url,{method:body?"POST":"GET",headers:{"X-Token":TOKEN},body:body&&JSON.stringify(body)});
+ if(!r.ok) throw new Error("서버 응답 "+r.status+" (페이지를 새로고침해 줘)"); return r.json()}
+function show(i){cur=i;const p=data.problems[i];
+ $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["text","expected","hint","answer"])$(k).textContent=p[k];
+ $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();
+ [...$("tabs").children].forEach((b,j)=>b.className=j==i?"on":"")}
+async function pick(u){unit=u;data=await api("/unit?u="+u);$("pre").textContent=data.preamble;
+ $("tabs").replaceChildren(...data.problems.map((p,i)=>{const b=document.createElement("button");b.textContent=p.n;b.onclick=()=>show(i);return b}));show(0)}
+async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
+ try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
+  if(at!=`${unit}/${cur}`)return;
+  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?"✅ 정답!":"❌ 예상 결과와 달라";
+  $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
+ catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
+$("go").onclick=go;
+$("code").oninput=e=>localStorage.setItem(key(data.problems[cur].n),e.target.value);
+$("code").onkeydown=e=>{const t=e.target;
+ if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();go()}
+ else if(e.key=="Tab"&&!esc&&!e.shiftKey){e.preventDefault();document.execCommand("insertText",false,"    ")}
+ else if(e.key=="Enter"){e.preventDefault();const line=t.value.slice(0,t.selectionStart).split("\\n").pop();
+  document.execCommand("insertText",false,"\\n"+line.match(/^ */)[0]+(line.trimEnd().endsWith(":")?"    ":""))}
+ esc=e.key=="Escape"};
+$("unit").onchange=e=>pick(e.target.value);
+api("/units").then(us=>{$("unit").append(...us.map(u=>new Option(u,u)));pick(us[0])});
+</script>"""
+
+
+def units():
+    return sorted(p.name[:2] for p in HERE.glob("??_문제.py"))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, body, kind="application/json", code=200):
+        raw = (body if isinstance(body, str) else json.dumps(body)).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def allowed(self, need_token=True):
+        ok = self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+        return ok and (not need_token or self.headers.get("X-Token") == TOKEN)
+
+    def do_GET(self):
+        if self.path == "/" and self.allowed(False):
+            return self.send(PAGE.replace("__TOKEN__", TOKEN), "text/html")
+        if not self.allowed():
+            return self.send({}, code=403)
+        if self.path == "/units":
+            return self.send(units())
+        u = self.path.removeprefix("/unit?u=")
+        if u not in units():
+            return self.send({}, code=404)
+        pre, problems = load(u)
+        self.send({"preamble": pre.strip(), "problems": problems})
+
+    def do_POST(self):
+        if not self.allowed() or self.path != "/run":
+            return self.send({}, code=403)
+        job = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if job["unit"] not in units():
+            return self.send({}, code=404)
+        result = run(job["unit"], job["codes"])
+        expected = load(job["unit"])[1][job["n"]]["expected"]
+        graph = result["images"] or "plt." in load(job["unit"])[1][job["n"]]["answer"]
+        result["correct"] = same(result["out"], expected) if expected and not graph else None
+        self.send(result)
+
+    def log_message(self, *a):
+        pass
+
+
+def check():
+    """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
+    bad = 0
+    for u in units():
+        problems = load(u)[1]
+        assert len(problems) == 5 and all(p["answer"] for p in problems), f"{u}: 문제/정답 파싱 실패"
+        for i, p in enumerate(problems):
+            r = run(u, [x["answer"] for x in problems[: i + 1]])
+            graph = r["images"] or "plt." in p["answer"]
+            ok = "Traceback" not in r["out"] and (graph or not p["expected"] or same(r["out"], p["expected"]))
+            bad += not ok
+            kind = "그래프" if graph else "자동채점" if p["expected"] else "예상결과 없음"
+            print(u, p["n"], kind, "OK" if ok else "FAIL\n" + r["out"])
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    if "--check" in sys.argv:
+        check()
+    url = f"http://127.0.0.1:{PORT}/"
+    ThreadingHTTPServer.allow_reuse_address = False  # 두 번 켜면 조용히 겹치지 않고 에러가 나게
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print("풀이 페이지:", url, "(끄려면 Ctrl+C)")
+    webbrowser.open(url)
+    server.serve_forever()
