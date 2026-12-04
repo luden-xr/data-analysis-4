@@ -253,7 +253,7 @@ async function go(){if($("go").disabled)return;$("go").disabled=true;$("result")
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf),base:data.problems[cur].mine});
   if(mode!="quiz"||at!=`${unit}/${cur}`)return;
   if(r.correct){const p=data.problems[cur],code=codeOf(p);p.mine=r.mine;keep(p,r.changed?code:r.mine)}
-  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":(r.changed?"✅ 정답! 문제 파일이 그사이 바뀌어서 덮어쓰지 않았어":"✅ 정답! (파일 저장 자리를 못 찾았어)")):"❌ 예상 결과 중에 빠진 항목이 있어";
+  $("out").textContent=r.out;$("result").textContent=r.out.includes("[앞 문제 코드(")?"⚠️ 앞 문제 코드에서 에러가 났어. 앞 문제부터 다시 확인하기!":r.out.startsWith("30초")?"⚠️ 30초를 넘겨서 멈췄어. 반복문을 다시 확인하기!":r.out.includes("Traceback")?"⚠️ 에러 발생! 아래 에러 내용을 보고 문제 다시 한번 확인하기!":r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":(r.changed?"✅ 정답! 문제 파일이 그사이 바뀌어서 덮어쓰지 않았어":"✅ 정답! (파일 저장 자리를 못 찾았어)")):"❌ 예상 결과 중에 빠진 항목이 있어";
   // 그래프 문제는 자동 채점이 없어서, 에러 없이 그래프가 나오면 완료로 친다
   if(r.correct||(r.correct===null&&r.images.length&&!r.out.includes("Traceback"))){localStorage.setItem(`done:${unit}:${data.problems[cur].n}`,1);paintDone()}
   if(r.correct)party();
