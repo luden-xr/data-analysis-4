@@ -50,6 +50,8 @@ img{max-width:100%;background:#fff}
 .q{display:flex;flex-direction:column;gap:8px;border-bottom:3px dotted #8b6b53;padding-bottom:16px;white-space:pre-wrap}.q button{text-align:left;white-space:pre-wrap}.q button:disabled{cursor:default;color:inherit}.q button.right{background:#bff0a8}.q button.wrong{background:#ffc2c2}.q textarea{min-height:90px;resize:vertical}
 .cardhead{display:flex;gap:10px;align-items:center}button.star{font-size:22px;line-height:1;padding:6px 10px;color:#8b6b53}button.star.on{background:#ffe48a;color:#c4345c}
 @media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library{display:block}}
+/* 화면이 바뀌어 main 이 다시 보일 때마다 실행된다 */
+@media (prefers-reduced-motion:no-preference){main{animation:enter .35s ease}}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
 </style>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
 <div id="party" aria-hidden="true"></div>
