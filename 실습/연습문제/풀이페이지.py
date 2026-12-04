@@ -1,6 +1,6 @@
 # 연습문제를 브라우저에서 푸는 페이지.  실행: python 풀이페이지.py   (자가 점검: python 풀이페이지.py --check)
 # 입력한 코드는 이 PC의 파이썬으로 실행된다. 그래서 127.0.0.1 에서만, 이 페이지의 요청만 받는다.
-import json, pathlib, re, secrets, subprocess, sys, textwrap, webbrowser
+import json, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -35,9 +35,9 @@ for i, code in enumerate(job["codes"]):
 """
 
 
-def load(unit):
+def load(unit, folder=HERE):
     """NN_문제.py / NN_정답.py → 준비 코드와 문제 목록"""
-    q = (HERE / f"{unit}_문제.py").read_text(encoding="utf-8-sig")
+    q = (folder / f"{unit}_문제.py").read_text(encoding="utf-8-sig")
     a = (HERE / f"{unit}_정답.py").read_text(encoding="utf-8-sig")
     head = r"^# (?:-+ |── )?문제 (\d+) *[\[(](초급|중급|고급)[\])].*\n"  # 단원마다 구분선 모양이 다르다
     parts = re.split(head, q, flags=re.M)
@@ -59,6 +59,31 @@ def load(unit):
         problems.append({"n": int(n), "level": level, "text": text.strip(), "expected": expected,
                          "hint": hint, "mine": mine, "answer": answers.get(int(n), "")})
     return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
+
+
+def save(unit, n, code, folder=HERE):
+    """정답 코드를 NN_문제.py 의 실습 N 표시 아래에 넣는다. 원래 파일은 .백업 에 남긴다"""
+    path = folder / f"{unit}_문제.py"
+    raw = path.read_bytes()
+    text = raw.decode("utf-8").replace("\r\n", "\n")
+    heads = list(re.finditer(r"^# (?:-+ |── )?문제 (\d+) *[\[(](?:초급|중급|고급)", text, flags=re.M))
+    i = next(i for i, h in enumerate(heads) if int(h[1]) == n)
+    start, end = heads[i].start(), heads[i + 1].start() if i + 1 < len(heads) else len(text)
+    marks = list(re.finditer(rf"^print\(.*=.*(?:문제 {n}|실습{n})(?!\d).*\)\n", text[start:end], flags=re.M))
+    if not marks:
+        return False
+    cut = start + marks[-1].end()
+    tail = re.search(r"(?:^# [=─]+\n)*\Z", text[cut:end], flags=re.M)[0]  # 다음 문제의 구분선은 남긴다
+    new = text[:cut] + code.strip("\n") + "\n\n\n" + tail + text[end:]
+    if b"\r\n" in raw:
+        new = new.replace("\n", "\r\n")
+    if new.encode("utf-8") != raw:
+        backup = folder / ".백업"
+        backup.mkdir(exist_ok=True)
+        (backup / ".gitignore").write_text("*\n")
+        (backup / f"{unit}_{time.strftime('%Y%m%d_%H%M%S')}.py").write_bytes(raw)
+        path.write_bytes(new.encode("utf-8"))
+    return True
 
 
 def run(unit, codes):
@@ -132,7 +157,7 @@ function party(){const box=$("party"),msg=document.createElement("strong");msg.t
 async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
   if(at!=`${unit}/${cur}`)return;
-  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?"✅ 정답!":"❌ 예상 결과에 없는 값이 있거나 출력이 없어";
+  $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":"✅ 정답! (파일 저장 자리를 못 찾았어)"):"❌ 예상 결과에 없는 값이 있거나 출력이 없어";
   if(r.correct)party();
   $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
@@ -189,6 +214,9 @@ class Handler(BaseHTTPRequestHandler):
         expected = load(job["unit"])[1][job["n"]]["expected"]
         graph = result["images"] or "plt." in load(job["unit"])[1][job["n"]]["answer"]
         result["correct"] = correct(result["out"], expected) if expected and not graph else None
+        if result["correct"]:
+            n = load(job["unit"])[1][job["n"]]["n"]
+            result["saved"] = save(job["unit"], n, job["codes"][-1])
         self.send(result)
 
     def log_message(self, *a):
@@ -209,6 +237,15 @@ def check():
             bad += not ok
             kind = "그래프" if graph else "자동채점" if p["expected"] else "예상결과 없음"
             print(u, p["n"], kind, "OK" if ok else "FAIL\n" + r["out"])
+    with tempfile.TemporaryDirectory() as d:  # 저장 점검: 사본에 넣어도 문제는 그대로, 코드만 바뀐다
+        for u in units():
+            copy = pathlib.Path(d) / f"{u}_문제.py"
+            copy.write_bytes((HERE / copy.name).read_bytes())
+            for p in load(u)[1]:
+                assert save(u, p["n"], f"x = {p['n']}", copy.parent), (u, p["n"], "저장 자리 없음")
+            after = load(u, copy.parent)[1]
+            assert [{**p, "mine": f"x = {p['n']}"} for p in load(u)[1]] == after, (u, "저장 후 문제가 달라짐")
+    print("저장 점검 통과" if not bad else "")
     sys.exit(1 if bad else 0)
 
 
