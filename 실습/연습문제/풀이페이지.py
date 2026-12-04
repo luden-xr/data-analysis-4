@@ -119,10 +119,14 @@ button.go{background:#2563eb;border-color:#2563eb;color:#fff}button.on{border-co
 img{max-width:100%;background:#fff}
 #party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
 #party strong{font-size:clamp(40px,9vw,120px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
-#party i{position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
+#party i{z-index:1;position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
+#party .zoo{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));grid-auto-rows:90px;place-items:center;font-size:60px;overflow:hidden}
+#party .zoo span{animation:dance .6s ease-in-out infinite alternate}
+#party strong{position:relative;z-index:1;padding:0 20px}
+@keyframes dance{from{transform:translateY(10px) rotate(-25deg) scale(.9)}to{transform:translateY(-14px) rotate(25deg) scale(1.15)}}
 @keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(900deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){#party strong{animation:none}#party i{display:none}}
+@media(prefers-reduced-motion:reduce){#party strong,#party .zoo span{animation:none}#party i{display:none}}
 @media(max-width:800px){body{height:auto}main{display:block}}</style>
 <div id="party" aria-hidden="true"></div>
 <header><label>단원 <select id="unit"></select></label><span id="tabs"></span></header>
@@ -153,7 +157,10 @@ let timer;
 function party(){const box=$("party"),msg=document.createElement("strong");msg.textContent="🎉 정답입니다! 🎉";
  const bits=Array.from({length:220},(_,i)=>{const c=document.createElement("i"),a=Math.random()*6.283,d=15+Math.random()*60;
   c.style.cssText=`background:hsl(${Math.random()*360} 95% 62%);animation-delay:${i%3*.35}s;--x:${Math.cos(a)*d}vw;--y:${Math.sin(a)*d+15}vh`;return c});
- box.replaceChildren(...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),3200);box.onclick=()=>box.classList.remove("on")}
+ const zoo=document.createElement("div"),animals=[..."🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🦄🐙🦖🐳🦒🐘🦔"];zoo.className="zoo";
+ zoo.append(...Array.from({length:Math.ceil(innerWidth/90)*Math.ceil(innerHeight/90)},()=>{const a=document.createElement("span");
+  a.textContent=animals[Math.random()*animals.length|0];a.style.animationDelay=-Math.random()+"s";a.style.animationDuration=.4+Math.random()*.4+"s";return a}));
+ box.replaceChildren(zoo,...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
 async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
   if(at!=`${unit}/${cur}`)return;
