@@ -18,7 +18,8 @@ main{flex:1;min-height:0;display:grid;gap:10px;margin:0 10px 10px}
 .big{font-size:22px;padding:14px 28px;margin:8px}
 #choose{place-content:center;justify-items:center}#choose .panel{padding:20px;width:min(760px,92vw);max-height:100%;overflow:auto;text-align:center}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
-#quiz{grid-template-columns:2fr 3fr}#study{grid-template-columns:260px 1fr}
+#quiz{grid-template-columns:230px 2fr 3fr}
+#tabs{display:flex;flex-direction:column;gap:6px;margin-left:12px;padding-left:10px;border-left:4px solid #cd6e86}#qtoc .unit{font-weight:700}#study{grid-template-columns:260px 1fr}
 section,nav{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 nav button{text-align:left;flex:none}h2{margin:0}
 pre,textarea{font:14px/1.5 'Nanum Gothic Coding',Consolas,monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
@@ -41,13 +42,13 @@ img{max-width:100%;background:#fff}
 <div id="party" aria-hidden="true"></div>
 <header class="panel" id="bar" hidden>
  <button data-go="home">🏠 처음</button><button data-go="study" id="mStudy">📚 단원 학습</button><button data-go="quiz" id="mQuiz">✏️ 문제 풀기</button>
- <span class="sep"></span><span id="units"></span><span class="sep" id="sep2"></span><span id="tabs"></span>
+ <span class="sep" id="sep"></span><span id="units"></span>
 </header>
 <main id="home"><div class="panel"><h1>🛝 Luden의 코드 학습소 🛝</h1><p>오늘도 한 칸씩, 놀면서 배우자!</p>
  <button class="big" data-go="choose:study">📚 단원 학습</button><button class="big" data-go="choose:quiz">✏️ 단원별 문제 풀기</button></div></main>
 <main id="choose" hidden><div class="panel"><h2 id="chooseTitle"></h2><div id="list"></div><p><button data-go="home">🏠 처음으로</button></p></div></main>
 <main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section></main>
-<main id="quiz" hidden><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
+<main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
 <details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
 <section class="panel"><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
 <div><button class="go" id="go">▶ 실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
@@ -73,9 +74,12 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
  const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
  unit=u;data=d;view(m);
  $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(x,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
- $("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("tabs").hidden=$("sep2").hidden=m!="quiz";
+ $("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
  if(m=="study"){$("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));read(0)}
- else{$("pre").textContent=d.preamble;$("tabs").replaceChildren(...d.problems.map((p,i)=>button(p.n,()=>show(i))));show(0)}}
+ else{$("pre").textContent=d.preamble;// 목차: 단원 아래에 그 단원의 문제를 들여써서 보여 준다
+  const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(`문제 ${p.n} · ${p.level}`,()=>show(i))));
+  $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(`${x==u?"▼":"▶"} ${label(x)}`,()=>open_("quiz",x));b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
+  show(0);tabs.scrollIntoView({block:"nearest"})}}
 function read(i){const s=data.sections[i];
  const move=[];if(i>0)move.push(button("◀ 이전",()=>read(i-1)));if(i<data.sections.length-1)move.push(button("다음 ▶",()=>read(i+1)));
  move.push(button("✏️ 이 단원 문제 풀기",()=>open_("quiz",unit)));
