@@ -49,10 +49,16 @@ img{max-width:100%;background:#fff}
 .exam{background:linear-gradient(#ffe48a,#ffcf5c)!important;border-color:#c4345c!important;font-weight:700;font-size:17px;margin-top:10px;text-align:center!important}.exam.on{outline:4px solid #c4345c}
 .q{display:flex;flex-direction:column;gap:8px;border-bottom:3px dotted #8b6b53;padding-bottom:16px;white-space:pre-wrap}.q button{text-align:left;white-space:pre-wrap}.q button:disabled{cursor:default;color:inherit}.q button.right{background:#bff0a8}.q button.wrong{background:#ffc2c2}.q textarea{min-height:90px;resize:vertical}
 .cardhead{display:flex;gap:10px;align-items:center}button.star{font-size:22px;line-height:1;padding:6px 10px;color:#8b6b53}button.star.on{background:#ffe48a;color:#c4345c}
-@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library{display:block}}
+@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library{display:block}#study #padwrap{height:0;margin:0}#study.pad #padwrap{height:auto}#padwrap>section{min-width:0}}
+/* 따라치기 칸: 세 번째 열의 너비를 0fr ↔ 1fr 로 바꿔 오른쪽에서 나오고 들어간다 */
+#study{grid-template-columns:260px minmax(0,1fr) minmax(0,0fr)}#study.pad{grid-template-columns:260px minmax(0,1.1fr) minmax(0,.9fr)}
+#padwrap{display:grid;min-width:0;min-height:0;overflow:hidden;margin-left:-10px;visibility:hidden}#study.pad #padwrap{margin-left:0;visibility:visible}
+#padwrap>section{min-width:32vw}#padBtn{position:fixed;right:22px;bottom:22px;z-index:3}#lesson,#padwrap>section{padding-bottom:72px}
+@media (prefers-reduced-motion:no-preference){#study{transition:grid-template-columns .3s ease}#padwrap{transition:margin .3s ease,visibility .3s}}
 /* 화면이 바뀌어 main 이 다시 보일 때마다 실행된다 */
 @media (prefers-reduced-motion:no-preference){main{animation:enter .25s ease-out}}@keyframes enter{from{opacity:0}}
 </style>
+<button id="padBtn" aria-expanded="false" aria-controls="padwrap" hidden>💻 따라치기 칸 열기</button>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
 <div id="party" aria-hidden="true"></div>
 <header class="panel" id="bar" hidden>
@@ -65,7 +71,10 @@ img{max-width:100%;background:#fff}
 <main id="library" hidden><nav class="panel" id="favs" aria-label="자주 찾는 항목"></nav><section class="panel" id="lib"><h2>🔎 코드 라이브러리</h2>
  <label for="q">코드 이름을 입력해 봐 (예: sum, strip, with open, groupby)</label><input id="q" type="search" autocomplete="off">
  <div id="groups"></div><b id="count" role="status"></b><div id="cards"></div></section></main>
-<main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section></main>
+<main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section>
+<div id="padwrap"><section class="panel" aria-label="따라치기 실행 칸"><b>💻 따라치기</b><textarea id="pad" spellcheck="false" aria-label="따라치기 코드 입력"></textarea>
+<div><button class="go" id="padGo">▶ 실행 (Ctrl+Enter)</button> <b id="padResult" role="status"></b></div><pre id="padOut"></pre><div id="padImgs"></div>
+<small>칸에 있는 코드를 처음부터 모두 실행해. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></div></main>
 <main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
 <details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
 <section class="panel"><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
@@ -114,7 +123,7 @@ async function openLibrary(){const mine=++turn;lib??=await api("/library");if(mi
  only=null;favList();search();$("q").focus()}
 $("q").oninput=()=>{only=null;favList();search()};
 addEventListener("unhandledrejection",e=>alert("불러오지 못했어. 검은 서버 창이 켜져 있는지 확인하고 새로고침해 줘. ("+e.reason.message+")"));
-function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose"}
+function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose";$("padBtn").hidden=name!="study"}
 const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
 const label=u=>`${u} ${studies[u] ?? (u=="11"?"종합실습":"")}`;
 function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원을 배울까?":"✏️ 어떤 단원을 풀까?";
@@ -124,7 +133,8 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
  unit=u;data=d;const entering=$(m).hidden;view(m);
  $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(x,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
  $("mLib").className="";$("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
- if(m=="study"){$("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));
+ if(m=="study"){$("pad").value=localStorage.getItem(`pad:${u}`)??"";$("padOut").textContent=$("padResult").textContent="";$("padImgs").replaceChildren();
+  $("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));
   if(d.exam.length){const b=button("🏆 단원 이해도 평가",()=>evaluate());b.className="exam";$("toc").append(b)}read(0)}
  else{$("pre").textContent=d.preamble;// 목차: 단원 아래에 그 단원의 문제를 들여써서 보여 준다
   const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(`문제 ${p.n} · ${p.level}`,()=>show(i))));
@@ -214,22 +224,33 @@ function party(){const box=$("party"),msg=el("strong","🎉 정답입니다! �
   x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
   const a=i/animals.length*6.283;c.style.left=`calc(50% + ${Math.cos(a)}*min(44vw,42vh))`;c.style.top=`calc(50% + ${Math.sin(a)}*min(44vw,42vh))`;c.style.animationDelay=-(i%2)*.5+"s";return c}));
  box.replaceChildren(zoo,...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
+const graphs=list=>list.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m});
+async function padGo(){if($("padGo").disabled)return;$("padGo").disabled=true;$("padResult").textContent="실행 중...";
+ try{const at=unit,r=await api("/try",{unit,code:$("pad").value});
+  if(at!=unit)return;
+  $("padResult").textContent="";$("padOut").textContent=r.out;$("padImgs").replaceChildren(...graphs(r.images))}
+ catch(e){$("padResult").textContent=e.message}finally{$("padGo").disabled=false}}
+$("padGo").onclick=padGo;
+$("pad").oninput=e=>localStorage.setItem(`pad:${unit}`,e.target.value);
+$("padBtn").onclick=()=>{const on=$("study").classList.toggle("pad");$("padBtn").setAttribute("aria-expanded",on);
+ $("padBtn").textContent=on?"💻 따라치기 칸 닫기":"💻 따라치기 칸 열기"};
 async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf),base:data.problems[cur].mine});
   if(mode!="quiz"||at!=`${unit}/${cur}`)return;
   if(r.correct){const p=data.problems[cur],code=codeOf(p);p.mine=r.mine;keep(p,r.changed?code:r.mine)}
   $("out").textContent=r.out;$("result").textContent=r.correct===null?"그래프 문제는 눈으로 확인해 줘":r.correct?(r.saved?"✅ 정답! 문제 파일에도 저장했어":(r.changed?"✅ 정답! 문제 파일이 그사이 바뀌어서 덮어쓰지 않았어":"✅ 정답! (파일 저장 자리를 못 찾았어)")):"❌ 빠진 항목이 있거나 예상 결과에 없는 게 출력됐어";
   if(r.correct)party();
-  $("imgs").replaceChildren(...r.images.map(s=>{const m=new Image();m.src="data:image/png;base64,"+s;m.alt="실행 결과 그래프";return m}))}
+  $("imgs").replaceChildren(...graphs(r.images))}
  catch(e){$("result").textContent=e.message}finally{$("go").disabled=false}}
 $("go").onclick=go;
 $("code").oninput=e=>keep(data.problems[cur],e.target.value);
-$("code").onkeydown=e=>{if(e.isComposing)return;const t=e.target;
- if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();go()}
+const editorKeys=run=>e=>{if(e.isComposing)return;const t=e.target;
+ if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();run()}
  else if(e.key=="Tab"&&!esc&&!e.shiftKey){e.preventDefault();document.execCommand("insertText",false,"    ")}
  else if(e.key=="Enter"){e.preventDefault();const line=t.value.slice(0,t.selectionStart).split("\n").pop();
   document.execCommand("insertText",false,"\n"+line.match(/^ */)[0]+(line.trimEnd().endsWith(":")?"    ":""))}
  esc=e.key=="Escape"};
+$("code").onkeydown=editorKeys(go);$("pad").onkeydown=editorKeys(padGo);
 
 // 픽셀 놀이터 배경 (320x180 에 그려서 크게 늘린다)
 (()=>{const g=$("bg").getContext("2d"),R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};

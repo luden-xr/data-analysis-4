@@ -151,9 +151,12 @@ def save(unit, n, code, folder=HERE):
 
 def run(unit, codes):
     """준비 코드 + 1..N번 코드를 이어 실행하고 N번의 출력만 돌려준다"""
-    job = {"file": str(HERE / f"{unit}_문제.py"), "codes": [load(unit)[0], *codes]}
+    return execute({"file": str(HERE / f"{unit}_문제.py"), "codes": [load(unit)[0], *codes]}, HERE)
+
+
+def execute(job, cwd):
     try:
-        p = subprocess.run([sys.executable, "-X", "utf8", "-c", RUNNER], input=json.dumps(job), cwd=HERE,
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", RUNNER], input=json.dumps(job), cwd=cwd,
                            capture_output=True, encoding="utf-8", errors="replace", timeout=30)
     except subprocess.TimeoutExpired:
         return {"out": "30초를 넘겨서 멈췄어 (무한 루프인지 확인)", "images": []}
@@ -161,6 +164,12 @@ def run(unit, codes):
     lines = out.split("\n")
     return {"out": "\n".join(l for l in lines if not l.startswith(IMG)).rstrip(),
             "images": [l[len(IMG):] for l in lines if l.startswith(IMG)]}
+
+
+def run_study(unit, code):
+    """단원 학습의 따라치기 칸: 채점 없이, 그 단원 파일을 직접 실행하는 것처럼 돌린다"""
+    path = study_files()[unit]
+    return execute({"file": str(path), "codes": [code]}, path.parent)
 
 
 def correct(out, expected):
@@ -211,9 +220,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send({"preamble": pre.strip(), "problems": problems})
 
     def do_POST(self):
-        if not self.allowed() or self.path != "/run":
+        if not self.allowed() or self.path not in ("/run", "/try"):
             return self.send({}, code=403)
         job = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/try":
+            return self.send(run_study(job["unit"], job["code"])) if job["unit"] in study_files() else self.send({}, code=404)
         if job["unit"] not in units():
             return self.send({}, code=404)
         result = run(job["unit"], job["codes"])
@@ -235,6 +246,7 @@ class Handler(BaseHTTPRequestHandler):
 def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
     assert correct("행 수: 44", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("2 1", "1 2") and not correct("", "44")
+    assert run_study("01", "print(1 + 1)")["out"] == "2", "따라치기 실행 오류"
     bad = 0
     q = exam()
     assert len(q) >= 10 and all(len(x) == 6 and all(len(i) == 2 or (len(set(i[1])) == 4 and 0 <= i[2] < 4) for i in x) for x in q.values()), "이해도 평가 문제 형식 오류"
