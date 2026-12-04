@@ -80,14 +80,14 @@ img{max-width:100%;background:#fff}
 <main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section>
 <div id="padwrap"><section class="panel" aria-label="따라치기 실행 칸"><b>💻 따라치기</b><textarea id="pad" spellcheck="false" aria-label="따라치기 코드 입력"></textarea>
 <div><button class="go" id="padGo">▶ 실행 (Ctrl+Enter)</button> <b id="padResult" role="status"></b></div><pre id="padOut"></pre><div id="padImgs"></div>
-<small>칸에 있는 코드를 처음부터 모두 실행해. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></div></main>
+<small>칸에 있는 코드를 처음부터 모두 실행해. Ctrl+/ 는 주석 처리·해제. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></div></main>
 <main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><div id="csv"></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
 <details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
 <section class="panel"><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
 <div><button class="go" id="go">▶ 실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
 <pre id="out"></pre><div id="imgs"></div>
 <details><summary>준비 코드 (자동으로 먼저 실행돼)</summary><pre id="pre"></pre></details>
-<small>앞 문제에서 쓴 코드는 자동으로 이어서 실행돼. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></main>
+<small>앞 문제에서 쓴 코드는 자동으로 이어서 실행돼. Ctrl+/ 는 주석 처리·해제. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></main>
 <script>
 const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
 let unit, data, cur=0, esc=false, mode="home", quizUnits=[], studies={}, turn=0;
@@ -262,8 +262,16 @@ async function go(){if($("go").disabled)return;$("go").disabled=true;$("result")
 $("go").onclick=go;
 addEventListener("keydown",e=>{if(e.key=="Escape")$("party").classList.remove("on")});
 $("code").oninput=e=>keep(data.problems[cur],e.target.value);
+// Ctrl+/ : VS Code 처럼 선택한 줄들을 주석 처리하거나 푼다
+function toggleComment(t){const v=t.value,a=t.selectionStart,z=t.selectionEnd,from=v.lastIndexOf("\n",a-1)+1;
+ const found=v.indexOf("\n",z>a&&v[z-1]=="\n"?z-1:z),to=found<0?v.length:found,lines=v.slice(from,to).split("\n"),filled=lines.filter(l=>l.trim());
+ const off=filled.length>0&&filled.every(l=>l.trim().startsWith("#")),indent=filled.length?Math.min(...filled.map(l=>l.search(/\S/))):0;
+ const out=lines.map(l=>off?l.replace(/^(\s*)# ?/,"$1"):l.trim()||lines.length==1?l.slice(0,indent)+"# "+l.slice(indent):l).join("\n");
+ t.setSelectionRange(from,to);document.execCommand("insertText",false,out);
+ if(a==z){const at=Math.max(from,a+out.length-(to-from));t.setSelectionRange(at,at)}else t.setSelectionRange(from,from+out.length)}
 const editorKeys=run=>e=>{if(e.isComposing)return;const t=e.target;
  if(e.ctrlKey&&e.key=="Enter"){e.preventDefault();run()}
+ else if(e.ctrlKey&&(e.code=="Slash"||e.key=="/")){e.preventDefault();toggleComment(t)}
  else if(e.key=="Tab"&&!esc&&!e.shiftKey){e.preventDefault();document.execCommand("insertText",false,"    ")}
  else if(e.key=="Enter"){e.preventDefault();const line=t.value.slice(0,t.selectionStart).split("\n").pop();
   document.execCommand("insertText",false,"\n"+line.match(/^ */)[0]+(line.trimEnd().endsWith(":")?"    ":""))}
