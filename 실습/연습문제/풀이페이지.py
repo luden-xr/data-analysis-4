@@ -118,10 +118,10 @@ select,button{font:inherit;padding:4px 14px;border-radius:6px;border:1px solid #
 button.go{background:#2563eb;border-color:#2563eb;color:#fff}button.on{border-color:#7fb0ff}.task{border:2px solid #7fb0ff;border-radius:8px;padding:10px 14px;font-size:17px}.task ol{margin:6px 0 0;padding-left:22px}
 img{max-width:100%;background:#fff}
 #party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
-#party strong{font-size:clamp(40px,9vw,120px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
+#party strong{font-size:clamp(24px,min(6vw,8vh),80px);background:linear-gradient(90deg,#ff5e7e,#ffd23f,#3ee6a0,#4cc9ff,#c77dff,#ff5e7e);background-size:200%;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #fff8);animation:pop .7s cubic-bezier(.2,1.8,.4,1),shine 1s linear infinite}
 #party i{z-index:1;position:absolute;left:50%;top:50%;width:10px;height:16px;animation:fly 1.8s cubic-bezier(.1,.7,.3,1) forwards}
-#party .zoo{position:absolute;left:0;right:0;bottom:18vh;display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
-#party .zoo canvas{width:48px;height:48px;image-rendering:pixelated;animation:dance .5s steps(2,jump-none) infinite alternate}
+#party .zoo{position:absolute;inset:0}
+#party .zoo canvas{position:absolute;margin:-24px;width:48px;height:48px;image-rendering:pixelated;animation:dance .5s steps(2,jump-none) infinite alternate}
 #party strong{position:relative;z-index:1;padding:0 20px}
 @keyframes dance{from{transform:translateY(4px) rotate(-12deg)}to{transform:translateY(-12px) rotate(12deg)}}
 @keyframes pop{from{transform:scale(0) rotate(-20deg)}}@keyframes shine{to{background-position:200%}}
@@ -158,9 +158,10 @@ function party(){const box=$("party"),msg=document.createElement("strong");msg.t
  const bits=Array.from({length:220},(_,i)=>{const c=document.createElement("i"),a=Math.random()*6.283,d=15+Math.random()*60;
   c.style.cssText=`background:hsl(${Math.random()*360} 95% 62%);animation-delay:${i%3*.35}s;--x:${Math.cos(a)*d}vw;--y:${Math.sin(a)*d+15}vh`;return c});
  // 이모지를 16x16 캔버스에 그린 뒤 크게 늘려 픽셀 동물로 만든다
- const zoo=document.createElement("div"),animals=[..."🐶🐱🐰🦊🐻🐼🐯🐸🐵🐧🐷🐥"].sort(()=>Math.random()-.5).slice(0,8);zoo.className="zoo";
+ const zoo=document.createElement("div"),animals=[..."🐶🐱🐰🦊🐻🐼🐯🐸🐵🐧🐷🐥"].sort(()=>Math.random()-.5);zoo.className="zoo";
  zoo.append(...animals.map((e,i)=>{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=16;
-  x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);c.style.animationDelay=-(i%2)*.5+"s";return c}));
+  x.font="13px 'Segoe UI Emoji'";x.textAlign="center";x.textBaseline="middle";x.fillText(e,8,9);
+  const a=i/animals.length*6.283;c.style.left=`calc(50% + ${Math.cos(a)}*min(44vw,42vh))`;c.style.top=`calc(50% + ${Math.sin(a)}*min(44vw,42vh))`;c.style.animationDelay=-(i%2)*.5+"s";return c}));
  box.replaceChildren(zoo,...bits,msg);box.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>box.classList.remove("on"),5000);box.onclick=()=>box.classList.remove("on")}
 async function go(){if($("go").disabled)return;$("go").disabled=true;$("result").textContent="실행 중...";
  try{const at=`${unit}/${cur}`,r=await api("/run",{unit,n:cur,codes:data.problems.slice(0,cur+1).map(codeOf)});
