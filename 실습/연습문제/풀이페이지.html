@@ -43,13 +43,13 @@ img{max-width:100%;background:#fff}
 .page{position:relative;display:flex;flex-direction:column;gap:10px;flex:none}
 .page svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .page.draw svg{pointer-events:all;cursor:crosshair;touch-action:none}.page.draw.erase svg{cursor:cell}
-#library{grid-template-columns:minmax(0,900px);justify-content:center}#q{font:inherit;font-size:19px;padding:8px 14px;border:3px solid #8b6b53;border-radius:10px;flex:none}
+#library{grid-template-columns:250px minmax(0,900px);justify-content:center}#favs button{overflow-wrap:anywhere}#q{font:inherit;font-size:19px;padding:8px 14px;border:3px solid #8b6b53;border-radius:10px;flex:none}
 #groups{display:flex;gap:6px;flex-wrap:wrap}#cards{display:flex;flex-direction:column;gap:14px}.card{display:flex;flex-direction:column;gap:6px;border-bottom:3px dotted #8b6b53;padding-bottom:14px}.card h3{border:0;margin:0}
 @media(max-width:500px){#home .panel{padding:24px 16px}.big{display:block;width:100%;margin:10px 0;font-size:19px}header{margin:6px;padding:6px}}
 .exam{background:linear-gradient(#ffe48a,#ffcf5c)!important;border-color:#c4345c!important;font-weight:700;font-size:17px;margin-top:10px;text-align:center!important}.exam.on{outline:4px solid #c4345c}
 .q{display:flex;flex-direction:column;gap:8px;border-bottom:3px dotted #8b6b53;padding-bottom:16px;white-space:pre-wrap}.q button{text-align:left;white-space:pre-wrap}.q button:disabled{cursor:default;color:inherit}.q button.right{background:#bff0a8}.q button.wrong{background:#ffc2c2}.q textarea{min-height:90px;resize:vertical}
 .cardhead{display:flex;gap:10px;align-items:center}button.star{font-size:22px;line-height:1;padding:6px 10px;color:#8b6b53}button.star.on{background:#ffe48a;color:#c4345c}
-@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study{display:block}}
+@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library{display:block}}
 </style>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
 <div id="party" aria-hidden="true"></div>
@@ -60,7 +60,7 @@ img{max-width:100%;background:#fff}
 <main id="home"><div class="panel"><h1>🛝 Luden의 코드 학습소 🛝</h1><p>오늘도 한 칸씩, 놀면서 배우자!</p>
  <button class="big" data-go="library">🔎 코드 라이브러리</button><button class="big" data-go="choose:study">📚 단원 학습</button><button class="big" data-go="choose:quiz">✏️ 단원별 문제 풀기</button></div></main>
 <main id="choose" hidden><div class="panel"><h2 id="chooseTitle"></h2><div id="list"></div><p><button data-go="home">🏠 처음으로</button></p></div></main>
-<main id="library" hidden><section class="panel"><h2>🔎 코드 라이브러리</h2>
+<main id="library" hidden><nav class="panel" id="favs" aria-label="자주 찾는 항목"></nav><section class="panel" id="lib"><h2>🔎 코드 라이브러리</h2>
  <label for="q">코드 이름을 입력해 봐 (예: sum, strip, with open, groupby)</label><input id="q" type="search" autocomplete="off">
  <div id="groups"></div><b id="count" role="status"></b><div id="cards"></div></section></main>
 <main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section></main>
@@ -88,26 +88,29 @@ const mark=(box,i)=>[...box.children].forEach((b,j)=>b.classList.toggle("on",j==
 async function api(url,body){const r=await fetch(url,{method:body?"POST":"GET",headers:{"X-Token":TOKEN},body:body&&JSON.stringify(body)});
  if(!r.ok) throw new Error("서버 응답 "+r.status+" (페이지를 새로고침해 줘)"); return r.json()}
 
-let lib, group="전체";
+let lib, group="전체", only=null;
 // 자주 찾는 항목: 별을 누른 것만 브라우저에 저장 (이름이 겹칠 수 있어 그룹까지 묶어 구분)
-const FAV="⭐ 자주 찾는 항목", favs=new Set(JSON.parse(localStorage.getItem("lib:fav")||"[]")), favKey=e=>`${e.group}|${e.name}`;
+const favs=new Set(JSON.parse(localStorage.getItem("lib:fav")||"[]")), favKey=e=>`${e.group}|${e.name}`;
 function star(e){const b=button("",()=>{const k=favKey(e);favs.has(k)?favs.delete(k):favs.add(k);localStorage.setItem("lib:fav",JSON.stringify([...favs]));
-  if(group==FAV)search();else paintStar()});
+  paintStar();favList()});
  const paintStar=()=>{const on=favs.has(favKey(e));b.textContent=on?"★":"☆";b.className=on?"star on":"star";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",`${e.name} 자주 찾는 항목 ${on?"빼기":"담기"}`)};
  paintStar();return b}
+// 왼쪽 목록: 이름을 누르면 그 항목 하나만 보여 준다
+function favList(){const list=lib.filter(e=>favs.has(favKey(e))).sort((a,b)=>a.name.localeCompare(b.name));
+ $("favs").replaceChildren(el("b","⭐ 자주 찾는 항목"),...(list.length?list.map(e=>{const b=button(e.name,()=>{only=favKey(e);favList();search();$("lib").scrollTop=0});b.title=e.group;if(only==favKey(e))b.className="on";return b}):[el("small","아직 없어. 항목 옆의 ☆ 를 눌러 담아 봐!")]))}
 // 이름이 딱 맞는 것 → 이름에 들어 있는 것 → 설명·예제에 있는 것 순
 function search(){const q=$("q").value.trim().toLowerCase().replace(/[()]/g,"");
  const rank=e=>{const n=e.name.toLowerCase().replace(/[()]/g,"");return !q?1:n==q||n.split(".").pop()==q?0:n.includes(q)?1:(e.desc+e.example).toLowerCase().includes(q)?2:9};
- const found=lib.filter(e=>(group=="전체"||(group==FAV?favs.has(favKey(e)):e.group==group))&&rank(e)<9).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
- $("count").textContent=found.length?`${found.length}개`:group==FAV&&!favs.size?"아직 담은 항목이 없어. 항목 옆의 ☆ 를 눌러 봐!":"찾는 게 없어. 다른 이름으로 검색해 봐!";
+ const found=lib.filter(e=>only?favKey(e)==only:(group=="전체"||e.group==group)&&rank(e)<9).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+ $("count").textContent=found.length?`${found.length}개`:"찾는 게 없어. 다른 이름으로 검색해 봐!";
  $("cards").replaceChildren(...found.map(e=>{const c=el("div","","card");
   const head=el("div","","cardhead");head.append(star(e),el("h3",e.name));
   c.append(head,el("small",`${e.group} · ${e.units.join(", ")}단원`),el("div",e.desc),el("pre",e.example,"code"),el("b","실행 결과"),el("pre",e.output.trimEnd()));return c}))}
 async function openLibrary(){const mine=++turn;lib??=await api("/library");if(mine!=turn)return;mode="library";view("library");
  $("units").replaceChildren();$("sep").hidden=true;$("mStudy").className=$("mQuiz").className="";$("mLib").className="on";
- $("groups").replaceChildren(...["전체",FAV,...new Set(lib.map(e=>e.group))].map(g=>{const b=button(g,()=>{group=g;mark($("groups"),[...$("groups").children].indexOf(b));search()});b.className=g==group?"on":"";return b}));
- search();$("q").focus()}
-$("q").oninput=search;
+ $("groups").replaceChildren(...["전체",...new Set(lib.map(e=>e.group))].map(g=>{const b=button(g,()=>{group=g;only=null;favList();mark($("groups"),[...$("groups").children].indexOf(b));search()});b.className=g==group?"on":"";return b}));
+ only=null;favList();search();$("q").focus()}
+$("q").oninput=()=>{only=null;favList();search()};
 addEventListener("unhandledrejection",e=>alert("불러오지 못했어. 검은 서버 창이 켜져 있는지 확인하고 새로고침해 줘. ("+e.reason.message+")"));
 function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose"}
 const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
