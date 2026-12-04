@@ -27,8 +27,8 @@ section,nav{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10
 nav button{text-align:left;flex:none}h2{margin:0}
 pre,textarea{font:14px/1.5 'Nanum Gothic Coding',Consolas,monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
 textarea{min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
-#code,#pad{background:#1e1e1e;color:#fff;caret-color:#fff}
-#code,#pad{background-image:linear-gradient(#e0a458,#e0a458);background-size:2px 100%;background-position:6px 0;background-repeat:no-repeat;background-attachment:local}
+#code,#pad{background:#1e1e1e;color:#fff;caret-color:#fff;padding-left:48px}
+#code,#pad{background-image:linear-gradient(#e0a458,#e0a458);background-size:2px 100%;background-position:42px 0;background-repeat:no-repeat;background-attachment:local}
 #csv{display:contents}pre.csv{white-space:pre;overflow:auto}pre.note{background:#f8efd0}mark{background:#bff0a8;color:inherit;border-radius:3px;text-decoration:underline 2px #d62f2f;text-underline-offset:4px}mark::before{content:"★ ";color:#d62f2f}h3{margin:14px 0 0;padding-bottom:4px;border-bottom:3px dotted #8b6b53;font-size:18px;font-weight:700}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
 .task{border:3px dashed #cd6e86;border-radius:10px;padding:10px 14px;font-size:17px;background:#fbf1f2}.task ol{margin:6px 0 0;padding-left:22px}
 img{max-width:100%;background:#fff}
@@ -295,11 +295,11 @@ function guides(t){const s=getComputedStyle(t),x=document.createElement("canvas"
  const w=x.measureText("    ").width,h=parseFloat(s.lineHeight),left=parseFloat(s.paddingLeft),top=parseFloat(s.paddingTop);
  const d=t.value.split("\n").map(l=>l.trim()?Math.ceil(l.match(/^[ \t]*/)[0].replace(/\t/g,"    ").length/4):null);
  const near=(i,step)=>{for(;i>=0&&i<d.length;i+=step)if(d[i]!==null)return d[i];return 0};
- let path="",width=1;d.forEach((n,i)=>{n??=Math.min(near(i,-1),near(i,1));for(let k=0;k<n;k++){const px=Math.round(left+k*w)+.5;path+=`M${px} ${top+i*h}v${h}`;width=Math.max(width,Math.ceil(px)+1)}});
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.ceil(top+d.length*h)}"><path d="${path}" stroke="#6a6a6a" fill="none"/></svg>`;
+ let path="",width=left;d.forEach((n,i)=>{n??=Math.min(near(i,-1),near(i,1));for(let k=0;k<n;k++){const px=Math.round(left+k*w)+.5;path+=`M${px} ${top+i*h}v${h}`;width=Math.max(width,Math.ceil(px)+1)}});
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.ceil(top+d.length*h)}"><path d="${path}" stroke="#6a6a6a" fill="none"/><g fill="#9a9a9a" font-family="Consolas,monospace" font-size="12" text-anchor="end">${d.map((_,i)=>`<text x="${left-12}" y="${top+i*h+h/2+4}">${i+1}</text>`).join("")}</g></svg>`;
  const base="linear-gradient(#e0a458,#e0a458)";
- t.style.backgroundImage=path?`${base},url("data:image/svg+xml,${encodeURIComponent(svg)}")`:base;
- t.style.backgroundSize="2px 100%,auto";t.style.backgroundPosition="6px 0,0 0"}
+ t.style.backgroundImage=`${base},url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+ t.style.backgroundSize="2px 100%,auto";t.style.backgroundPosition=`${left-6}px 0,0 0`}
 // 직접 입력할 때와 코드가 value 로 채워질 때 모두 다시 그린다
 for(const id of ["code","pad"]){const t=$(id),v=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value");
  Object.defineProperty(t,"value",{get(){return v.get.call(this)},set(n){v.set.call(this,n);guides(this)}});
