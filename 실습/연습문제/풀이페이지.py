@@ -254,7 +254,11 @@ if __name__ == "__main__":
         check()
     url = f"http://127.0.0.1:{PORT}/"
     ThreadingHTTPServer.allow_reuse_address = False  # 두 번 켜면 조용히 겹치지 않고 에러가 나게
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:  # 이미 켜져 있으면 브라우저만 연다
+        webbrowser.open(url)
+        sys.exit()
     print("풀이 페이지:", url, "(끄려면 Ctrl+C)")
     webbrowser.open(url)
     server.serve_forever()
