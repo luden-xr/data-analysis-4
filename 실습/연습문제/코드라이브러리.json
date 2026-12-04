@@ -1,0 +1,3160 @@
+[
+ {
+  "name": "print()",
+  "group": "파이썬 기본",
+  "desc": "화면에 값을 보여 줘. 쉼표로 여러 개를 넣으면 띄어쓰기로 이어서 찍혀.",
+  "example": "print(\"온도\", 25)",
+  "output": "온도 25\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "len()",
+  "group": "파이썬 기본",
+  "desc": "리스트·문자열·딕셔너리 안에 몇 개가 들었는지 알려 줘.",
+  "example": "print(len([10, 20, 30]), len(\"abc\"))",
+  "output": "3 3\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "sum()",
+  "group": "파이썬 기본",
+  "desc": "내장 함수야. 리스트 같은 묶음의 숫자를 전부 더해. True는 1로 세어져. 문자열 묶음에는 못 써.",
+  "example": "print(sum([1, 2, 3]), sum([True, False, True]))",
+  "output": "6 2\n",
+  "units": [
+   "01",
+   "02",
+   "06",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "max()",
+  "group": "파이썬 기본",
+  "desc": "가장 큰 값을 골라. 빈 리스트를 넣으면 ValueError가 나.",
+  "example": "print(max([3, 9, 2]), max(5, 7))",
+  "output": "9 7\n",
+  "units": [
+   "01",
+   "02",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "min()",
+  "group": "파이썬 기본",
+  "desc": "가장 작은 값을 골라. 빈 리스트를 넣으면 ValueError가 나.",
+  "example": "print(min([3, 9, 2]), min(5, 7))",
+  "output": "2 5\n",
+  "units": [
+   "01",
+   "02"
+  ]
+ },
+ {
+  "name": "abs()",
+  "group": "파이썬 기본",
+  "desc": "부호를 뗀 절댓값을 돌려줘. 평균에서 얼마나 떨어졌는지 볼 때 자주 써.",
+  "example": "print(abs(-3.5), abs(4))",
+  "output": "3.5 4\n",
+  "units": [
+   "01",
+   "02",
+   "06",
+   "07",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "round()",
+  "group": "파이썬 기본",
+  "desc": "원하는 소수 자리까지 반올림해. 딱 절반이면 짝수 쪽으로 가서 round(2.5)는 2야. 주의!",
+  "example": "print(round(3.14159, 2), round(2.5), round(3.5))",
+  "output": "3.14 2 4\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "int()",
+  "group": "파이썬 기본",
+  "desc": "정수로 바꿔. 소수점 아래는 반올림이 아니라 버려. int(\"3.5\")는 에러야.",
+  "example": "print(int(3.9), int(\"42\"))",
+  "output": "3 42\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "float()",
+  "group": "파이썬 기본",
+  "desc": "실수(소수)로 바꿔. 파일에서 읽은 \"25.5\" 같은 글자를 계산하려면 필요해. 빈 문자열은 에러야.",
+  "example": "print(float(\"25.5\") + 1)",
+  "output": "26.5\n",
+  "units": [
+   "01",
+   "02",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "str()",
+  "group": "파이썬 기본",
+  "desc": "값을 문자열로 바꿔. 글자랑 숫자를 +로 이으려면 먼저 이걸 해야 해.",
+  "example": "print(\"온도: \" + str(25))",
+  "output": "온도: 25\n",
+  "units": [
+   "05",
+   "07",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "bool()",
+  "group": "파이썬 기본",
+  "desc": "True/False로 바꿔. 0, 빈 문자열, 빈 리스트, None은 False야. \"False\"라는 글자는 True니까 조심해.",
+  "example": "print(bool(0), bool(\"\"), bool(\"False\"))",
+  "output": "False False True\n",
+  "units": [
+   "05",
+   "06",
+   "07"
+  ]
+ },
+ {
+  "name": "list()",
+  "group": "파이썬 기본",
+  "desc": "range나 튜플 같은 묶음을 리스트로 바꿔.",
+  "example": "print(list(range(3)), list(\"ab\"))",
+  "output": "[0, 1, 2] ['a', 'b']\n",
+  "units": [
+   "01",
+   "02",
+   "04",
+   "05",
+   "06",
+   "07",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "tuple()",
+  "group": "파이썬 기본",
+  "desc": "튜플로 바꿔. 리스트랑 비슷하지만 만든 뒤에는 못 고쳐.",
+  "example": "print(tuple([1, 2, 3]))",
+  "output": "(1, 2, 3)\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "dict()",
+  "group": "파이썬 기본",
+  "desc": "딕셔너리를 만들어. (키, 값) 짝 묶음을 넣어도 돼.",
+  "example": "print(dict([(\"A\", 1), (\"B\", 2)]))",
+  "output": "{'A': 1, 'B': 2}\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "set()",
+  "group": "파이썬 기본",
+  "desc": "중복을 없앤 집합을 만들어. 순서가 없어서 번호로 꺼낼 수 없어.",
+  "example": "print(sorted(set([\"A\", \"B\", \"A\"])))",
+  "output": "['A', 'B']\n",
+  "units": [
+   "01",
+   "05",
+   "06",
+   "08"
+  ]
+ },
+ {
+  "name": "sorted()",
+  "group": "파이썬 기본",
+  "desc": "정렬한 새 리스트를 돌려줘. 원본은 그대로야. reverse=True면 큰 것부터.",
+  "example": "x = [3, 1, 2]\nprint(sorted(x), sorted(x, reverse=True), x)",
+  "output": "[1, 2, 3] [3, 2, 1] [3, 1, 2]\n",
+  "units": [
+   "01",
+   "04",
+   "05",
+   "06",
+   "08",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "range()",
+  "group": "파이썬 기본",
+  "desc": "연속된 숫자를 차례로 만들어. 끝 숫자는 포함 안 돼.",
+  "example": "print(list(range(5)), list(range(1, 10, 3)))",
+  "output": "[0, 1, 2, 3, 4] [1, 4, 7]\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "06",
+   "07",
+   "08",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "enumerate()",
+  "group": "파이썬 기본",
+  "desc": "반복할 때 번호랑 값을 같이 꺼내 줘. 번호는 0부터고 start로 바꿀 수 있어.",
+  "example": "for i, name in enumerate([\"A\", \"B\"], start=1):\n    print(i, name)",
+  "output": "1 A\n2 B\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "zip()",
+  "group": "파이썬 기본",
+  "desc": "여러 묶음을 같은 자리끼리 짝지어 줘. 길이가 다르면 짧은 쪽에 맞추고 나머지는 말없이 버려.",
+  "example": "for a, b in zip([\"A\", \"B\", \"C\"], [1, 2]):\n    print(a, b)",
+  "output": "A 1\nB 2\n",
+  "units": [
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "next()",
+  "group": "파이썬 기본",
+  "desc": "이터레이터에서 다음 값 하나를 꺼내. csv의 제목 줄을 읽거나 건너뛸 때 써. 더 없으면 StopIteration 에러야.",
+  "example": "it = iter([\"제목\", \"데이터\"])\nprint(next(it))\nprint(next(it))",
+  "output": "제목\n데이터\n",
+  "units": [
+   "01",
+   "02"
+  ]
+ },
+ {
+  "name": "type()",
+  "group": "파이썬 기본",
+  "desc": "값의 자료형이 뭔지 알려 줘.",
+  "example": "print(type(1), type(\"a\").__name__)",
+  "output": "<class 'int'> str\n",
+  "units": [
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "09"
+  ]
+ },
+ {
+  "name": "repr()",
+  "group": "파이썬 기본",
+  "desc": "값을 코드에 적는 모양 그대로 보여 줘. 숨은 공백이나 \\n을 찾을 때 좋아.",
+  "example": "print(repr(\" A\\n\"))",
+  "output": "' A\\n'\n",
+  "units": [
+   "01",
+   "03",
+   "04",
+   "05"
+  ]
+ },
+ {
+  "name": "all()",
+  "group": "파이썬 기본",
+  "desc": "내장 함수야. 전부 참이면 True. 빈 묶음도 True라서 조심해.",
+  "example": "print(all([True, True]), all(x > 0 for x in [1, -1]), all([]))",
+  "output": "True False True\n",
+  "units": [
+   "07",
+   "10"
+  ]
+ },
+ {
+  "name": "format()",
+  "group": "파이썬 기본",
+  "desc": "값을 원하는 모양의 문자열로 만들어. \",.2f\"는 천 단위 쉼표에 소수 2자리야.",
+  "example": "print(format(1234567.891, \",.2f\"))",
+  "output": "1,234,567.89\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "import",
+  "group": "문법",
+  "desc": "남이 만든 도구 모음(모듈)을 가져와. as로 별명을 붙일 수 있어.",
+  "example": "import math as m\nprint(m.pi)",
+  "output": "3.141592653589793\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "for 반복문",
+  "group": "문법",
+  "desc": "묶음에서 하나씩 꺼내면서 반복해. 들여쓰기한 부분이 반복돼.",
+  "example": "for x in [1, 2, 3]:\n    print(x * 10)",
+  "output": "10\n20\n30\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "if 조건문",
+  "group": "문법",
+  "desc": "조건이 참일 때만 실행해. elif, else로 갈래를 늘려. 같은지 비교는 =가 아니라 ==야.",
+  "example": "t = 85\nif t > 80:\n    print(\"과열\")\nelse:\n    print(\"정상\")",
+  "output": "과열\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "리스트 컴프리헨션",
+  "group": "문법",
+  "desc": "for문을 한 줄로 써서 새 리스트를 만들어. 뒤에 if를 붙이면 걸러낼 수 있어.",
+  "example": "print([x * 2 for x in [1, 2, 3, 4] if x > 1])",
+  "output": "[4, 6, 8]\n",
+  "units": [
+   "01",
+   "02",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "lambda",
+  "group": "문법",
+  "desc": "이름 없는 한 줄 함수야. 정렬 기준(key)을 넘길 때 자주 써.",
+  "example": "pairs = [(\"A\", 3), (\"B\", 1)]\nprint(sorted(pairs, key=lambda p: p[1]))",
+  "output": "[('B', 1), ('A', 3)]\n",
+  "units": [
+   "01",
+   "06",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "try / except",
+  "group": "문법",
+  "desc": "에러가 날 수 있는 코드를 일단 해 보고, 실패하면 except 쪽을 실행해. 잡을 에러 종류를 꼭 적어 주는 게 좋아.",
+  "example": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"0으로는 못 나눠\")",
+  "output": "0으로는 못 나눠\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "ValueError",
+  "group": "문법",
+  "desc": "자료형은 맞는데 값이 이상할 때 나는 에러야. int(\"abc\") 같은 경우지.",
+  "example": "try:\n    int(\"abc\")\nexcept ValueError as e:\n    print(\"에러:\", e)",
+  "output": "에러: invalid literal for int() with base 10: 'abc'\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "with",
+  "group": "문법",
+  "desc": "블록이 끝나면 파일을 알아서 닫아 줘. close()를 깜빡할 일이 없어.",
+  "example": "import io\nwith io.StringIO(\"첫 줄\\n둘째 줄\") as f:\n    print(f.readline().strip())\nprint(f.closed)",
+  "output": "첫 줄\nTrue\n",
+  "units": [
+   "01",
+   "02"
+  ]
+ },
+ {
+  "name": "str.strip()",
+  "group": "문자열",
+  "desc": "문자열 양 끝의 공백과 줄바꿈을 없애. 가운데 공백은 그대로고, 원본은 안 바뀌니까 다시 담아야 해.",
+  "example": "s = \"  A 01 \\n\"\nprint(repr(s.strip()))",
+  "output": "'A 01'\n",
+  "units": [
+   "01",
+   "03",
+   "04",
+   "05",
+   "07"
+  ]
+ },
+ {
+  "name": "str.split()",
+  "group": "문자열",
+  "desc": "구분자를 기준으로 잘라서 리스트로 만들어. 괄호를 비우면 공백·줄바꿈으로 잘라.",
+  "example": "print(\"a,b,c\".split(\",\"))",
+  "output": "['a', 'b', 'c']\n",
+  "units": [
+   "03",
+   "04",
+   "05",
+   "11"
+  ]
+ },
+ {
+  "name": "str.join()",
+  "group": "문자열",
+  "desc": "리스트의 문자열들을 사이에 글자를 끼워 하나로 붙여. 숫자가 섞여 있으면 에러야.",
+  "example": "print(\" · \".join([\"A\", \"B\", \"C\"]))",
+  "output": "A · B · C\n",
+  "units": [
+   "05",
+   "08"
+  ]
+ },
+ {
+  "name": "str.replace()",
+  "group": "문자열",
+  "desc": "문자열 안의 글자를 다른 글자로 바꾼 새 문자열을 돌려줘. 원본은 안 바뀌어.",
+  "example": "print(\"DIE-A-01\".replace(\"DIE-\", \"\"))",
+  "output": "A-01\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "str.startswith()",
+  "group": "문자열",
+  "desc": "문자열이 특정 글자로 시작하면 True야. 대소문자를 구분해.",
+  "example": "print(\"온도_K\".startswith(\"온도\"), \"abc\".startswith(\"A\"))",
+  "output": "True False\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "str.ljust()",
+  "group": "문자열",
+  "desc": "오른쪽에 공백을 채워 폭을 맞춰(왼쪽 정렬). 한글은 화면에서 폭이 넓어 딱 안 맞을 수 있어.",
+  "example": "print(\"[\" + \"ab\".ljust(5) + \"]\")",
+  "output": "[ab   ]\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "str.rjust()",
+  "group": "문자열",
+  "desc": "왼쪽에 공백을 채워 폭을 맞춰(오른쪽 정렬). 숫자 줄 맞출 때 좋아.",
+  "example": "print(\"[\" + \"42\".rjust(5) + \"]\")",
+  "output": "[   42]\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "list.append()",
+  "group": "리스트·딕셔너리",
+  "desc": "리스트 끝에 값 하나를 붙여. 원본이 바뀌고 돌려주는 값은 None이라 x = x.append(1) 하면 안 돼.",
+  "example": "x = [1, 2]\nx.append(3)\nprint(x)",
+  "output": "[1, 2, 3]\n",
+  "units": [
+   "01",
+   "02",
+   "06",
+   "08",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "list.sort()",
+  "group": "리스트·딕셔너리",
+  "desc": "리스트 자체를 정렬해. 돌려주는 값은 None이야. key와 reverse를 쓸 수 있어.",
+  "example": "x = [(\"A\", 3), (\"B\", 1)]\nx.sort(key=lambda p: p[1])\nprint(x)",
+  "output": "[('B', 1), ('A', 3)]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "list.index()",
+  "group": "리스트·딕셔너리",
+  "desc": "값이 처음 나오는 위치(0부터)를 알려 줘. 없으면 ValueError야.",
+  "example": "head = [\"시각\", \"온도\", \"압력\"]\nprint(head.index(\"온도\"))",
+  "output": "1\n",
+  "units": [
+   "04"
+  ]
+ },
+ {
+  "name": "dict.get()",
+  "group": "리스트·딕셔너리",
+  "desc": "키의 값을 꺼내. 키가 없어도 에러 없이 기본값을 줘. 개수 셀 때 딱이야.",
+  "example": "count = {}\nfor k in [\"A\", \"B\", \"A\"]:\n    count[k] = count.get(k, 0) + 1\nprint(count)",
+  "output": "{'A': 2, 'B': 1}\n",
+  "units": [
+   "01"
+  ]
+ },
+ {
+  "name": "dict.items()",
+  "group": "리스트·딕셔너리",
+  "desc": "딕셔너리에서 (키, 값) 짝을 하나씩 꺼내.",
+  "example": "for k, v in {\"A\": 1, \"B\": 2}.items():\n    print(k, v)",
+  "output": "A 1\nB 2\n",
+  "units": [
+   "01",
+   "07",
+   "08",
+   "09"
+  ]
+ },
+ {
+  "name": "dict.update()",
+  "group": "리스트·딕셔너리",
+  "desc": "다른 딕셔너리 내용을 합쳐. 같은 키가 있으면 새 값으로 덮어써.",
+  "example": "row = {\"센서\": \"온도\"}\nrow.update({\"건수\": 3})\nprint(row)",
+  "output": "{'센서': '온도', '건수': 3}\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "open()",
+  "group": "파일·csv",
+  "desc": "파일을 열어. \"w\"는 기존 내용을 지우고 새로 써. 한글 파일은 encoding을 꼭 적어. with랑 같이 쓰는 게 좋아.",
+  "example": "import os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, \"a.txt\")\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        f.write(\"안녕\\n\")\n    with open(path, encoding=\"utf-8\") as f:\n        print(f.read())",
+  "output": "안녕\n\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "file.readline()",
+  "group": "파일·csv",
+  "desc": "파일에서 한 줄만 읽어. 끝에 \\n이 붙어 오니까 보통 strip()을 해. 제목 줄 확인할 때 좋아.",
+  "example": "import io\nf = io.StringIO(\"시각,온도\\n09:00,25\\n\")\nprint(f.readline().strip())",
+  "output": "시각,온도\n",
+  "units": [
+   "01",
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "csv.reader()",
+  "group": "파일·csv",
+  "desc": "csv를 한 줄씩 리스트로 읽어. 모든 값이 문자열이라 계산 전에 float()로 바꿔야 해.",
+  "example": "import csv, io\nf = io.StringIO(\"name,temp\\nA,25\\nB,30\\n\")\nr = csv.reader(f)\nprint(next(r))\nfor row in r:\n    print(row)",
+  "output": "['name', 'temp']\n['A', '25']\n['B', '30']\n",
+  "units": [
+   "01",
+   "02"
+  ]
+ },
+ {
+  "name": "os.path.join()",
+  "group": "파일·csv",
+  "desc": "폴더와 파일 이름을 운영체제에 맞는 구분자로 이어 줘. 윈도우에서는 \\가 들어가.",
+  "example": "import os\nprint(os.path.join(\"data\", \"a.csv\"))",
+  "output": "data\\a.csv\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "os.path.exists()",
+  "group": "파일·csv",
+  "desc": "그 경로에 파일이나 폴더가 있으면 True야.",
+  "example": "import os, tempfile\nprint(os.path.exists(tempfile.gettempdir()), os.path.exists(\"없는파일.xyz\"))",
+  "output": "True False\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "os.path.abspath()",
+  "group": "파일·csv",
+  "desc": "상대 경로를 전체(절대) 경로로 바꿔. 기준은 지금 실행 중인 폴더야.",
+  "example": "import os\np = os.path.abspath(\"a.csv\")\nprint(os.path.isabs(p), os.path.basename(p))",
+  "output": "True a.csv\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "os.path.dirname()",
+  "group": "파일·csv",
+  "desc": "경로에서 폴더 부분만 떼어 줘.",
+  "example": "import os\nprint(os.path.dirname(\"data/sub/a.csv\"))",
+  "output": "data/sub\n",
+  "units": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "os.path.basename()",
+  "group": "파일·csv",
+  "desc": "경로에서 마지막 파일 이름만 떼어 줘.",
+  "example": "import os\nprint(os.path.basename(\"data/sub/a.csv\"))",
+  "output": "a.csv\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "os.path.getsize()",
+  "group": "파일·csv",
+  "desc": "파일 크기를 바이트로 알려 줘. 그림이 제대로 저장됐는지 확인할 때 써.",
+  "example": "import os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, \"a.txt\")\n    with open(p, \"w\") as f:\n        f.write(\"hello\")\n    print(os.path.getsize(p))",
+  "output": "5\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "os.listdir()",
+  "group": "파일·csv",
+  "desc": "폴더 안의 파일·폴더 이름 목록을 줘. 순서가 보장되지 않으니 필요하면 sorted()를 해.",
+  "example": "import os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    for n in [\"b.txt\", \"a.txt\"]:\n        open(os.path.join(d, n), \"w\").close()\n    print(sorted(os.listdir(d)))",
+  "output": "['a.txt', 'b.txt']\n",
+  "units": [
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "os.makedirs()",
+  "group": "파일·csv",
+  "desc": "중간 폴더까지 한 번에 만들어. exist_ok=True를 주면 이미 있어도 에러가 안 나.",
+  "example": "import os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, \"out\", \"fig\")\n    os.makedirs(p, exist_ok=True)\n    print(os.path.exists(p))",
+  "output": "True\n",
+  "units": [
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "np.array()",
+  "group": "NumPy",
+  "desc": "리스트를 NumPy 배열로 만들어. 배열은 한 번에 계산돼. 숫자와 문자를 섞으면 전부 문자가 돼.",
+  "example": "import numpy as np\na = np.array([1, 2, 3])\nprint(a * 10)",
+  "output": "[10 20 30]\n",
+  "units": [
+   "02",
+   "03",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "np.arange()",
+  "group": "NumPy",
+  "desc": "일정 간격의 숫자 배열을 만들어. 끝 값은 포함 안 돼.",
+  "example": "import numpy as np\nprint(np.arange(0, 10, 3))",
+  "output": "[0 3 6 9]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "np.linspace()",
+  "group": "NumPy",
+  "desc": "시작부터 끝까지를 원하는 개수로 똑같이 나눠. 끝 값도 포함돼.",
+  "example": "import numpy as np\nprint(np.linspace(0, 1, 5))",
+  "output": "[0.   0.25 0.5  0.75 1.  ]\n",
+  "units": [
+   "02",
+   "10"
+  ]
+ },
+ {
+  "name": "np.zeros()",
+  "group": "NumPy",
+  "desc": "0으로 채운 배열을 만들어. 2차원은 (행, 열) 튜플로 넣어.",
+  "example": "import numpy as np\nprint(np.zeros((2, 3)))",
+  "output": "[[0. 0. 0.]\n [0. 0. 0.]]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "np.ones()",
+  "group": "NumPy",
+  "desc": "1로 채운 배열을 만들어.",
+  "example": "import numpy as np\nprint(np.ones(3))",
+  "output": "[1. 1. 1.]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.full()",
+  "group": "NumPy",
+  "desc": "원하는 값 하나로 꽉 채운 배열을 만들어.",
+  "example": "import numpy as np\nprint(np.full((2, 2), 7))",
+  "output": "[[7 7]\n [7 7]]\n",
+  "units": [
+   "02",
+   "10"
+  ]
+ },
+ {
+  "name": "array.shape",
+  "group": "NumPy",
+  "desc": "배열의 (행, 열) 모양이야. 괄호 없이 써.",
+  "example": "import numpy as np\na = np.array([[1, 2, 3], [4, 5, 6]])\nprint(a.shape)",
+  "output": "(2, 3)\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "array.ndim",
+  "group": "NumPy",
+  "desc": "배열이 몇 차원인지 알려 줘.",
+  "example": "import numpy as np\nprint(np.array([1, 2]).ndim, np.array([[1], [2]]).ndim)",
+  "output": "1 2\n",
+  "units": [
+   "02",
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "array.size",
+  "group": "NumPy",
+  "desc": "배열 안의 전체 원소 개수야(행×열). 괄호 없이 써. DataFrame.size도 똑같이 칸 수야.",
+  "example": "import numpy as np\nprint(np.zeros((3, 4)).size)",
+  "output": "12\n",
+  "units": [
+   "02",
+   "03",
+   "07",
+   "10"
+  ]
+ },
+ {
+  "name": "array.dtype",
+  "group": "NumPy",
+  "desc": "배열 원소의 자료형이야.",
+  "example": "import numpy as np\nprint(np.array([1, 2]).dtype, np.array([1.5]).dtype)",
+  "output": "int64 float64\n",
+  "units": [
+   "02",
+   "04"
+  ]
+ },
+ {
+  "name": "array.astype()",
+  "group": "NumPy",
+  "desc": "자료형을 바꾼 새 배열을 줘. 실수를 int로 바꾸면 소수점 아래를 버려. nan은 int로 제대로 못 바꿔.",
+  "example": "import numpy as np\nprint(np.array([1.9, -1.9]).astype(int))",
+  "output": "[ 1 -1]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "array.reshape()",
+  "group": "NumPy",
+  "desc": "원소는 그대로 두고 모양만 바꿔. 개수가 맞아야 하고, -1은 알아서 계산해 줘.",
+  "example": "import numpy as np\nprint(np.arange(6).reshape(2, -1))",
+  "output": "[[0 1 2]\n [3 4 5]]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "array.flatten()",
+  "group": "NumPy",
+  "desc": "다차원 배열을 1차원 복사본으로 펴.",
+  "example": "import numpy as np\nprint(np.array([[1, 2], [3, 4]]).flatten())",
+  "output": "[1 2 3 4]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "array.T",
+  "group": "NumPy",
+  "desc": "행과 열을 뒤집어(전치). 1차원 배열은 변화가 없어.",
+  "example": "import numpy as np\nprint(np.array([[1, 2, 3], [4, 5, 6]]).T)",
+  "output": "[[1 4]\n [2 5]\n [3 6]]\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "array.diagonal()",
+  "group": "NumPy",
+  "desc": "2차원 배열의 대각선 값만 뽑아. 상관행렬 대각선이 1인지 볼 때 써.",
+  "example": "import numpy as np\nprint(np.array([[1, 2], [3, 4]]).diagonal())",
+  "output": "[1 4]\n",
+  "units": [
+   "06"
+  ]
+ },
+ {
+  "name": "np.sum() / array.sum()",
+  "group": "NumPy",
+  "desc": "합계야. axis=0은 열마다, axis=1은 행마다. True/False 배열에 쓰면 True 개수가 나와.",
+  "example": "import numpy as np\na = np.array([[1, 2], [3, 4]])\nprint(a.sum(), a.sum(axis=0), (a > 2).sum())",
+  "output": "10 [4 6] 2\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.mean() / array.mean()",
+  "group": "NumPy",
+  "desc": "평균이야. nan이 하나라도 있으면 결과도 nan이야.",
+  "example": "import numpy as np\na = np.array([[1.0, 2.0], [3.0, 6.0]])\nprint(a.mean(), np.mean(a, axis=0))",
+  "output": "3.0 [2. 4.]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.median()",
+  "group": "NumPy",
+  "desc": "가운데 값(중앙값)이야. 튀는 값에 덜 흔들려.",
+  "example": "import numpy as np\nprint(np.median([1, 2, 100]))",
+  "output": "2.0\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "array.std()",
+  "group": "NumPy",
+  "desc": "표준편차(퍼진 정도)야. NumPy는 기본 ddof=0이고 Pandas는 ddof=1이라 값이 살짝 달라.",
+  "example": "import numpy as np\na = np.array([1, 2, 3, 4])\nprint(round(float(a.std()), 4), round(float(a.std(ddof=1)), 4))",
+  "output": "1.118 1.291\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "array.var()",
+  "group": "NumPy",
+  "desc": "분산이야. 표준편차를 제곱한 값이지.",
+  "example": "import numpy as np\nprint(np.array([1, 2, 3, 4]).var())",
+  "output": "1.25\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "array.min() / np.min()",
+  "group": "NumPy",
+  "desc": "배열의 최솟값이야. axis로 방향을 정할 수 있어.",
+  "example": "import numpy as np\na = np.array([[5, 1], [3, 4]])\nprint(a.min(), a.min(axis=0))",
+  "output": "1 [3 1]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "array.max() / np.max()",
+  "group": "NumPy",
+  "desc": "배열의 최댓값이야.",
+  "example": "import numpy as np\na = np.array([[5, 1], [3, 4]])\nprint(a.max(), a.max(axis=1))",
+  "output": "5 [5 4]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.argmax() / array.argmax()",
+  "group": "NumPy",
+  "desc": "최댓값이 \"어느 위치\"에 있는지 알려 줘(0부터). 같은 최댓값이 여럿이면 첫 번째야.",
+  "example": "import numpy as np\nprint(np.array([3, 9, 2, 9]).argmax())",
+  "output": "1\n",
+  "units": [
+   "03",
+   "10"
+  ]
+ },
+ {
+  "name": "np.percentile()",
+  "group": "NumPy",
+  "desc": "아래에서 몇 퍼센트 지점의 값인지 구해. 0~100으로 넣어(Pandas quantile은 0~1).",
+  "example": "import numpy as np\nprint(np.percentile([1, 2, 3, 4, 5], [25, 75]))",
+  "output": "[2. 4.]\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.abs()",
+  "group": "NumPy",
+  "desc": "배열 전체의 절댓값을 구해.",
+  "example": "import numpy as np\nprint(np.abs(np.array([-2, 3, -4])))",
+  "output": "[2 3 4]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.round() / array.round()",
+  "group": "NumPy",
+  "desc": "배열을 원하는 소수 자리로 반올림해. 절반은 짝수 쪽으로 가.",
+  "example": "import numpy as np\nprint(np.round(np.array([1.234, 5.678]), 1), np.round([0.5, 1.5]))",
+  "output": "[1.2 5.7] [0. 2.]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "np.floor()",
+  "group": "NumPy",
+  "desc": "내림이야. 음수는 더 작은 쪽으로 가.",
+  "example": "import numpy as np\nprint(np.floor([2.7, -2.7]))",
+  "output": "[ 2. -3.]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "np.sqrt()",
+  "group": "NumPy",
+  "desc": "제곱근(루트)이야.",
+  "example": "import numpy as np\nprint(np.sqrt([4, 9]))",
+  "output": "[2. 3.]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "np.exp()",
+  "group": "NumPy",
+  "desc": "자연상수 e의 거듭제곱이야. 정규분포 모양 계산에 써.",
+  "example": "import numpy as np\nprint(np.exp([0, 1]))",
+  "output": "[1.         2.71828183]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "np.where()",
+  "group": "NumPy",
+  "desc": "조건이 참이면 앞의 값, 거짓이면 뒤의 값을 골라.",
+  "example": "import numpy as np\nt = np.array([70, 90])\nprint(np.where(t > 80, \"이상\", \"정상\"))",
+  "output": "['정상' '이상']\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.clip()",
+  "group": "NumPy",
+  "desc": "범위를 벗어난 값을 하한·상한으로 잘라 붙여.",
+  "example": "import numpy as np\nprint(np.clip([-5, 5, 15], 0, 10))",
+  "output": "[ 0  5 10]\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.sort()",
+  "group": "NumPy",
+  "desc": "정렬한 복사본을 줘. array.sort()는 원본을 바꾸니까 구분해.",
+  "example": "import numpy as np\na = np.array([3, 1, 2])\nprint(np.sort(a), a)",
+  "output": "[1 2 3] [3 1 2]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "np.unique()",
+  "group": "NumPy",
+  "desc": "중복을 뺀 값을 정렬해서 줘.",
+  "example": "import numpy as np\nprint(np.unique([3, 1, 3, 2]))",
+  "output": "[1 2 3]\n",
+  "units": [
+   "02"
+  ]
+ },
+ {
+  "name": "np.isnan()",
+  "group": "NumPy",
+  "desc": "값이 nan인지 확인해. nan == nan은 False라서 꼭 이걸로 찾아야 해.",
+  "example": "import numpy as np\na = np.array([1.0, np.nan])\nprint(np.isnan(a), np.nan == np.nan)",
+  "output": "[False  True] False\n",
+  "units": [
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "np.nanmean()",
+  "group": "NumPy",
+  "desc": "nan을 빼고 평균을 내.",
+  "example": "import numpy as np\nprint(np.nanmean([1.0, np.nan, 3.0]))",
+  "output": "2.0\n",
+  "units": [
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "np.nansum()",
+  "group": "NumPy",
+  "desc": "nan을 빼고(0처럼) 더해.",
+  "example": "import numpy as np\nprint(np.nansum([1.0, np.nan, 3.0]))",
+  "output": "4.0\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.nanmax()",
+  "group": "NumPy",
+  "desc": "nan을 무시한 최댓값이야.",
+  "example": "import numpy as np\nprint(np.nanmax([1.0, np.nan, 3.0]))",
+  "output": "3.0\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.nanmin()",
+  "group": "NumPy",
+  "desc": "nan을 무시한 최솟값이야.",
+  "example": "import numpy as np\nprint(np.nanmin([1.0, np.nan, 3.0]))",
+  "output": "1.0\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.nanstd()",
+  "group": "NumPy",
+  "desc": "nan을 빼고 표준편차를 구해.",
+  "example": "import numpy as np\nprint(np.nanstd([1.0, np.nan, 3.0]))",
+  "output": "1.0\n",
+  "units": [
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "np.hstack()",
+  "group": "NumPy",
+  "desc": "배열을 옆(가로)으로 이어 붙여. 2차원이면 행 수가 같아야 해.",
+  "example": "import numpy as np\nprint(np.hstack([[1, 2], [3, 4]]))",
+  "output": "[1 2 3 4]\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.vstack()",
+  "group": "NumPy",
+  "desc": "배열을 아래(세로)로 쌓아. 열 수가 같아야 해.",
+  "example": "import numpy as np\nprint(np.vstack([[1, 2], [3, 4]]))",
+  "output": "[[1 2]\n [3 4]]\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.column_stack()",
+  "group": "NumPy",
+  "desc": "1차원 배열들을 각각 열로 세워서 2차원 표를 만들어.",
+  "example": "import numpy as np\nprint(np.column_stack([[1, 2], [3, 4]]))",
+  "output": "[[1 3]\n [2 4]]\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.array_equal()",
+  "group": "NumPy",
+  "desc": "두 배열의 모양과 값이 완전히 같은지 True/False 하나로 알려 줘.",
+  "example": "import numpy as np\nprint(np.array_equal([1, 2], [1, 2]), np.array_equal([1, 2], [2, 1]))",
+  "output": "True False\n",
+  "units": [
+   "03"
+  ]
+ },
+ {
+  "name": "np.loadtxt()",
+  "group": "NumPy",
+  "desc": "숫자만 있는 텍스트 파일을 배열로 읽어. 제목 줄은 skiprows로 건너뛰어. 빈칸이 있으면 에러야.",
+  "example": "import numpy as np\nimport io\nf = io.StringIO(\"a,b\\n1,2\\n3,4\\n\")\nprint(np.loadtxt(f, delimiter=\",\", skiprows=1))",
+  "output": "[[1. 2.]\n [3. 4.]]\n",
+  "units": [
+   "02",
+   "03"
+  ]
+ },
+ {
+  "name": "np.genfromtxt()",
+  "group": "NumPy",
+  "desc": "loadtxt랑 비슷한데 빈칸을 nan으로 채워 줘.",
+  "example": "import numpy as np\nimport io\nf = io.StringIO(\"a,b\\n1,\\n3,4\\n\")\nprint(np.genfromtxt(f, delimiter=\",\", skip_header=1))",
+  "output": "[[ 1. nan]\n [ 3.  4.]]\n",
+  "units": [
+   "02",
+   "03",
+   "04"
+  ]
+ },
+ {
+  "name": "np.set_printoptions()",
+  "group": "NumPy",
+  "desc": "배열이 출력되는 모양을 바꿔. 값 자체는 안 바뀌어. suppress=True는 지수 표기를 꺼.",
+  "example": "import numpy as np\nnp.set_printoptions(precision=2, suppress=True)\nprint(np.array([0.000012, 3.14159]))",
+  "output": "[0.   3.14]\n",
+  "units": [
+   "02",
+   "04"
+  ]
+ },
+ {
+  "name": "np.histogram()",
+  "group": "NumPy",
+  "desc": "구간별 개수와 구간 경계를 계산해(그림은 안 그려). 경계는 개수보다 하나 많아.",
+  "example": "import numpy as np\ncounts, edges = np.histogram([1, 2, 2, 3, 9], bins=4)\nprint(counts)\nprint(edges)",
+  "output": "[3 1 0 1]\n[1. 3. 5. 7. 9.]\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "np.corrcoef()",
+  "group": "NumPy",
+  "desc": "상관계수 행렬을 구해. [0, 1] 칸이 두 값의 상관계수야.",
+  "example": "import numpy as np\nprint(round(float(np.corrcoef([1, 2, 3], [2, 4, 7])[0, 1]), 4))",
+  "output": "0.9934\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "np.random.default_rng()",
+  "group": "NumPy",
+  "desc": "난수 생성기를 만들어. seed를 고정하면 실행할 때마다 같은 난수가 나와.",
+  "example": "import numpy as np\nrng = np.random.default_rng(0)\nprint(rng.integers(0, 10, 5))",
+  "output": "[8 6 5 2 3]\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "rng.choice()",
+  "group": "NumPy",
+  "desc": "목록에서 무작위로 골라. 겹치지 않게 뽑으려면 replace=False를 줘야 해.",
+  "example": "import numpy as np\nrng = np.random.default_rng(0)\nprint(rng.choice([10, 20, 30, 40], size=2, replace=False))",
+  "output": "[30 40]\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "rng.permutation()",
+  "group": "NumPy",
+  "desc": "순서를 무작위로 섞은 복사본을 줘. 원본은 그대로야.",
+  "example": "import numpy as np\nrng = np.random.default_rng(0)\nprint(rng.permutation([1, 2, 3, 4, 5]))",
+  "output": "[3 5 4 1 2]\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "pd.DataFrame()",
+  "group": "Pandas",
+  "desc": "행과 열이 있는 표를 만들어. 딕셔너리를 넣으면 키가 열 이름이 돼.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"id\": [\"A\", \"B\"], \"t\": [25, 30]}))",
+  "output": "  id   t\n0  A  25\n1  B  30\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "pd.Series()",
+  "group": "Pandas",
+  "desc": "이름표(index)가 붙은 한 줄짜리 데이터야. 표의 열 하나가 Series야.",
+  "example": "import pandas as pd\nprint(pd.Series([10, 20], index=[\"a\", \"b\"]))",
+  "output": "a    10\nb    20\ndtype: int64\n",
+  "units": [
+   "05",
+   "06",
+   "07",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "pd.read_csv()",
+  "group": "Pandas",
+  "desc": "csv 파일을 표로 읽어. 한글이 깨지면 encoding을 바꿔 봐(utf-8-sig, cp949).",
+  "example": "import pandas as pd\nimport io\ndf = pd.read_csv(io.StringIO(\"id,t\\nA,25\\nB,\\n\"))\nprint(df)",
+  "output": "  id     t\n0  A  25.0\n1  B   NaN\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.to_csv()",
+  "group": "Pandas",
+  "desc": "표를 csv로 저장해. index=False를 안 주면 행 번호도 같이 저장돼. 같은 이름 파일은 덮어써.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1, 2]}).to_csv(index=False, lineterminator=\"\\n\"))",
+  "output": "a\n1\n2\n\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.head()",
+  "group": "Pandas",
+  "desc": "앞의 몇 줄만 봐. 기본 5줄이야.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": range(10)}).head(3))",
+  "output": "   a\n0  0\n1  1\n2  2\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.tail()",
+  "group": "Pandas",
+  "desc": "뒤의 몇 줄만 봐.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": range(10)}).tail(3))",
+  "output": "   a\n7  7\n8  8\n9  9\n",
+  "units": [
+   "04",
+   "05",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.info()",
+  "group": "Pandas",
+  "desc": "열 이름, 빈칸 아닌 개수, 자료형을 한눈에 보여 줘. 스스로 출력하니까 print로 감싸면 None이 더 찍혀.",
+  "example": "import pandas as pd\npd.DataFrame({\"a\": [1, None], \"b\": [\"x\", \"y\"]}).info()",
+  "output": "<class 'pandas.DataFrame'>\nRangeIndex: 2 entries, 0 to 1\nData columns (total 2 columns):\n #   Column  Non-Null Count  Dtype  \n---  ------  --------------  -----  \n 0   a       1 non-null      float64\n 1   b       2 non-null      str    \ndtypes: float64(1), str(1)\nmemory usage: 164.0 bytes\n",
+  "units": [
+   "04",
+   "07"
+  ]
+ },
+ {
+  "name": "df.describe()",
+  "group": "Pandas",
+  "desc": "개수·평균·표준편차·최소·사분위·최대를 요약해. 기본은 숫자 열만이야.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1, 2, 3, 4]}).describe())",
+  "output": "              a\ncount  4.000000\nmean   2.500000\nstd    1.290994\nmin    1.000000\n25%    1.750000\n50%    2.500000\n75%    3.250000\nmax    4.000000\n",
+  "units": [
+   "04",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.shape",
+  "group": "Pandas",
+  "desc": "(행 수, 열 수)야. 괄호 없이 써.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1, 2], \"b\": [3, 4], \"c\": [5, 6]}).shape)",
+  "output": "(2, 3)\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.columns",
+  "group": "Pandas",
+  "desc": "열 이름 목록이야. 리스트가 필요하면 list()나 tolist()를 써.",
+  "example": "import pandas as pd\nprint(list(pd.DataFrame({\"a\": [1], \"b\": [2]}).columns))",
+  "output": "['a', 'b']\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.index",
+  "group": "Pandas",
+  "desc": "행 이름표 목록이야. 괄호 없이 써.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"t\": [1, 2]}, index=[\"A\", \"B\"])\nprint(df.index.tolist())",
+  "output": "['A', 'B']\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.values",
+  "group": "Pandas",
+  "desc": "Series나 표의 값만 NumPy 배열로 꺼내. 괄호 없이 써(딕셔너리 values()랑 달라).",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2, 3], index=list(\"abc\")).values)",
+  "output": "[1 2 3]\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.to_numpy()",
+  "group": "Pandas",
+  "desc": "값만 NumPy 배열로 바꿔.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1, 2], \"b\": [3, 4]}).to_numpy())",
+  "output": "[[1 3]\n [2 4]]\n",
+  "units": [
+   "04",
+   "06"
+  ]
+ },
+ {
+  "name": "df.dtypes",
+  "group": "Pandas",
+  "desc": "열마다의 자료형을 보여 줘. 숫자여야 할 열이 문자면 이상한 값이 섞였다는 신호야.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1], \"b\": [1.5], \"c\": [\"x\"]}).dtypes)",
+  "output": "a      int64\nb    float64\nc        str\ndtype: object\n",
+  "units": [
+   "04",
+   "06",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.dtype",
+  "group": "Pandas",
+  "desc": "열 하나의 자료형이야. 빈칸이 있는 정수 열은 float64가 돼.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2]).dtype, pd.Series([1, None]).dtype)",
+  "output": "int64 float64\n",
+  "units": [
+   "05",
+   "07",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.astype()",
+  "group": "Pandas",
+  "desc": "자료형을 바꿔. 빈칸이 있으면 int로 못 바꿔(Int64는 가능).",
+  "example": "import pandas as pd\ns = pd.Series([\"1\", \"2\"]).astype(int)\nprint(s.sum())",
+  "output": "3\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.select_dtypes()",
+  "group": "Pandas",
+  "desc": "특정 자료형의 열만 골라. \"number\"면 숫자 열만이야.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1], \"b\": [\"x\"]})\nprint(df.select_dtypes(\"number\"))",
+  "output": "   a\n0  1\n",
+  "units": [
+   "06",
+   "07"
+  ]
+ },
+ {
+  "name": "df.copy()",
+  "group": "Pandas",
+  "desc": "진짜 복사본을 만들어. 걸러낸 표를 고칠 거면 copy()를 해야 원본과 헷갈리지 않아.",
+  "example": "import pandas as pd\na = pd.DataFrame({\"x\": [1, 2]})\nb = a.copy()\nb[\"x\"] = 0\nprint(a[\"x\"].tolist(), b[\"x\"].tolist())",
+  "output": "[1, 2] [0, 0]\n",
+  "units": [
+   "05",
+   "06",
+   "07",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.loc[]",
+  "group": "Pandas",
+  "desc": "이름표로 [행, 열]을 골라. 0:2처럼 자르면 끝(2)도 포함돼.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"t\": [10, 20, 30, 40]})\nprint(df.loc[0:2, \"t\"].tolist())\nprint(df.loc[df[\"t\"] > 25])",
+  "output": "[10, 20, 30]\n    t\n2  30\n3  40\n",
+  "units": [
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.iloc[]",
+  "group": "Pandas",
+  "desc": "위치 번호(0부터)로 골라. 끝 번호는 포함 안 돼. loc랑 헷갈리지 마.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"t\": [10, 20, 30, 40]})\nprint(df.iloc[0:2])",
+  "output": "    t\n0  10\n1  20\n",
+  "units": [
+   "05",
+   "06",
+   "07",
+   "08",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.at[]",
+  "group": "Pandas",
+  "desc": "이름표로 딱 한 칸을 꺼내거나 바꿔.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"t\": [10, 20]}, index=[\"A\", \"B\"])\nprint(df.at[\"B\", \"t\"])",
+  "output": "20\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "df.iat[]",
+  "group": "Pandas",
+  "desc": "위치 번호로 딱 한 칸을 꺼내.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"t\": [10, 20], \"p\": [1, 2]})\nprint(df.iat[1, 0])",
+  "output": "20\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "df.query()",
+  "group": "Pandas",
+  "desc": "조건을 글자로 써서 행을 걸러. 바깥 변수는 이름 앞에 @를 붙여.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"t\": [10, 20, 30]})\nlimit = 15\nprint(df.query(\"t > @limit\"))",
+  "output": "    t\n1  20\n2  30\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "Series.isin()",
+  "group": "Pandas",
+  "desc": "값이 목록 안에 있는지 True/False로 알려 줘.",
+  "example": "import pandas as pd\ns = pd.Series([\"A\", \"B\", \"C\"])\nprint(s[s.isin([\"A\", \"C\"])].tolist())",
+  "output": "['A', 'C']\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "Series.between()",
+  "group": "Pandas",
+  "desc": "두 값 사이인지 확인해. 기본은 양 끝 포함이야.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 5, 10, 11]).between(5, 10).tolist())",
+  "output": "[False, True, True, False]\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "Series.eq()",
+  "group": "Pandas",
+  "desc": "== 비교를 메서드로 쓴 거야. 빈칸(NaN)은 False야.",
+  "example": "import pandas as pd\nprint(pd.Series([0, 5, 0]).eq(0).sum())",
+  "output": "2\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "Series.ge()",
+  "group": "Pandas",
+  "desc": ">= (크거나 같다) 비교야.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 5, 9]).ge(5).tolist())",
+  "output": "[False, True, True]\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "Series.le()",
+  "group": "Pandas",
+  "desc": "<= (작거나 같다) 비교야.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 5, 9]).le(5).tolist())",
+  "output": "[True, True, False]\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "df.sort_values()",
+  "group": "Pandas",
+  "desc": "값 기준으로 정렬한 새 표를 줘. ascending=False면 큰 것부터.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"id\": [\"A\", \"B\", \"C\"], \"t\": [20, 30, 10]})\nprint(df.sort_values(\"t\", ascending=False))",
+  "output": "  id   t\n1  B  30\n0  A  20\n2  C  10\n",
+  "units": [
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "df.sort_index()",
+  "group": "Pandas",
+  "desc": "이름표(index) 순서로 정렬해.",
+  "example": "import pandas as pd\nprint(pd.Series([2, 1, 3], index=[\"b\", \"a\", \"c\"]).sort_index())",
+  "output": "a    1\nb    2\nc    3\ndtype: int64\n",
+  "units": [
+   "05",
+   "06",
+   "07",
+   "11"
+  ]
+ },
+ {
+  "name": "df.nlargest()",
+  "group": "Pandas",
+  "desc": "큰 순서로 위에서 n개를 뽑아.",
+  "example": "import pandas as pd\nprint(pd.Series([3, 9, 1, 7]).nlargest(2))",
+  "output": "1    9\n3    7\ndtype: int64\n",
+  "units": [
+   "05",
+   "06",
+   "08"
+  ]
+ },
+ {
+  "name": "df.nsmallest()",
+  "group": "Pandas",
+  "desc": "작은 순서로 n개를 뽑아.",
+  "example": "import pandas as pd\nprint(pd.Series([3, 9, 1, 7]).nsmallest(2))",
+  "output": "2    1\n0    3\ndtype: int64\n",
+  "units": [
+   "05",
+   "06",
+   "08"
+  ]
+ },
+ {
+  "name": "df.set_index()",
+  "group": "Pandas",
+  "desc": "어떤 열을 행 이름표로 올려.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"id\": [\"A\", \"B\"], \"t\": [1, 2]})\nprint(df.set_index(\"id\"))",
+  "output": "    t\nid   \nA   1\nB   2\n",
+  "units": [
+   "05",
+   "06",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "df.reset_index()",
+  "group": "Pandas",
+  "desc": "index를 0부터 새로 매겨. 기존 index는 열이 되는데 필요 없으면 drop=True.",
+  "example": "import pandas as pd\ns = pd.Series([1, 2], index=[\"x\", \"y\"], name=\"v\")\nprint(s.reset_index())",
+  "output": "  index  v\n0     x  1\n1     y  2\n",
+  "units": [
+   "05",
+   "06",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.reindex()",
+  "group": "Pandas",
+  "desc": "원하는 이름표 순서로 다시 배열해. 없던 이름표는 NaN이 돼.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2], index=[\"a\", \"b\"]).reindex([\"b\", \"a\", \"c\"]))",
+  "output": "b    2.0\na    1.0\nc    NaN\ndtype: float64\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.rename()",
+  "group": "Pandas",
+  "desc": "열 이름을 {옛: 새}로 바꿔. 없는 이름은 에러 없이 무시되니 확인해.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1]}).rename(columns={\"a\": \"온도\"}))",
+  "output": "   온도\n0   1\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "df.drop()",
+  "group": "Pandas",
+  "desc": "행이나 열을 빼. 원본은 그대로라서 결과를 다시 담아야 해.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1], \"b\": [2]})\nprint(df.drop(columns=[\"b\"]))",
+  "output": "   a\n0  1\n",
+  "units": [
+   "05",
+   "07",
+   "11"
+  ]
+ },
+ {
+  "name": "df.assign()",
+  "group": "Pandas",
+  "desc": "새 열을 추가한 새 표를 줘. 원본은 안 바뀌어.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1, 2]})\nprint(df.assign(b=df[\"a\"] * 10))",
+  "output": "   a   b\n0  1  10\n1  2  20\n",
+  "units": [
+   "05",
+   "11"
+  ]
+ },
+ {
+  "name": "pd.concat()",
+  "group": "Pandas",
+  "desc": "표를 위아래(axis=0)나 옆(axis=1)으로 이어 붙여. ignore_index=True면 번호를 새로 매겨.",
+  "example": "import pandas as pd\na = pd.DataFrame({\"x\": [1]})\nb = pd.DataFrame({\"x\": [2]})\nprint(pd.concat([a, b], ignore_index=True))",
+  "output": "   x\n0  1\n1  2\n",
+  "units": [
+   "05",
+   "11"
+  ]
+ },
+ {
+  "name": "df.merge()",
+  "group": "Pandas",
+  "desc": "공통 열(키)로 두 표를 합쳐. 기본 inner는 짝 없는 행이 사라지고, 키가 중복이면 행이 늘어나.",
+  "example": "import pandas as pd\na = pd.DataFrame({\"id\": [\"A\", \"B\"], \"t\": [1, 2]})\nb = pd.DataFrame({\"id\": [\"A\"], \"name\": [\"프레스\"]})\nprint(a.merge(b, on=\"id\", how=\"left\"))",
+  "output": "  id  t name\n0  A  1  프레스\n1  B  2  NaN\n",
+  "units": [
+   "05",
+   "06"
+  ]
+ },
+ {
+  "name": "df.equals()",
+  "group": "Pandas",
+  "desc": "두 표(Series)가 값과 자료형까지 같은지 True/False로 알려 줘. 같은 자리의 NaN은 같다고 봐.",
+  "example": "import pandas as pd\na = pd.Series([1.0, None])\nprint(a.equals(a.copy()), a.equals(a.fillna(0)))",
+  "output": "True False\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08"
+  ]
+ },
+ {
+  "name": "Series.sum()",
+  "group": "Pandas",
+  "desc": "합계야. 빈칸은 빼고 더해. isna().sum()은 빈칸 개수 세기의 단골이야.",
+  "example": "import pandas as pd\ns = pd.Series([1, None, 3])\nprint(s.sum(), s.isna().sum())",
+  "output": "4.0 1\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.mean()",
+  "group": "Pandas",
+  "desc": "평균이야. NaN은 자동으로 빼고 계산해. True/False에 쓰면 True 비율이 나와.",
+  "example": "import pandas as pd\ns = pd.Series([10, None, 20])\nprint(s.mean(), (s > 15).mean())",
+  "output": "15.0 0.3333333333333333\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.median()",
+  "group": "Pandas",
+  "desc": "중앙값이야. 튀는 값이 있을 때 평균보다 믿을 만해.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2, 100]).median())",
+  "output": "2.0\n",
+  "units": [
+   "04",
+   "07",
+   "08",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.mode()",
+  "group": "Pandas",
+  "desc": "가장 자주 나온 값(최빈값)이야. 결과가 Series라서 하나만 쓰려면 [0]을 붙여.",
+  "example": "import pandas as pd\ns = pd.Series([\"A\", \"B\", \"B\", None])\nprint(s.mode()[0])",
+  "output": "B\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "Series.std()",
+  "group": "Pandas",
+  "desc": "표준편차야. 기본 ddof=1이라 NumPy std랑 값이 달라.",
+  "example": "import pandas as pd\nprint(round(pd.Series([1, 2, 3, 4]).std(), 4))",
+  "output": "1.291\n",
+  "units": [
+   "04",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.min()",
+  "group": "Pandas",
+  "desc": "최솟값이야. 빈칸은 빼고 봐.",
+  "example": "import pandas as pd\nprint(pd.Series([3, None, 1]).min())",
+  "output": "1.0\n",
+  "units": [
+   "04",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.max()",
+  "group": "Pandas",
+  "desc": "최댓값이야. 빈칸은 빼고 봐.",
+  "example": "import pandas as pd\nprint(pd.Series([3, None, 1]).max())",
+  "output": "3.0\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.count()",
+  "group": "Pandas",
+  "desc": "빈칸이 아닌 값의 개수야. 전체 행 수는 len()이야.",
+  "example": "import pandas as pd\ns = pd.Series([1, None, 3])\nprint(s.count(), len(s))",
+  "output": "2 3\n",
+  "units": [
+   "04",
+   "06",
+   "07",
+   "08"
+  ]
+ },
+ {
+  "name": "Series.quantile()",
+  "group": "Pandas",
+  "desc": "분위수를 구해. 0~1로 넣어. IQR은 0.75 값에서 0.25 값을 뺀 거야.",
+  "example": "import pandas as pd\ns = pd.Series([1, 2, 3, 4, 5])\nprint(s.quantile(0.75) - s.quantile(0.25))",
+  "output": "2.0\n",
+  "units": [
+   "04",
+   "08",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.abs()",
+  "group": "Pandas",
+  "desc": "열 전체의 절댓값이야.",
+  "example": "import pandas as pd\nprint(pd.Series([-2, 3]).abs().tolist())",
+  "output": "[2, 3]\n",
+  "units": [
+   "06",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.round()",
+  "group": "Pandas",
+  "desc": "표·열 전체를 원하는 자리로 반올림해.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1.2345, 2.7182]}).round(2))",
+  "output": "      a\n0  1.23\n1  2.72\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.clip()",
+  "group": "Pandas",
+  "desc": "범위 밖 값을 하한·상한으로 눌러 담아. 원본은 안 바뀌어.",
+  "example": "import pandas as pd\nprint(pd.Series([-5, 5, 50]).clip(lower=0, upper=10).tolist())",
+  "output": "[0, 5, 10]\n",
+  "units": [
+   "08"
+  ]
+ },
+ {
+  "name": "df.any()",
+  "group": "Pandas",
+  "desc": "하나라도 True면 True야. 표에 쓰면 열마다 알려 주고, axis=1이면 행마다야.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1, None], \"b\": [1, 2]})\nprint(df.isna().any())",
+  "output": "a     True\nb    False\ndtype: bool\n",
+  "units": [
+   "05",
+   "07"
+  ]
+ },
+ {
+  "name": "df.all()",
+  "group": "Pandas",
+  "desc": "전부 True여야 True야. axis=1이면 행마다 확인해.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [None, 1], \"b\": [None, None]})\nprint(df.isna().all(axis=1))",
+  "output": "0     True\n1    False\ndtype: bool\n",
+  "units": [
+   "06",
+   "08"
+  ]
+ },
+ {
+  "name": "Series.idxmax()",
+  "group": "Pandas",
+  "desc": "최댓값을 가진 행의 이름표를 알려 줘.",
+  "example": "import pandas as pd\nprint(pd.Series([3, 9, 1], index=[\"A\", \"B\", \"C\"]).idxmax())",
+  "output": "B\n",
+  "units": [
+   "06",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.idxmin()",
+  "group": "Pandas",
+  "desc": "최솟값을 가진 행의 이름표를 알려 줘.",
+  "example": "import pandas as pd\nprint(pd.Series([3, 9, 1], index=[\"A\", \"B\", \"C\"]).idxmin())",
+  "output": "C\n",
+  "units": [
+   "06",
+   "09"
+  ]
+ },
+ {
+  "name": "Series.unique()",
+  "group": "Pandas",
+  "desc": "중복 없는 값을 처음 나온 순서대로 줘(NumPy unique는 정렬해 줘). NaN도 포함돼.",
+  "example": "import pandas as pd\nprint(pd.Series([\"B\", \"A\", \"B\"]).unique().tolist())",
+  "output": "['B', 'A']\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.nunique()",
+  "group": "Pandas",
+  "desc": "서로 다른 값이 몇 종류인지 세. NaN은 기본으로 빼.",
+  "example": "import pandas as pd\nprint(pd.Series([\"A\", \"B\", \"A\", None]).nunique())",
+  "output": "2\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.value_counts()",
+  "group": "Pandas",
+  "desc": "값마다 몇 번 나왔는지 많은 순으로 세. normalize=True는 비율, dropna=False는 빈칸 포함.",
+  "example": "import pandas as pd\ns = pd.Series([\"A\", \"B\", \"A\", None])\nprint(s.value_counts(dropna=False))",
+  "output": "A      2\nB      1\nNaN    1\nName: count, dtype: int64\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.tolist()",
+  "group": "Pandas",
+  "desc": "값을 파이썬 리스트로 바꿔.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2, 3]).tolist())",
+  "output": "[1, 2, 3]\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.to_dict()",
+  "group": "Pandas",
+  "desc": "딕셔너리로 바꿔. Series는 {이름표: 값}이 돼.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2], index=[\"a\", \"b\"]).to_dict())",
+  "output": "{'a': 1, 'b': 2}\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.to_string()",
+  "group": "Pandas",
+  "desc": "표 전체를 줄임(...) 없이 문자열로 만들어.",
+  "example": "import pandas as pd\nprint(pd.Series([1, 2], index=[\"a\", \"b\"]).to_string())",
+  "output": "a    1\nb    2\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.T",
+  "group": "Pandas",
+  "desc": "표의 행과 열을 뒤집어.",
+  "example": "import pandas as pd\nprint(pd.DataFrame({\"a\": [1, 2], \"b\": [3, 4]}, index=[\"x\", \"y\"]).T)",
+  "output": "   x  y\na  1  2\nb  3  4\n",
+  "units": [
+   "06",
+   "08"
+  ]
+ },
+ {
+  "name": "df.isna()",
+  "group": "Pandas",
+  "desc": "빈칸(NaN)이면 True야. 뒤에 sum()을 붙이면 열별 빈칸 개수야.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1, None], \"b\": [None, None]})\nprint(df.isna().sum())",
+  "output": "a    1\nb    2\ndtype: int64\n",
+  "units": [
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.isnull()",
+  "group": "Pandas",
+  "desc": "isna()랑 완전히 똑같아.",
+  "example": "import pandas as pd\nprint(pd.Series([1, None]).isnull().tolist())",
+  "output": "[False, True]\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "df.notna()",
+  "group": "Pandas",
+  "desc": "빈칸이 아니면 True야.",
+  "example": "import pandas as pd\ns = pd.Series([1, None, 3])\nprint(s[s.notna()].tolist())",
+  "output": "[1.0, 3.0]\n",
+  "units": [
+   "05",
+   "07",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.dropna()",
+  "group": "Pandas",
+  "desc": "빈칸 있는 행을 지워. subset으로 열을 정할 수 있어. 데이터가 많이 날아갈 수 있으니 전후 행 수를 확인해.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1, None, 3], \"b\": [4, 5, None]})\nprint(df.dropna(subset=[\"a\"]))",
+  "output": "     a    b\n0  1.0  4.0\n2  3.0  NaN\n",
+  "units": [
+   "05",
+   "07",
+   "08",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "df.fillna()",
+  "group": "Pandas",
+  "desc": "빈칸을 원하는 값(평균·중앙값 등)으로 채워. 결과를 다시 담아야 반영돼.",
+  "example": "import pandas as pd\ns = pd.Series([1, None, 3])\nprint(s.fillna(s.median()).tolist())",
+  "output": "[1.0, 2.0, 3.0]\n",
+  "units": [
+   "06",
+   "07",
+   "08",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "df.ffill()",
+  "group": "Pandas",
+  "desc": "빈칸을 바로 앞 값으로 채워. 맨 앞 빈칸은 남아. 설비가 섞인 표는 groupby와 같이 써.",
+  "example": "import pandas as pd\nprint(pd.Series([None, 1, None, 3]).ffill().tolist())",
+  "output": "[nan, 1.0, 1.0, 3.0]\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "df.bfill()",
+  "group": "Pandas",
+  "desc": "빈칸을 바로 뒤 값으로 채워. 맨 끝 빈칸은 남아.",
+  "example": "import pandas as pd\nprint(pd.Series([None, 1, None]).bfill().tolist())",
+  "output": "[1.0, 1.0, nan]\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "df.replace()",
+  "group": "Pandas",
+  "desc": "값이 통째로 일치하는 칸을 다른 값으로 바꿔. 글자 일부를 바꾸려면 str.replace를 써.",
+  "example": "import pandas as pd\nprint(pd.Series([999, 5, 999]).replace(999, float(\"nan\")).tolist())",
+  "output": "[nan, 5.0, nan]\n",
+  "units": [
+   "05",
+   "07"
+  ]
+ },
+ {
+  "name": "Series.mask()",
+  "group": "Pandas",
+  "desc": "조건이 참인 자리를 NaN(또는 지정한 값)으로 바꿔. where와 반대야.",
+  "example": "import pandas as pd\ns = pd.Series([10, 999, 20])\nprint(s.mask(s > 100).tolist())",
+  "output": "[10.0, nan, 20.0]\n",
+  "units": [
+   "08"
+  ]
+ },
+ {
+  "name": "Series.where()",
+  "group": "Pandas",
+  "desc": "조건이 참인 값은 남기고 거짓인 자리는 NaN으로 만들어. np.where랑 쓰임이 달라.",
+  "example": "import pandas as pd\ns = pd.Series([10, 999, 20])\nprint(s.where(s < 100).tolist())",
+  "output": "[10.0, nan, 20.0]\n",
+  "units": [
+   "06",
+   "07"
+  ]
+ },
+ {
+  "name": "df.duplicated()",
+  "group": "Pandas",
+  "desc": "앞에 같은 게 이미 있었으면 True야. 첫 번째는 False이고, keep=False면 겹치는 것 전부 True.",
+  "example": "import pandas as pd\ns = pd.Series([\"A\", \"B\", \"A\"])\nprint(s.duplicated().tolist(), s.duplicated(keep=False).tolist())",
+  "output": "[False, False, True] [True, False, True]\n",
+  "units": [
+   "05",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "df.drop_duplicates()",
+  "group": "Pandas",
+  "desc": "중복 행을 지워. subset으로 기준 열, keep으로 남길 쪽(first/last)을 정해.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"id\": [1, 1, 2], \"v\": [10, 11, 20]})\nprint(df.drop_duplicates(subset=[\"id\"], keep=\"last\"))",
+  "output": "   id   v\n1   1  11\n2   2  20\n",
+  "units": [
+   "06",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.map()",
+  "group": "Pandas",
+  "desc": "Series의 값을 딕셔너리(또는 함수)대로 바꿔. 딕셔너리에 없는 값은 NaN이 돼.",
+  "example": "import pandas as pd\nprint(pd.Series([\"정상\", \"승온\", \"?\"]).map({\"정상\": \"blue\", \"승온\": \"red\"}).tolist())",
+  "output": "['blue', 'red', nan]\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "df.iterrows()",
+  "group": "Pandas",
+  "desc": "한 행씩 (index, 행)으로 꺼내. 느리니까 큰 표에서는 열 계산을 먼저 생각해.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"id\": [\"A\", \"B\"], \"t\": [1, 2]})\nfor i, row in df.iterrows():\n    print(i, row[\"id\"], row[\"t\"])",
+  "output": "0 A 1\n1 B 2\n",
+  "units": [
+   "06",
+   "07"
+  ]
+ },
+ {
+  "name": "Series.items()",
+  "group": "Pandas",
+  "desc": "Series는 (이름표, 값), DataFrame은 (열 이름, 열)을 하나씩 꺼내.",
+  "example": "import pandas as pd\nfor name, v in pd.Series([1, 2], index=[\"a\", \"b\"]).items():\n    print(name, v)",
+  "output": "a 1\nb 2\n",
+  "units": [
+   "06",
+   "09"
+  ]
+ },
+ {
+  "name": "df.groupby()",
+  "group": "Pandas",
+  "desc": "같은 값끼리 묶어서 계산해. 키가 빈칸인 행은 기본으로 빠져.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"line\": [\"A\", \"B\", \"A\"], \"t\": [10, 20, 30]})\nprint(df.groupby(\"line\")[\"t\"].mean())",
+  "output": "line\nA    20.0\nB    20.0\nName: t, dtype: float64\n",
+  "units": [
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "groupby.size()",
+  "group": "Pandas",
+  "desc": "그룹마다 행이 몇 개인지 세(빈칸 포함). count()는 빈칸을 빼. 괄호가 있어.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"g\": [\"A\", \"B\", \"A\"]})\nprint(df.groupby(\"g\").size())",
+  "output": "g\nA    2\nB    1\ndtype: int64\n",
+  "units": [
+   "06",
+   "10"
+  ]
+ },
+ {
+  "name": "groupby.get_group()",
+  "group": "Pandas",
+  "desc": "묶은 것 중 한 그룹만 꺼내.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"g\": [\"A\", \"B\", \"A\"], \"t\": [1, 2, 3]})\nprint(df.groupby(\"g\").get_group(\"A\"))",
+  "output": "   g  t\n0  A  1\n2  A  3\n",
+  "units": [
+   "06"
+  ]
+ },
+ {
+  "name": "df.agg()",
+  "group": "Pandas",
+  "desc": "여러 통계를 한 번에 구해. 새이름=(\"열\", \"함수\")로 이름도 붙일 수 있어.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"g\": [\"A\", \"B\", \"A\"], \"t\": [1, 2, 3]})\nprint(df.groupby(\"g\").agg(평균=(\"t\", \"mean\"), 최대=(\"t\", \"max\")))",
+  "output": "    평균  최대\ng         \nA  2.0   3\nB  2.0   2\n",
+  "units": [
+   "06",
+   "07",
+   "08",
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "groupby.transform()",
+  "group": "Pandas",
+  "desc": "그룹 통계를 원래 행 수 그대로 돌려줘. 그룹 평균과의 차이를 낼 때 좋아.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"g\": [\"A\", \"B\", \"A\"], \"t\": [1, 2, 3]})\ndf[\"그룹평균\"] = df.groupby(\"g\")[\"t\"].transform(\"mean\")\nprint(df)",
+  "output": "   g  t  그룹평균\n0  A  1   2.0\n1  B  2   2.0\n2  A  3   2.0\n",
+  "units": [
+   "06",
+   "07"
+  ]
+ },
+ {
+  "name": "df.pivot_table()",
+  "group": "Pandas",
+  "desc": "행·열 기준으로 나눠 집계한 표를 만들어. 기본 집계는 평균이야.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"line\": [\"A\", \"A\", \"B\"], \"state\": [\"x\", \"y\", \"x\"], \"t\": [1, 2, 3]})\nprint(df.pivot_table(index=\"line\", columns=\"state\", values=\"t\"))",
+  "output": "state    x    y\nline           \nA      1.0  2.0\nB      3.0  NaN\n",
+  "units": [
+   "06"
+  ]
+ },
+ {
+  "name": "df.unstack()",
+  "group": "Pandas",
+  "desc": "여러 단계 index의 안쪽 단계를 열로 펼쳐.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [\"x\", \"x\", \"y\"], \"b\": [\"n\", \"m\", \"n\"]})\nprint(df.groupby([\"a\", \"b\"]).size().unstack(fill_value=0))",
+  "output": "b  m  n\na      \nx  1  1\ny  0  1\n",
+  "units": [
+   "06",
+   "10"
+  ]
+ },
+ {
+  "name": "pd.crosstab()",
+  "group": "Pandas",
+  "desc": "두 항목의 조합별 개수표를 만들어. normalize=\"index\"면 행 비율.",
+  "example": "import pandas as pd\na = pd.Series([\"A\", \"A\", \"B\"], name=\"line\")\nb = pd.Series([\"정상\", \"불량\", \"정상\"], name=\"result\")\nprint(pd.crosstab(a, b))",
+  "output": "result  불량  정상\nline          \nA        1   1\nB        0   1\n",
+  "units": [
+   "06",
+   "08",
+   "11"
+  ]
+ },
+ {
+  "name": "pd.cut()",
+  "group": "Pandas",
+  "desc": "숫자를 구간으로 나눠 이름을 붙여. 기본은 (왼쪽 제외, 오른쪽 포함]이고 범위 밖은 NaN이야.",
+  "example": "import pandas as pd\nprint(pd.cut(pd.Series([5, 15, 25]), bins=[0, 10, 20, 30], labels=[\"낮음\", \"중간\", \"높음\"]).tolist())",
+  "output": "['낮음', '중간', '높음']\n",
+  "units": [
+   "06",
+   "07",
+   "11"
+  ]
+ },
+ {
+  "name": "df.corr()",
+  "group": "Pandas",
+  "desc": "상관계수(-1~1)를 구해. 문자 열이 있으면 numeric_only=True를 줘. 상관이 있다고 원인인 건 아니야.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"x\": [1, 2, 3], \"y\": [2, 4, 6], \"z\": [3, 2, 1]})\nprint(df.corr().round(2))\nprint(round(df[\"x\"].corr(df[\"y\"]), 2))",
+  "output": "     x    y    z\nx  1.0  1.0 -1.0\ny  1.0  1.0 -1.0\nz -1.0 -1.0  1.0\n1.0\n",
+  "units": [
+   "06",
+   "07",
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "df.corrwith()",
+  "group": "Pandas",
+  "desc": "여러 열 각각과 Series 하나의 상관계수를 한 번에 구해.",
+  "example": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1, 2, 3], \"b\": [3, 2, 1]})\nprint(df.corrwith(pd.Series([10, 20, 30])).round(2))",
+  "output": "a    1.0\nb   -1.0\ndtype: float64\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "Series.str",
+  "group": "Pandas",
+  "desc": "문자열 열에 문자열 기능을 쓰게 해 주는 통로야. [:3]처럼 자를 수도 있어.",
+  "example": "import pandas as pd\ns = pd.Series([\"2026-01-05 09:00\"])\nprint(s.str[:10].tolist())",
+  "output": "['2026-01-05']\n",
+  "units": [
+   "05",
+   "07",
+   "11"
+  ]
+ },
+ {
+  "name": "Series.str.strip()",
+  "group": "Pandas",
+  "desc": "열 전체의 앞뒤 공백을 없애.",
+  "example": "import pandas as pd\nprint(pd.Series([\" A \", \"B \"]).str.strip().tolist())",
+  "output": "['A', 'B']\n",
+  "units": [
+   "05",
+   "07"
+  ]
+ },
+ {
+  "name": "Series.str.upper()",
+  "group": "Pandas",
+  "desc": "열 전체를 대문자로 바꿔.",
+  "example": "import pandas as pd\nprint(pd.Series([\"die-a\", \"Die-B\"]).str.upper().tolist())",
+  "output": "['DIE-A', 'DIE-B']\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "Series.str.replace()",
+  "group": "Pandas",
+  "desc": "글자 일부를 바꿔. 점(.) 같은 기호는 regex=False를 주면 안전해.",
+  "example": "import pandas as pd\nprint(pd.Series([\"DIE-01\"]).str.replace(\"DIE-\", \"\", regex=False).tolist())",
+  "output": "['01']\n",
+  "units": [
+   "05",
+   "07"
+  ]
+ },
+ {
+  "name": "Series.str.split()",
+  "group": "Pandas",
+  "desc": "열의 각 문자열을 잘라. 뒤에 .str[n]을 붙이면 n번째 조각만 꺼내.",
+  "example": "import pandas as pd\nprint(pd.Series([\"DIE-A-01\", \"DIE-B-02\"]).str.split(\"-\").str[1].tolist())",
+  "output": "['A', 'B']\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "Series.str.contains()",
+  "group": "Pandas",
+  "desc": "글자가 들어 있으면 True야. 빈칸이 있으면 na=False를 줘야 거르기가 안전해.",
+  "example": "import pandas as pd\ns = pd.Series([\"DIE-A\", \"MOLD-B\", None])\nprint(s.str.contains(\"DIE\", na=False).tolist())",
+  "output": "[True, False, False]\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "Series.str.startswith()",
+  "group": "Pandas",
+  "desc": "특정 글자로 시작하는지 확인해.",
+  "example": "import pandas as pd\nprint(pd.Series([\"DIE-A\", \"MOLD-B\"]).str.startswith(\"DIE\").tolist())",
+  "output": "[True, False]\n",
+  "units": [
+   "05"
+  ]
+ },
+ {
+  "name": "pd.to_datetime()",
+  "group": "Pandas",
+  "desc": "글자를 날짜·시간으로 바꿔. errors=\"coerce\"면 못 바꾸는 값은 NaT가 돼.",
+  "example": "import pandas as pd\ns = pd.to_datetime(pd.Series([\"2026-01-05 09:30\", \"없음\"]), errors=\"coerce\")\nprint(s)",
+  "output": "0   2026-01-05 09:30:00\n1                   NaT\ndtype: datetime64[us]\n",
+  "units": [
+   "07",
+   "11"
+  ]
+ },
+ {
+  "name": "pd.to_numeric()",
+  "group": "Pandas",
+  "desc": "글자를 숫자로 바꿔. errors=\"coerce\"면 이상한 값은 NaN이 돼. 몇 개가 NaN이 됐는지 확인해.",
+  "example": "import pandas as pd\nprint(pd.to_numeric(pd.Series([\"1\", \"2.5\", \"x\"]), errors=\"coerce\").tolist())",
+  "output": "[1.0, 2.5, nan]\n",
+  "units": [
+   "11"
+  ]
+ },
+ {
+  "name": "pd.Timedelta()",
+  "group": "Pandas",
+  "desc": "시간 간격이야. 날짜에 더하거나 시간 차이를 비교할 때 써.",
+  "example": "import pandas as pd\nt = pd.to_datetime(\"2026-01-05 09:00\")\nprint(t + pd.Timedelta(hours=2))",
+  "output": "2026-01-05 11:00:00\n",
+  "units": [
+   "07"
+  ]
+ },
+ {
+  "name": "plt.figure()",
+  "group": "그래프",
+  "desc": "새 그림판을 만들어. figsize는 (가로, 세로) 인치야.",
+  "example": "import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(6, 3))\nprint(fig.get_size_inches())",
+  "output": "[6. 3.]\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.subplot()",
+  "group": "그래프",
+  "desc": "그림을 (행, 열)로 나눠 몇 번째 칸에 그릴지 정해. 번호는 1부터야.",
+  "example": "import matplotlib.pyplot as plt\nplt.subplot(1, 2, 1)\nplt.subplot(1, 2, 2)\nprint(len(plt.gcf().axes))",
+  "output": "2\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "plt.subplots()",
+  "group": "그래프",
+  "desc": "그림(fig)과 칸(ax)을 한 번에 만들어. 여러 칸이면 axes[0], axes[0][1]처럼 골라.",
+  "example": "import matplotlib.pyplot as plt\nfig, axes = plt.subplots(2, 2)\nprint(axes.shape)",
+  "output": "(2, 2)\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.plot()",
+  "group": "그래프",
+  "desc": "선 그래프를 그려. 시간에 따른 변화에 좋아.",
+  "example": "import matplotlib.pyplot as plt\nlines = plt.plot([1, 2, 3], [4, 5, 6])\nprint(lines[0].get_ydata())",
+  "output": "[4 5 6]\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.bar()",
+  "group": "그래프",
+  "desc": "세로 막대 그래프야. 항목 비교에 써. y축은 0부터가 정직해.",
+  "example": "import matplotlib.pyplot as plt\nbars = plt.bar([\"A\", \"B\"], [3, 5])\nprint([float(b.get_height()) for b in bars])",
+  "output": "[3.0, 5.0]\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.barh()",
+  "group": "그래프",
+  "desc": "가로 막대 그래프야. 항목 이름이 길 때 좋아.",
+  "example": "import matplotlib.pyplot as plt\nbars = plt.barh([\"A\", \"B\"], [3, 5])\nprint([float(b.get_width()) for b in bars])",
+  "output": "[3.0, 5.0]\n",
+  "units": [
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.hist()",
+  "group": "그래프",
+  "desc": "값의 분포를 구간별 막대로 그려. bins가 바뀌면 모양이 달라 보여.",
+  "example": "import matplotlib.pyplot as plt\ncounts, edges, _ = plt.hist([1, 2, 2, 3, 9], bins=4)\nprint(counts, edges)",
+  "output": "[3. 1. 0. 1.] [1. 3. 5. 7. 9.]\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.scatter()",
+  "group": "그래프",
+  "desc": "점 그래프(산점도)야. 두 값의 관계를 볼 때 써.",
+  "example": "import matplotlib.pyplot as plt\nsc = plt.scatter([1, 2, 3], [3, 1, 2])\nprint(len(sc.get_offsets()))",
+  "output": "3\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.boxplot()",
+  "group": "그래프",
+  "desc": "상자 그림이야. 중앙값·사분위·이상치를 한눈에 보여 줘.",
+  "example": "import matplotlib.pyplot as plt\nr = plt.boxplot([1, 2, 3, 4, 100])\nprint(r[\"medians\"][0].get_ydata()[0], r[\"fliers\"][0].get_ydata())",
+  "output": "3.0 [100]\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.title()",
+  "group": "그래프",
+  "desc": "그래프 제목을 달아. 칸(ax)에는 set_title()을 쓰고, ax.title은 제목 글자 객체야.",
+  "example": "import matplotlib.pyplot as plt\nplt.title(\"temp\")\nprint(plt.gca().get_title())",
+  "output": "temp\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.suptitle()",
+  "group": "그래프",
+  "desc": "여러 칸 전체를 아우르는 큰 제목이야.",
+  "example": "import matplotlib.pyplot as plt\nt = plt.suptitle(\"report\")\nprint(t.get_text())",
+  "output": "report\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.xlabel()",
+  "group": "그래프",
+  "desc": "x축 이름을 달아. 단위도 적어 주면 좋아.",
+  "example": "import matplotlib.pyplot as plt\nplt.xlabel(\"time (s)\")\nprint(plt.gca().get_xlabel())",
+  "output": "time (s)\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.ylabel()",
+  "group": "그래프",
+  "desc": "y축 이름을 달아.",
+  "example": "import matplotlib.pyplot as plt\nplt.ylabel(\"temp (C)\")\nprint(plt.gca().get_ylabel())",
+  "output": "temp (C)\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.xlim()",
+  "group": "그래프",
+  "desc": "x축 보이는 범위를 정해.",
+  "example": "import matplotlib.pyplot as plt\nplt.xlim(0, 10)\nprint(plt.gca().get_xlim())",
+  "output": "(np.float64(0.0), np.float64(10.0))\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "plt.ylim()",
+  "group": "그래프",
+  "desc": "y축 보이는 범위를 정해. 범위를 좁히면 차이가 과장돼 보일 수 있어.",
+  "example": "import matplotlib.pyplot as plt\nplt.ylim(0, 100)\nprint(plt.gca().get_ylim())",
+  "output": "(np.float64(0.0), np.float64(100.0))\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.xticks()",
+  "group": "그래프",
+  "desc": "x축 눈금 위치·글자·회전을 정해.",
+  "example": "import matplotlib.pyplot as plt\nplt.plot([0, 1], [1, 2])\nplt.xticks([0, 1], [\"A\", \"B\"], rotation=45)\nprint([t.get_text() for t in plt.gca().get_xticklabels()])",
+  "output": "['A', 'B']\n",
+  "units": [
+   "09",
+   "10"
+  ]
+ },
+ {
+  "name": "plt.legend()",
+  "group": "그래프",
+  "desc": "범례를 달아. 그릴 때 label=을 줘야 나와.",
+  "example": "import matplotlib.pyplot as plt\nplt.plot([1, 2], label=\"temp\")\nleg = plt.legend()\nprint([t.get_text() for t in leg.get_texts()])",
+  "output": "['temp']\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.grid()",
+  "group": "그래프",
+  "desc": "눈금선(격자)을 켜.",
+  "example": "import matplotlib.pyplot as plt\nplt.plot([1, 2])\nplt.grid(True)\nprint(plt.gca().xaxis.get_gridlines()[0].get_visible())",
+  "output": "True\n",
+  "units": [
+   "09",
+   "10"
+  ]
+ },
+ {
+  "name": "plt.text()",
+  "group": "그래프",
+  "desc": "그래프의 원하는 좌표에 글자를 적어.",
+  "example": "import matplotlib.pyplot as plt\nt = plt.text(0.5, 0.5, \"max\")\nprint(t.get_text(), t.get_position())",
+  "output": "max (0.5, 0.5)\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.axhline()",
+  "group": "그래프",
+  "desc": "가로 기준선을 그어. 상한·평균 표시에 좋아.",
+  "example": "import matplotlib.pyplot as plt\nline = plt.axhline(80, color=\"red\", linestyle=\"--\")\nprint(line.get_ydata())",
+  "output": "[80, 80]\n",
+  "units": [
+   "09",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.axvline()",
+  "group": "그래프",
+  "desc": "세로 기준선을 그어.",
+  "example": "import matplotlib.pyplot as plt\nline = plt.axvline(3)\nprint(line.get_xdata())",
+  "output": "[3, 3]\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.tight_layout()",
+  "group": "그래프",
+  "desc": "제목·축 글자가 겹치지 않게 여백을 자동으로 맞춰.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots(1, 2)\nplt.tight_layout()\nprint(\"여백 정리 완료\")",
+  "output": "여백 정리 완료\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.subplots_adjust()",
+  "group": "그래프",
+  "desc": "칸 사이 간격과 여백을 직접 정해.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots(2, 1)\nplt.subplots_adjust(hspace=0.5)\nprint(fig.subplotpars.hspace)",
+  "output": "0.5\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "plt.savefig()",
+  "group": "그래프",
+  "desc": "그림을 파일로 저장해. show()보다 먼저 해야 빈 그림이 안 돼. 예제는 메모리에 저장했어.",
+  "example": "import matplotlib.pyplot as plt\nimport io\nplt.plot([1, 2])\nbuf = io.BytesIO()\nplt.savefig(buf, format=\"png\", dpi=50, bbox_inches=\"tight\")\nprint(len(buf.getvalue()) > 0)",
+  "output": "True\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.show()",
+  "group": "그래프",
+  "desc": "그린 그림을 창으로 띄워. 창을 닫아야 다음 코드가 진행되는 환경이 많아. 예제에서는 부르지 않았어.",
+  "example": "import matplotlib.pyplot as plt\nplt.plot([1, 2])\nprint(\"plt.show()를 부르면 창이 떠\")",
+  "output": "plt.show()를 부르면 창이 떠\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.close()",
+  "group": "그래프",
+  "desc": "그림을 닫아 메모리를 비워. 반복해서 그릴 때 꼭 해.",
+  "example": "import matplotlib.pyplot as plt\nplt.figure()\nplt.close(\"all\")\nprint(plt.get_fignums())",
+  "output": "[]\n",
+  "units": [
+   "09",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "plt.gca()",
+  "group": "그래프",
+  "desc": "지금 그리고 있는 칸(Axes)을 가져와.",
+  "example": "import matplotlib.pyplot as plt\nplt.title(\"now\")\nax = plt.gca()\nprint(ax.get_title())",
+  "output": "now\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "plt.gcf()",
+  "group": "그래프",
+  "desc": "지금 그리고 있는 그림(Figure)을 가져와.",
+  "example": "import matplotlib.pyplot as plt\nplt.figure(figsize=(4, 2))\nprint(plt.gcf().get_size_inches())",
+  "output": "[4. 2.]\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "plt.get_fignums()",
+  "group": "그래프",
+  "desc": "아직 열려 있는 그림 번호 목록이야.",
+  "example": "import matplotlib.pyplot as plt\nplt.figure()\nplt.figure()\nprint(plt.get_fignums())",
+  "output": "[1, 2]\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "plt.colorbar()",
+  "group": "그래프",
+  "desc": "색이 어떤 값인지 보여 주는 색 막대를 붙여.",
+  "example": "import matplotlib.pyplot as plt\nim = plt.imshow([[1, 2], [3, 4]])\ncb = plt.colorbar(im)\nprint(cb.vmin, cb.vmax)",
+  "output": "1.0 4.0\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "plt.imshow()",
+  "group": "그래프",
+  "desc": "2차원 숫자를 색 칸 그림으로 보여 줘. 직접 히트맵 만들 때 써.",
+  "example": "import matplotlib.pyplot as plt\nim = plt.imshow([[1, 2, 3], [4, 5, 6]])\nprint(im.get_array().shape)",
+  "output": "(2, 3)\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "ax.set_title()",
+  "group": "그래프",
+  "desc": "특정 칸의 제목을 달아.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_title(\"A\")\nprint(ax.get_title())",
+  "output": "A\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "ax.set_xlabel()",
+  "group": "그래프",
+  "desc": "특정 칸의 x축 이름이야.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_xlabel(\"time\")\nprint(ax.get_xlabel())",
+  "output": "time\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "ax.set_ylabel()",
+  "group": "그래프",
+  "desc": "특정 칸의 y축 이름이야.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_ylabel(\"temp\")\nprint(ax.get_ylabel())",
+  "output": "temp\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "ax.set_ylim()",
+  "group": "그래프",
+  "desc": "특정 칸의 y축 범위야. 여러 칸을 비교할 땐 범위를 맞춰.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_ylim(0, 50)\nprint(ax.get_ylim())",
+  "output": "(np.float64(0.0), np.float64(50.0))\n",
+  "units": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "name": "ax.set_xticks()",
+  "group": "그래프",
+  "desc": "특정 칸의 x축 눈금 위치를 정해.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_xticks([0, 1, 2])\nprint(ax.get_xticks())",
+  "output": "[0 1 2]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "ax.set_yticks()",
+  "group": "그래프",
+  "desc": "특정 칸의 y축 눈금 위치를 정해.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_yticks([0, 5, 10])\nprint(ax.get_yticks())",
+  "output": "[ 0  5 10]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "ax.tick_params()",
+  "group": "그래프",
+  "desc": "눈금 글자 크기·회전 같은 모양을 바꿔.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.tick_params(axis=\"x\", labelrotation=45)\nprint(ax.xaxis.get_major_ticks()[0].label1.get_rotation())",
+  "output": "45.0\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "ax.get_xticklabels()",
+  "group": "그래프",
+  "desc": "x축 눈금 글자 객체 목록을 가져와.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar([\"A\", \"B\"], [1, 2])\nfig.canvas.draw()\nprint([t.get_text() for t in ax.get_xticklabels()])",
+  "output": "['A', 'B']\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "ax.get_legend()",
+  "group": "그래프",
+  "desc": "칸에 달린 범례를 가져와. 없으면 None이야.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nprint(ax.get_legend())\nax.plot([1, 2], label=\"a\")\nax.legend()\nprint(ax.get_legend() is not None)",
+  "output": "None\nTrue\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "ax.get_lines()",
+  "group": "그래프",
+  "desc": "칸에 그려진 선 목록이야. 그래프 검사할 때 써.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2])\nax.axhline(1)\nprint(len(ax.get_lines()))",
+  "output": "2\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "legend.get_texts()",
+  "group": "그래프",
+  "desc": "범례 안의 글자 객체 목록이야.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1], label=\"temp\")\nprint([t.get_text() for t in ax.legend().get_texts()])",
+  "output": "['temp']\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "text.get_text()",
+  "group": "그래프",
+  "desc": "글자 객체에서 실제 문자열을 꺼내.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nt = ax.set_title(\"hello\")\nprint(t.get_text())",
+  "output": "hello\n",
+  "units": [
+   "09",
+   "10"
+  ]
+ },
+ {
+  "name": "line.get_xdata()",
+  "group": "그래프",
+  "desc": "선의 x 좌표를 되돌려 받아.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nline = ax.plot([1, 2, 3], [4, 5, 6])[0]\nprint(line.get_xdata())",
+  "output": "[1 2 3]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "line.get_ydata()",
+  "group": "그래프",
+  "desc": "선의 y 좌표를 되돌려 받아.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nline = ax.plot([1, 2, 3], [4, 5, 6])[0]\nprint(line.get_ydata())",
+  "output": "[4 5 6]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "fig.get_size_inches()",
+  "group": "그래프",
+  "desc": "그림 크기(가로, 세로)를 인치로 알려 줘.",
+  "example": "import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(8, 4))\nprint(fig.get_size_inches())",
+  "output": "[8. 4.]\n",
+  "units": [
+   "09"
+  ]
+ },
+ {
+  "name": "fig.canvas.draw()",
+  "group": "그래프",
+  "desc": "그림을 실제로 한 번 계산해 그려. 글자 위치를 재기 전에 필요해.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_title(\"t\")\nfig.canvas.draw()\nprint(\"그리기 완료\")",
+  "output": "그리기 완료\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "text.get_window_extent()",
+  "group": "그래프",
+  "desc": "글자 같은 것이 화면에서 차지하는 상자(픽셀)를 알려 줘. draw() 뒤에 재야 정확해.",
+  "example": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nt = ax.set_title(\"title\")\nfig.canvas.draw()\nbox = t.get_window_extent()\nprint(box.width > 0, box.height > 0)",
+  "output": "True True\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "Bbox.overlaps()",
+  "group": "그래프",
+  "desc": "두 상자가 겹치면 True야. 교재에서는 그래프 글자끼리 겹치는지 검사할 때 써.",
+  "example": "from matplotlib.transforms import Bbox\na = Bbox.from_bounds(0, 0, 2, 2)\nprint(a.overlaps(Bbox.from_bounds(1, 1, 2, 2)), a.overlaps(Bbox.from_bounds(5, 5, 1, 1)))",
+  "output": "True False\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "sns.set_theme()",
+  "group": "그래프",
+  "desc": "seaborn의 전체 스타일을 바꿔. 글꼴 설정까지 덮어쓰니까 한글 글꼴은 이 뒤에 설정해.",
+  "example": "import matplotlib.pyplot as plt\nimport seaborn as sns\nsns.set_theme(style=\"whitegrid\")\nprint(plt.rcParams[\"axes.grid\"])",
+  "output": "True\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "sns.histplot()",
+  "group": "그래프",
+  "desc": "seaborn 히스토그램이야. kde=True면 부드러운 곡선도 같이 그려.",
+  "example": "import seaborn as sns\nax = sns.histplot(x=[1, 2, 2, 3, 3, 3], bins=3)\nprint([float(p.get_height()) for p in ax.patches])",
+  "output": "[1.0, 2.0, 3.0]\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "sns.heatmap()",
+  "group": "그래프",
+  "desc": "숫자 표를 색으로 보여 줘. annot=True면 값도 적혀. 상관계수는 vmin=-1, vmax=1로 맞춰.",
+  "example": "import seaborn as sns\nimport pandas as pd\ndf = pd.DataFrame({\"a\": [1, 2, 3], \"b\": [3, 2, 1]})\nax = sns.heatmap(df.corr(), annot=True, vmin=-1, vmax=1)\nprint([t.get_text() for t in ax.texts])",
+  "output": "['1', '-1', '-1', '1']\n",
+  "units": [
+   "10"
+  ]
+ },
+ {
+  "name": "sns.pairplot()",
+  "group": "그래프",
+  "desc": "모든 숫자 열 쌍의 산점도를 한 번에 그려. 열이 많으면 아주 느려.",
+  "example": "import seaborn as sns\nimport pandas as pd\ng = sns.pairplot(pd.DataFrame({\"a\": [1, 2, 3], \"b\": [3, 1, 2]}))\nprint(g.axes.shape)",
+  "output": "(2, 2)\n",
+  "units": [
+   "10"
+  ]
+ }
+]

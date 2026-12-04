@@ -1,6 +1,6 @@
 # 연습문제를 브라우저에서 푸는 페이지.  실행: python 풀이페이지.py   (자가 점검: python 풀이페이지.py --check)
 # 입력한 코드는 이 PC의 파이썬으로 실행된다. 그래서 127.0.0.1 에서만, 이 페이지의 요청만 받는다.
-import json, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
+import json, os, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -35,6 +35,14 @@ for i, code in enumerate(job["codes"]):
 """
 
 
+# 문제 파일에 원래 있는 뼈대 줄. 이것과 똑같지 않은 줄은 모두 사용자 코드로 보고 지키거나 옮긴다
+SCAFFOLD = re.compile(r"""# TODO(: 여기에 코드를 작성하세요)?|# *[=─]{5,} *|print\("(\[문제 \d+\]|=+ ?(문제 \d+|실습\d+) ?=+)"\)""")
+
+
+def user_code(body):
+    return "\n".join(l for l in body.split("\n") if not SCAFFOLD.fullmatch(l.rstrip())).strip("\n")
+
+
 def load(unit, folder=HERE):
     """NN_문제.py / NN_정답.py → 준비 코드와 문제 목록"""
     q = (folder / f"{unit}_문제.py").read_text(encoding="utf-8-sig")
@@ -55,10 +63,24 @@ def load(unit, folder=HERE):
         hint = "\n".join(re.findall(r"^힌트:.*", text, flags=re.M))
         text = re.sub(r"^힌트:.*\n?", "", text, flags=re.M)
         # 파일에 이미 풀어 둔 코드가 있으면 처음 화면에 보여 준다
-        mine = re.sub(label + r"|^# (TODO|=).*\n?", "", body, flags=re.M).strip()
+        mine = user_code(body)
         problems.append({"n": int(n), "level": level, "text": text.strip(), "expected": expected,
                          "hint": hint, "mine": mine, "answer": answers.get(int(n), "")})
     return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
+
+
+def library():
+    """코드 라이브러리 사전 (코드라이브러리.json)"""
+    return json.loads((HERE / "코드라이브러리.json").read_text(encoding="utf-8"))
+
+
+def exam():
+    """단원 이해도 평가 문제. 실습/이해도점검.html 의 UNITS·MORE 를 그대로 읽는다 (단원 번호 → 문제 목록)"""
+    html = (HERE.parent / "이해도점검.html").read_text(encoding="utf-8")
+    def literal(name):
+        body = re.search(rf"^const {name} = (\[.*?^\]);", html, flags=re.M | re.S)[1]
+        return json.loads(re.sub(r",(\s*[\]}])", r"\1", re.sub(r"^\s*//.*$", "", body, flags=re.M)))
+    return {f"{i:02}": unit[1] + more for i, (unit, more) in enumerate(zip(literal("UNITS"), literal("MORE")), 1)}
 
 
 def study_files():
@@ -108,12 +130,14 @@ def save(unit, n, code, folder=HERE):
     heads = list(re.finditer(r"^# (?:-+ |── )?문제 (\d+) *[\[(](?:초급|중급|고급)", text, flags=re.M))
     i = next(i for i, h in enumerate(heads) if int(h[1]) == n)
     start, end = heads[i].start(), heads[i + 1].start() if i + 1 < len(heads) else len(text)
-    marks = list(re.finditer(rf"^print\(.*=.*(?:문제 {n}|실습{n})(?!\d).*\)\n", text[start:end], flags=re.M))
-    if not marks:
+    block = text[start:end]
+    body_at = re.match(r".*\n(?:#(?! TODO| =).*\n)*", block).end()  # 제목과 설명 주석 뒤부터
+    tail = re.search(r"(?:^# *[=─]{5,} *\n)*\Z", block[body_at:], flags=re.M)[0]  # 다음 문제의 구분선은 남긴다
+    body = block[body_at : len(block) - len(tail)]
+    scaffold = [l for l in body.split("\n") if SCAFFOLD.fullmatch(l.rstrip())]
+    if not any("=" in l and l.startswith("print(") for l in scaffold):
         return False
-    cut = start + marks[-1].end()
-    tail = re.search(r"(?:^# [=─]+\n)*\Z", text[cut:end], flags=re.M)[0]  # 다음 문제의 구분선은 남긴다
-    new = text[:cut] + code.strip("\n") + "\n\n\n" + tail + text[end:]
+    new = text[: start + body_at] + "\n".join(scaffold) + "\n" + user_code(code) + "\n\n\n" + tail + text[end:]
     if b"\r\n" in raw:
         new = new.replace("\n", "\r\n")
     if new.encode("utf-8") != raw:
@@ -140,8 +164,8 @@ def run(unit, codes):
 
 
 def correct(out, expected):
-    """예상 결과의 항목을 빠짐없이, 그 밖의 것 없이 출력하면 정답 (순서·줄바꿈·괄호·쉼표는 안 본다)"""
-    items = lambda t: Counter(re.findall(r"""[^\s\[\](){},:'"/]+""", t))
+    """예상 결과의 항목을 같은 순서로, 빠짐도 더함도 없이 출력하면 정답 (줄바꿈·괄호·쉼표는 안 본다)"""
+    items = lambda t: re.findall(r"""[^\s\[\](){},:'"/]+""", t)
     got = items(out)
     return bool(got) and got == items(expected) and "Traceback" not in out
 
@@ -173,11 +197,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({}, code=403)
         if self.path == "/units":
             return self.send(units())
+        if self.path == "/library":
+            return self.send(library())
         if self.path == "/studies":
             return self.send({u: study(u)["title"] for u in study_files()})
         if self.path.startswith("/study?u="):
             u = self.path.removeprefix("/study?u=")
-            return self.send(study(u)) if u in study_files() else self.send({}, code=404)
+            return self.send({**study(u), "exam": exam().get(u, [])}) if u in study_files() else self.send({}, code=404)
         u = self.path.removeprefix("/unit?u=")
         if u not in units():
             return self.send({}, code=404)
@@ -195,8 +221,11 @@ class Handler(BaseHTTPRequestHandler):
         graph = result["images"] or "plt." in load(job["unit"])[1][job["n"]]["answer"]
         result["correct"] = correct(result["out"], expected) if expected and not graph else None
         if result["correct"]:
-            n = load(job["unit"])[1][job["n"]]["n"]
-            result["saved"] = save(job["unit"], n, job["codes"][-1])
+            now = load(job["unit"])[1][job["n"]]
+            # 페이지를 연 뒤에 파일을 VS Code 등에서 고쳤으면 덮어쓰지 않는다
+            result["changed"] = now["mine"] != job.get("base")
+            result["saved"] = not result["changed"] and save(job["unit"], now["n"], job["codes"][-1])
+            result["mine"] = load(job["unit"])[1][job["n"]]["mine"]
         self.send(result)
 
     def log_message(self, *a):
@@ -205,8 +234,18 @@ class Handler(BaseHTTPRequestHandler):
 
 def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
-    assert correct("44 행 수:", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("", "44")
+    assert correct("행 수: 44", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("2 1", "1 2") and not correct("", "44")
     bad = 0
+    q = exam()
+    assert len(q) >= 10 and all(len(x) == 6 and all(len(i) == 2 or (len(set(i[1])) == 4 and 0 <= i[2] < 4) for i in x) for x in q.values()), "이해도 평가 문제 형식 오류"
+    print("이해도 평가", len(q), "단원 OK")
+    for e in library():  # 라이브러리 예제가 실행되고 적어 둔 결과와 같은지
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", e["example"]], capture_output=True, encoding="utf-8",
+                           errors="replace", timeout=60, env={**os.environ, "MPLBACKEND": "Agg"})
+        if p.returncode or p.stdout.rstrip() != e["output"].rstrip():
+            bad += 1
+            print("라이브러리 FAIL", e["name"], (p.stderr or p.stdout)[-200:])
+    print("라이브러리", len(library()), "항목 OK")
     assert set(study_files()) >= {f"{i:02}" for i in range(1, 11)}, "학습 단원 파일 01~10 중 빠진 게 있어"
     for u, path in study_files().items():  # 단원 파일의 코드 줄이 학습 화면에서 빠지지 않았는지
         shown = "\n".join(b["text"] for x in study(u)["sections"] for b in x["blocks"] if b["kind"] == "code")
@@ -234,6 +273,13 @@ def check():
                 assert save(u, p["n"], f"x = {p['n']}", copy.parent), (u, p["n"], "저장 자리 없음")
             after = load(u, copy.parent)[1]
             assert [{**p, "mine": f"x = {p['n']}"} for p in load(u)[1]] == after, (u, "저장 후 문제가 달라짐")
+    with tempfile.TemporaryDirectory() as d:  # 표시 위아래에 쓴 코드와 내 print·주석이 사라지거나 늘지 않는지
+        copy = pathlib.Path(d) / "04_문제.py"
+        copy.write_bytes((HERE / copy.name).read_bytes())
+        mine = '# = 메모\nprint("문제 1 답:", 1)'
+        for _ in range(3):
+            assert save("04", 1, 'print("====================실습1====================")\n' + mine, copy.parent)
+        assert load("04", copy.parent)[1][0]["mine"] == mine, load("04", copy.parent)[1][0]["mine"]
     print("저장 점검 통과" if not bad else "")
     sys.exit(1 if bad else 0)
 
