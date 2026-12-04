@@ -91,7 +91,13 @@ def study(unit):
         blocks = [{"kind": k, "text": "\n".join(v).strip("\n")} for k, v in blocks]
         if lines or blocks:
             sections.append({"title": " ".join(lines) or "시작하기 (준비 코드)", "blocks": blocks})
-    return {"title": path.stem[3:].replace("_", " ").strip(), "sections": sections}
+    notes = HERE / "학습정리" / f"{unit}.json"  # 묶음 목차와 형광펜 (없으면 원래 섹션 그대로)
+    extra = json.loads(notes.read_text(encoding="utf-8")) if notes.exists() else {}
+    if extra.get("groups"):
+        starts = [g["start"] for g in extra["groups"]] + [len(sections)]
+        sections = [{"title": g["title"], "blocks": [b for x in sections[a:z] for b in [{"kind": "head", "text": x["title"]}, *x["blocks"]]]}
+                    for g, a, z in zip(extra["groups"], starts, starts[1:])]
+    return {"title": path.stem[3:].replace("_", " ").strip(), "sections": sections, "highlights": extra.get("highlights", [])}
 
 
 def save(unit, n, code, folder=HERE):
@@ -206,7 +212,10 @@ def check():
         shown = "\n".join(b["text"] for x in study(u)["sections"] for b in x["blocks"] if b["kind"] == "code")
         missing = Counter(l for l in path.read_text(encoding="utf-8-sig").split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n"))
         assert not missing, (u, list(missing)[:3])
-        print("학습", u, len(study(u)["sections"]), "섹션")
+        d = study(u)
+        notes = "\n".join(b["text"] for x in d["sections"] for b in x["blocks"] if b["kind"] == "note")
+        lost = [h for h in d["highlights"] if h not in notes]
+        print("학습", u, len(d["sections"]), "묶음, 형광펜", len(d["highlights"]), f"(원문에서 못 찾음 {len(lost)}: {lost[:3]})" if lost else "")
     for u in units():
         problems = load(u)[1]
         assert len(problems) == 5 and all(p["answer"] for p in problems), f"{u}: 문제/정답 파싱 실패"

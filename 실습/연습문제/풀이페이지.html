@@ -24,7 +24,7 @@ section,nav{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10
 nav button{text-align:left;flex:none}h2{margin:0}
 pre,textarea{font:14px/1.5 'Nanum Gothic Coding',Consolas,monospace;background:#fff;color:#33291f;padding:10px;border:2px solid #d9b98c;border-radius:8px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
 textarea{min-height:45vh;white-space:pre;tab-size:4;resize:vertical}
-pre.note{background:#f8efd0}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
+pre.note{background:#f8efd0}mark{background:#bff0a8;color:inherit;border-radius:3px}h3{margin:14px 0 0;padding-bottom:4px;border-bottom:3px dotted #8b6b53;font-size:18px;font-weight:700}pre.code{background:#2d2a3e;color:#f3efff;border-color:#2d2a3e}
 .task{border:3px dashed #cd6e86;border-radius:10px;padding:10px 14px;font-size:17px;background:#fbf1f2}.task ol{margin:6px 0 0;padding-left:22px}
 img{max-width:100%;background:#fff}
 #party{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;cursor:pointer;overflow:hidden}#party.on{display:grid}
@@ -80,11 +80,16 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
   const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(`문제 ${p.n} · ${p.level}`,()=>show(i))));
   $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(`${x==u?"▼":"▶"} ${label(x)}`,()=>open_("quiz",x));b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
   show(0);tabs.scrollIntoView({block:"nearest"})}}
+// 중요한 구절만 초록 형광펜 (innerHTML 없이 글자 노드로)
+function highlight(text){const box=el("pre","","note"),esc=h=>h.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const list=[...data.highlights].sort((a,b)=>b.length-a.length);
+ const parts=list.length?text.split(new RegExp(`(${list.map(esc).join("|")})`)):[text];
+ box.append(...parts.map((t,i)=>i%2?el("mark",t):t));return box}
 function read(i){const s=data.sections[i];
  const move=[];if(i>0)move.push(button("◀ 이전",()=>read(i-1)));if(i<data.sections.length-1)move.push(button("다음 ▶",()=>read(i+1)));
  move.push(button("✏️ 이 단원 문제 풀기",()=>open_("quiz",unit)));
  const row=el("div","");row.append(...move.flatMap(b=>[b," "]));
- $("lesson").replaceChildren(el("h2",s.title),...s.blocks.map(b=>el("pre",b.text,b.kind)),row);$("lesson").scrollTop=0;
+ $("lesson").replaceChildren(el("h2",s.title),...s.blocks.map(b=>b.kind=="head"?el("h3",b.text):b.kind=="note"?highlight(b.text):el("pre",b.text,b.kind)),row);$("lesson").scrollTop=0;
  [...$("toc").children].forEach((b,j)=>b.className=j==i+1?"on":"")}
 document.addEventListener("click",e=>{const to=e.target.dataset?.go;if(!to)return;
  if(to=="home"){turn++;view("home")}else if(to.startsWith("choose:"))choose(to.slice(7));else open_(to,unit)});
