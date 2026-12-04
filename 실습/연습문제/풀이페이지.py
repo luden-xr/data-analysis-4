@@ -199,8 +199,11 @@ def run_study(unit, code):
 
 
 def correct(out, expected):
-    """예상 결과의 항목이 모두 출력되면 정답 (순서·줄바꿈·괄호·쉼표와 덤으로 찍은 것은 안 본다)"""
-    items = lambda t: Counter(re.findall(r"""[^\s\[\](){},:'"/]+""", t))
+    """예상 결과의 항목이 모두 출력되면 정답 (띄어쓰기·순서·괄호·쉼표, 소수 끝의 0, 덤으로 찍은 것은 안 본다)"""
+    # 글자·영문·숫자 경계에서 잘라서 "로트A평균"처럼 붙여 써도 같게 본다
+    def items(t):
+        found = re.findall(r"""-?\d+(?:\.\d+)?|[가-힣]+|[A-Za-z_]+|[^\s\[\](){},:'"/\dA-Za-z_가-힣]+""", t)
+        return Counter(x.rstrip("0").rstrip(".") if re.fullmatch(r"-?\d+\.\d+", x) else x for x in found)
     want = items(expected)
     return bool(want) and not want - items(out) and "Traceback" not in out
 
