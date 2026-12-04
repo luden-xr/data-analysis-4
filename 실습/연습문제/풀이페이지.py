@@ -63,7 +63,7 @@ def load(unit, folder=HERE):
 
 def study_files():
     """학습 화면에 보여 줄 01~10 단원 파일 (저장소 맨 위 폴더)"""
-    return {p.name[:2]: p for p in sorted(HERE.parents[1].glob("[0-9][0-9]_*.py")) if p.name[:2] <= "10"}
+    return {p.name[:2]: p for p in sorted(HERE.parents[1].glob("[0-9][0-9]_*.py")) if p.name[:2] != "11"}  # 11(종합실습)은 문제 풀기에만. 12단원부터는 자동으로 들어온다
 
 
 def study(unit):
@@ -207,7 +207,7 @@ def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
     assert correct("44 행 수:", "행 수: 44") and not correct("44", "행 수: 44") and not correct("44 5", "44") and not correct("", "44")
     bad = 0
-    assert list(study_files()) == [f"{i:02}" for i in range(1, 11)], "학습 단원 파일이 01~10 이 아니야"
+    assert set(study_files()) >= {f"{i:02}" for i in range(1, 11)}, "학습 단원 파일 01~10 중 빠진 게 있어"
     for u, path in study_files().items():  # 단원 파일의 코드 줄이 학습 화면에서 빠지지 않았는지
         shown = "\n".join(b["text"] for x in study(u)["sections"] for b in x["blocks"] if b["kind"] == "code")
         missing = Counter(l for l in path.read_text(encoding="utf-8-sig").split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n"))
