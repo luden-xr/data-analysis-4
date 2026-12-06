@@ -1,6 +1,6 @@
 # 연습문제를 브라우저에서 푸는 페이지.  실행: python 풀이페이지.py   (자가 점검: python 풀이페이지.py --check)
 # 입력한 코드는 이 PC의 파이썬으로 실행된다. 그래서 127.0.0.1 에서만, 이 페이지의 요청만 받는다.
-import itertools, json, os, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
+import ast, builtins, itertools, json, os, pathlib, re, secrets, subprocess, sys, tempfile, textwrap, time, webbrowser
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -67,7 +67,73 @@ def load(unit, folder=HERE):
         problems.append({"n": int(n), "level": level, "text": text.strip(), "expected": expected,
                          "hint": hint, "mine": mine, "answer": answers.get(int(n), ""),
                          "csv": csv_previews(links, text, answers.get(int(n), ""))})
+    for i, p in enumerate(problems):
+        p["deps"] = carried(parts[0], problems, i)
     return re.sub(r"(^# =+\n)+\Z", "", parts[0], flags=re.M), problems
+
+
+def names_of(code):
+    """코드가 만들어 두는 이름들과, 먼저 만들지 않고 쓰는(=밖에서 가져오는) 이름들"""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return set(), []
+    made, free = set(), []
+
+    class V(ast.NodeVisitor):
+        def use(self, name):
+            if name not in made and name not in free:
+                free.append(name)
+        def visit_Name(self, n):
+            self.use(n.id) if isinstance(n.ctx, ast.Load) else made.add(n.id)
+        def visit_Assign(self, n):  # 오른쪽을 먼저 계산한 뒤 이름이 생긴다
+            self.visit(n.value)
+            [self.visit(t) for t in n.targets]
+        def visit_AugAssign(self, n):
+            self.visit(n.value)
+            self.use(n.target.id) if isinstance(n.target, ast.Name) else self.visit(n.target)
+        def visit_For(self, n):
+            self.visit(n.iter)
+            self.visit(n.target)
+            [self.visit(x) for x in n.body + n.orelse]
+        def comp(self, n):
+            for g in n.generators:
+                self.visit(g.iter)
+                self.visit(g.target)
+                [self.visit(c) for c in g.ifs]
+            [self.visit(x) for x in ([n.key, n.value] if isinstance(n, ast.DictComp) else [n.elt])]
+        visit_ListComp = visit_SetComp = visit_GeneratorExp = visit_DictComp = comp
+        def func(self, n):
+            if hasattr(n, "name"):
+                made.add(n.name)
+            made.update(a.arg for a in n.args.posonlyargs + n.args.args + n.args.kwonlyargs + [n.args.vararg, n.args.kwarg] if a)
+            self.generic_visit(n)
+        visit_FunctionDef = visit_AsyncFunctionDef = visit_Lambda = func
+        def visit_ClassDef(self, n):
+            made.add(n.name)
+            self.generic_visit(n)
+        def visit_Import(self, n):
+            made.update((a.asname or a.name).split(".")[0] for a in n.names)
+        visit_ImportFrom = visit_Import
+        def visit_ExceptHandler(self, n):
+            n.name and made.add(n.name)
+            self.generic_visit(n)
+
+    V().visit(tree)
+    return made, free
+
+
+def carried(pre, problems, i):
+    """i번째 문제 정답이 앞 문제에서 이어 쓰는 이름 → [{from: 문제 번호, names: [...], files: [...]}]"""
+    ready = names_of(pre)[0] | set(dir(builtins))
+    found = {}
+    for name in names_of(problems[i]["answer"])[1]:
+        if name in ready:
+            continue
+        src = next((q for q in reversed(problems[:i]) if name in names_of(q["answer"])[0]), None)
+        if src:
+            found.setdefault(src["n"], {"from": src["n"], "names": [], "files": [c["name"] for c in src["csv"]]})["names"].append(name)
+    return sorted(found.values(), key=lambda d: d["from"])
 
 
 def csv_links(pre):

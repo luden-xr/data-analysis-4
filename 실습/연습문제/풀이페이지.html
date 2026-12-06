@@ -63,6 +63,8 @@ img{max-width:100%;background:#fff}
 /* 화면이 바뀌어 main 이 다시 보일 때마다 실행된다 */
 @media (prefers-reduced-motion:no-preference){main{animation:enter .25s ease-out}}@keyframes enter{from{opacity:0}}
 @media (prefers-reduced-motion:no-preference){:root{interpolate-size:allow-keywords}details::details-content{height:0;opacity:0;overflow:clip;transition:height .3s ease,opacity .3s ease,content-visibility .3s allow-discrete}details[open]::details-content{height:auto;opacity:1}}
+#depBtn{align-self:flex-start;background:#ffe48a;border-color:#c4345c;font-weight:700}
+dialog#dep{max-width:min(560px,92vw);padding:20px;color:inherit}dialog#dep::backdrop{background:#0006}dialog#dep ul{margin:6px 0;padding-left:20px}dialog#dep li{margin-bottom:8px}
 </style>
 <button id="padBtn" aria-expanded="false" aria-controls="padwrap" hidden>💻 따라치기 칸 열기</button>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
@@ -81,13 +83,14 @@ img{max-width:100%;background:#fff}
 <div id="padwrap"><section class="panel" aria-label="따라치기 실행 칸"><b>💻 따라치기</b><textarea id="pad" spellcheck="false" aria-label="따라치기 코드 입력"></textarea>
 <div><button class="go" id="padGo">▶ 실행 (Ctrl+Enter)</button> <b id="padResult" role="status"></b></div><pre id="padOut"></pre><div id="padImgs"></div>
 <small>칸에 있는 코드를 처음부터 모두 실행해. Ctrl+/ 는 주석 처리·해제. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></div></main>
-<main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><div id="csv"></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
+<main id="quiz" hidden><nav class="panel" id="qtoc" aria-label="단원과 문제 목차"></nav><section class="panel"><h2 id="title"></h2><button id="depBtn" hidden>🔗 앞 문제에서 이어 쓰는 게 있어!</button><div class="task"><b>🎯 해야 할 일</b><ol id="todo"></ol></div><div id="csv"></div><b>🖨️ 이렇게 출력하면 돼</b><pre id="expected"></pre>
 <details><summary>사용할 코드</summary><pre id="codehint"></pre></details><details><summary>힌트</summary><pre id="hint"></pre></details><details id="ad"><summary>정답 보기</summary><pre id="answer"></pre></details></section>
 <section class="panel"><textarea id="code" spellcheck="false" aria-label="코드 입력"></textarea>
 <div><button class="go" id="go">▶ 실행 (Ctrl+Enter)</button> <b id="result" role="status"></b></div>
 <pre id="out"></pre><div id="imgs"></div>
 <details><summary>준비 코드 (자동으로 먼저 실행돼)</summary><pre id="pre"></pre></details>
 <small>앞 문제에서 쓴 코드는 자동으로 이어서 실행돼. Ctrl+/ 는 주석 처리·해제. Esc 를 누른 뒤 Tab 을 누르면 입력칸을 벗어나.</small></section></main>
+<dialog id="dep" class="panel" aria-labelledby="depTitle"><h2 id="depTitle">🔗 앞 문제에서 이어 쓰는 것</h2><div id="depBody"></div><p><button class="go" id="depClose">알겠어!</button></p></dialog>
 <script>
 const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
 let unit, data, cur=0, esc=false, mode="home", quizUnits=[], studies={}, turn=0;
@@ -228,7 +231,21 @@ function show(i){cur=i;const p=data.problems[i];
  // 파일에서 줄바꿈된 설명을 다시 이어 붙인 뒤 문장 단위 목록으로
  $("todo").replaceChildren(...lines.filter(l=>!isCode(l)).map(l=>l.trim()).join(" ").split(/(?<=[.?!])\s+/).filter(Boolean).map(t=>el("li",t)));
  $("csv").replaceChildren(...p.csv.flatMap(c=>[el("b",`📄 ${c.name} (처음 10줄)`),el("pre",c.head,"csv")]));
+ $("depBtn").hidden=!p.deps.length;
+ if(p.deps.length&&!seenDep.has(`${unit}:${p.n}`)){seenDep.add(`${unit}:${p.n}`);showDeps()}
  $("code").value=codeOf(p);$("ad").open=false;$("out").textContent="";$("result").textContent="";$("imgs").replaceChildren();mark($("tabs"),i)}
+// 앞 문제에서 만든 변수·함수와 그 파일을 알려 주는 창. 문제마다 처음 들어올 때 한 번 저절로 뜨고, 버튼으로 다시 볼 수 있다
+const seenDep=new Set();
+function showDeps(){const p=data.problems[cur];
+ const intro=el("p",`문제 ${p.n}번은 앞 문제 코드를 먼저 실행한 다음 이어서 돌아가. 아래 이름들은 앞 문제에서 만든 거야. 앞 문제를 건너뛰었거나 지웠다면 NameError 가 나!`);
+ const ul=el("ul","");
+ for(const d of p.deps){const li=el("li","");
+  const jump=button(`문제 ${d.from}번 보기`,()=>{$("dep").close();show(data.problems.findIndex(q=>q.n==d.from))});
+  li.append(el("b",`문제 ${d.from}번에서 만든 `),...d.names.flatMap(n=>[Object.assign(el("code",n),{style:"background:#f8efd0;padding:0 6px;border-radius:6px"})," "]),
+   ...(d.files.length?[el("br",""),el("small",`📄 쓴 파일: ${d.files.join(", ")}`)]:[]),el("br",""),jump);ul.append(li)}
+ $("depBody").replaceChildren(intro,ul);$("dep").showModal()}
+$("depBtn").onclick=showDeps;$("depClose").onclick=()=>$("dep").close();
+$("dep").onclick=e=>{if(e.target==$("dep"))$("dep").close()};
 let timer;
 // 도장 개수: 초급 1, 중급 2, 고급 3. 겹치지 않게 옆으로 놓고 왼쪽 것부터 차례로 찍는다
 const stamps=level=>{const n={"중급":2,"고급":3}[level]||1;return Array.from({length:n},(_,i)=>{const s=el("div","참\n잘했어요","stamp");s.style.right=`calc(3vw + ${n-1-i} * min(240px,34vh))`;s.style.animationDelay=1+i*.45+"s";return s})};
