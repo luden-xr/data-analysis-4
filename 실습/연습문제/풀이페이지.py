@@ -202,6 +202,11 @@ def split_dp(code):
     return "\n".join(lines[:start] + lines[end:]).strip("\n"), lines[start:end]
 
 
+def plain_paths(text):
+    """학습 화면용: `LOT = dp("a.csv")` → `LOT = "data/a.csv"` (dp 를 모르고도 읽히게)"""
+    return re.sub(r'^(\w+ *= *)dp\(("[^"]+")\)', lambda m: f'{m[1]}"data/{m[2][1:]}', text, flags=re.M)
+
+
 def study(unit):
     """단원 파일 → 구분선(# ====) 제목별 섹션, 각 섹션은 설명(note)과 코드(code) 덩어리"""
     path = study_files()[unit]
@@ -232,6 +237,9 @@ def study(unit):
                     blocks[i - 1]["text"] = ""  # dp 를 풀어 쓴 설명
             elif b["kind"] == "note":  # 한 줄 곁다리: "dp() 가 ... 같은 방식입니다"
                 b["text"] = "\n".join(l for l in b["text"].split("\n") if "dp() 가 data 폴더" not in l)
+                b["text"] = b["text"].replace("dp 함수를 불러서 ", "").replace("dp() 로 ", "")
+            if b["kind"] == "code":
+                b["text"] = plain_paths(b["text"])
         blocks = [b for b in blocks if b["text"]]
         if lines or blocks:
             sections.append({"title": " ".join(lines) or "시작하기 (준비 코드)", "blocks": blocks})
@@ -373,7 +381,7 @@ def check():
     assert correct("2 1", "1 2") and correct("44 5", "44") and not correct("44", "행 수: 44") and not correct("1", "1 1") and not correct("", "44")
     assert run_study("01", "print(1 + 1)")["out"] == "2", "따라치기 실행 오류"
     assert run_study("01", 'print(dp("17_열처리.csv").endswith("17_열처리.csv"))')["out"] == "True", "따라치기 dp 준비 오류"
-    assert not any("def dp(" in b["text"] for u in study_files() for x in study(u)["sections"] for b in x["blocks"]), "dp 소개가 학습 화면에 남아 있어"
+    assert not any(re.search(r"\bdp\b", b["text"]) for u in study_files() for x in study(u)["sections"] for b in x["blocks"]), "dp 소개가 학습 화면에 남아 있어"
     bad = 0
     q = exam()
     assert len(q) >= 10 and all(len(x) == 6 and all(len(i) == 2 or (len(set(i[1])) == 4 and 0 <= i[2] < 4) for i in x) for x in q.values()), "이해도 평가 문제 형식 오류"
@@ -390,7 +398,7 @@ def check():
         shown = "\n".join(b["text"] for x in study(u)["sections"] for b in x["blocks"] if b["kind"] == "code")
         source = path.read_text(encoding="utf-8-sig")
         hidden = split_dp(source)[1]  # 일부러 숨기는 def dp 줄들
-        missing = Counter(l for l in source.split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n")) - Counter(hidden)
+        missing = Counter(l for l in plain_paths(source).split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n")) - Counter(hidden)
         assert not missing, (u, list(missing)[:3])
         d = study(u)
         notes = "\n".join(b["text"] for x in d["sections"] for b in x["blocks"] if b["kind"] == "note")
