@@ -1,24 +1,16 @@
 {
  "groups": [
   {
-   "title": "CSV 읽기와 표의 두 그릇",
+   "title": "CSV 읽기와 read_csv 손잡이",
    "start": 0
   },
   {
-   "title": "read_csv 손잡이와 구분자",
-   "start": 5
-  },
-  {
-   "title": "표 구조 확인",
+   "title": "표 구조 확인하기",
    "start": 9
   },
   {
-   "title": "통계 읽기와 값 세기",
+   "title": "통계 읽기와 저장하기",
    "start": 13
-  },
-  {
-   "title": "날짜·저장과 마무리",
-   "start": 18
   }
  ],
  "highlights": [

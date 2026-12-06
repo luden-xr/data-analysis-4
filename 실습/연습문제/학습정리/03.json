@@ -5,16 +5,12 @@
    "start": 0
   },
   {
-   "title": "결측치(nan) 다루기",
+   "title": "빈 칸(nan) 다루기",
    "start": 5
   },
   {
-   "title": "정규화와 표준화",
+   "title": "눈금 맞추기와 이상 탐지",
    "start": 9
-  },
-  {
-   "title": "이상 탐지와 검산",
-   "start": 11
   }
  ],
  "highlights": [

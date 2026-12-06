@@ -5,20 +5,12 @@
    "start": 0
   },
   {
-   "title": "조건으로 줄 거르기",
+   "title": "조건으로 거르고 정렬하기",
    "start": 7
   },
   {
-   "title": "정렬과 상위 N개",
-   "start": 12
-  },
-  {
-   "title": "merge 로 표 합치기",
+   "title": "표 합치기 (merge·concat)",
    "start": 16
-  },
-  {
-   "title": "merge 함정·concat·정리",
-   "start": 19
   }
  ],
  "highlights": [

@@ -1,16 +1,8 @@
 {
  "groups": [
   {
-   "title": "빈도 세기와 구간 나누기",
+   "title": "세기와 묶어서 집계하기",
    "start": 0
-  },
-  {
-   "title": "groupby 와 agg 로 집계하기",
-   "start": 7
-  },
-  {
-   "title": "두 기준 묶기와 transform",
-   "start": 15
   },
   {
    "title": "상관계수와 그 함정",

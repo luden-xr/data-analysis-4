@@ -1,28 +1,16 @@
 {
  "groups": [
   {
-   "title": "준비와 데이터 살펴보기",
+   "title": "분포 읽기",
    "start": 0
   },
   {
-   "title": "분포: 히스토그램·KDE·박스플롯",
-   "start": 2
-  },
-  {
-   "title": "범주별 비교와 첫 실습",
-   "start": 6
-  },
-  {
-   "title": "관계: 산점도·상관·히트맵",
+   "title": "관계 보기",
    "start": 10
   },
   {
    "title": "리포트 한 장 만들기",
    "start": 15
-  },
-  {
-   "title": "seaborn과 정리",
-   "start": 17
   }
  ],
  "highlights": [

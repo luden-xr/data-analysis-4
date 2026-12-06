@@ -180,6 +180,28 @@ def study_files():
     return {p.name[:2]: p for p in sorted(HERE.parents[1].glob("[0-9][0-9]_*.py")) if p.name[:2] != "11"}  # 11(종합실습)은 문제 풀기에만. 12단원부터는 자동으로 들어온다
 
 
+# 단원 파일 맨 위의 dp() 소개는 단원 내용과 상관없어서 학습 화면에서는 숨긴다. 따라치기 칸에는 같은 dp 를 미리 깔아 둔다
+DP_PRELUDE = """
+import os
+def dp(name):
+    here = os.path.dirname(os.path.abspath(__file__))
+    for c in (os.path.join("data", name), os.path.join(here, "data", name), os.path.join(here, "..", "data", name)):
+        if os.path.exists(c):
+            return c
+    return os.path.join("data", name)
+"""
+
+
+def split_dp(code):
+    """코드에서 def dp(...) 함수 한 덩어리를 빼고 (나머지, 뺀 줄들) 로 돌려준다"""
+    lines = code.split("\n")
+    start = next((i for i, l in enumerate(lines) if l.startswith("def dp(")), None)
+    if start is None:
+        return code, []
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip() and not lines[i][0].isspace()), len(lines))
+    return "\n".join(lines[:start] + lines[end:]).strip("\n"), lines[start:end]
+
+
 def study(unit):
     """단원 파일 → 구분선(# ====) 제목별 섹션, 각 섹션은 설명(note)과 코드(code) 덩어리"""
     path = study_files()[unit]
@@ -203,6 +225,14 @@ def study(unit):
             else:
                 blocks.append((kind, [line]))
         blocks = [{"kind": k, "text": "\n".join(v).strip("\n")} for k, v in blocks]
+        for i, b in enumerate(blocks):
+            if b["kind"] == "code" and "def dp(" in b["text"]:
+                b["text"] = split_dp(b["text"])[0]
+                if i and blocks[i - 1]["kind"] == "note" and re.search(r"\bdp\b", blocks[i - 1]["text"]):
+                    blocks[i - 1]["text"] = ""  # dp 를 풀어 쓴 설명
+            elif b["kind"] == "note":  # 한 줄 곁다리: "dp() 가 ... 같은 방식입니다"
+                b["text"] = "\n".join(l for l in b["text"].split("\n") if "dp() 가 data 폴더" not in l)
+        blocks = [b for b in blocks if b["text"]]
         if lines or blocks:
             sections.append({"title": " ".join(lines) or "시작하기 (준비 코드)", "blocks": blocks})
     notes = HERE / "학습정리" / f"{unit}.json"  # 묶음 목차와 형광펜 (없으면 원래 섹션 그대로)
@@ -261,7 +291,7 @@ def execute(job, cwd):
 def run_study(unit, code):
     """단원 학습의 따라치기 칸: 채점 없이, 그 단원 파일을 직접 실행하는 것처럼 돌린다"""
     path = study_files()[unit]
-    return execute({"file": str(path), "codes": [code]}, path.parent)
+    return execute({"file": str(path), "codes": [DP_PRELUDE, code]}, path.parent)
 
 
 def correct(out, expected):
@@ -342,6 +372,8 @@ def check():
     """모든 단원의 정답 코드를 돌려 예상 결과와 맞는지 본다"""
     assert correct("2 1", "1 2") and correct("44 5", "44") and not correct("44", "행 수: 44") and not correct("1", "1 1") and not correct("", "44")
     assert run_study("01", "print(1 + 1)")["out"] == "2", "따라치기 실행 오류"
+    assert run_study("01", 'print(dp("17_열처리.csv").endswith("17_열처리.csv"))')["out"] == "True", "따라치기 dp 준비 오류"
+    assert not any("def dp(" in b["text"] for u in study_files() for x in study(u)["sections"] for b in x["blocks"]), "dp 소개가 학습 화면에 남아 있어"
     bad = 0
     q = exam()
     assert len(q) >= 10 and all(len(x) == 6 and all(len(i) == 2 or (len(set(i[1])) == 4 and 0 <= i[2] < 4) for i in x) for x in q.values()), "이해도 평가 문제 형식 오류"
@@ -356,7 +388,9 @@ def check():
     assert set(study_files()) >= {f"{i:02}" for i in range(1, 11)}, "학습 단원 파일 01~10 중 빠진 게 있어"
     for u, path in study_files().items():  # 단원 파일의 코드 줄이 학습 화면에서 빠지지 않았는지
         shown = "\n".join(b["text"] for x in study(u)["sections"] for b in x["blocks"] if b["kind"] == "code")
-        missing = Counter(l for l in path.read_text(encoding="utf-8-sig").split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n"))
+        source = path.read_text(encoding="utf-8-sig")
+        hidden = split_dp(source)[1]  # 일부러 숨기는 def dp 줄들
+        missing = Counter(l for l in source.split("\n") if l.strip() and not l.startswith("#")) - Counter(shown.split("\n")) - Counter(hidden)
         assert not missing, (u, list(missing)[:3])
         d = study(u)
         notes = "\n".join(b["text"] for x in d["sections"] for b in x["blocks"] if b["kind"] == "note")
