@@ -54,7 +54,7 @@ img{max-width:100%;background:#fff}
 .exam{background:linear-gradient(#ffe48a,#ffcf5c)!important;border-color:#c4345c!important;font-weight:700;font-size:17px;margin-top:10px;text-align:center!important}.exam.on{outline:4px solid #c4345c}
 .q{display:flex;flex-direction:column;gap:8px;border-bottom:3px dotted #8b6b53;padding-bottom:16px;white-space:pre-wrap}.q button{text-align:left;white-space:pre-wrap}.q button:disabled{cursor:default;color:inherit}.q button.right{background:#bff0a8}.q button.wrong{background:#ffc2c2}.q textarea{min-height:90px;resize:vertical}
 .cardhead{display:flex;gap:10px;align-items:center}button.star{font-size:22px;line-height:1;padding:6px 10px;color:#8b6b53}button.star.on{background:#ffe48a;color:#c4345c}
-@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library{display:block}#study #padwrap{height:0;margin:0}#study.pad #padwrap{height:auto}#padwrap>section{min-width:0}}
+@media(max-width:800px){body{height:auto;min-height:100vh}#quiz,#study,#library,#ncs{display:block}#study #padwrap{height:0;margin:0}#study.pad #padwrap{height:auto}#padwrap>section{min-width:0}}
 /* 따라치기 칸: 세 번째 열의 너비를 0fr ↔ 1fr 로 바꿔 오른쪽에서 나오고 들어간다 */
 #study{grid-template-columns:260px minmax(0,1fr) minmax(0,0fr)}#study.pad{grid-template-columns:260px minmax(0,1.1fr) minmax(0,.9fr)}
 #padwrap{display:grid;min-width:0;min-height:0;overflow:hidden;margin-left:-10px;visibility:hidden}#study.pad #padwrap{margin-left:0;visibility:visible}
@@ -65,20 +65,28 @@ img{max-width:100%;background:#fff}
 @media (prefers-reduced-motion:no-preference){:root{interpolate-size:allow-keywords}details::details-content{height:0;opacity:0;overflow:clip;transition:height .3s ease,opacity .3s ease,content-visibility .3s allow-discrete}details[open]::details-content{height:auto;opacity:1}}
 #titlebar{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#depBtn{background:#ffe48a;border-color:#c4345c;font-weight:700;flex:none}
 dialog#dep{max-width:min(560px,92vw);padding:20px;color:inherit}dialog#dep::backdrop{background:#0006}dialog#dep ul{margin:6px 0;padding-left:20px}dialog#dep li{margin-bottom:8px}
+#ncs{grid-template-columns:260px minmax(0,900px);justify-content:center}.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#ncsTime{font:22px 'Jua','Malgun Gothic',sans-serif;border:3px solid #8b6b53;border-radius:10px;padding:0 14px;background:#fcf9f0;white-space:nowrap}#ncsTime.hurry{background:#ffc2c2;color:#b3261e;border-color:#b3261e}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.chips button{padding:2px 0;text-align:center}.chips button.right{background:#bff0a8}.chips button.wrong{background:#ffc2c2}.chips button.late{background:#ffe48a}.chips button.on{outline:4px solid #c4345c}
+#tank{position:fixed;inset:0;z-index:12;display:none;pointer-events:none;overflow:hidden}#tank.on{display:block}
+#tank .tankbody{position:absolute;bottom:5vh;left:-220px;width:192px;height:96px;image-rendering:pixelated}#tank .tankbody.R{left:auto;right:-220px;scale:-1 1}
+#tank .tankmsg{position:absolute;top:6vh;left:50%;translate:-50% 0;padding:6px 22px;font:clamp(20px,4vw,40px) 'Jua','Malgun Gothic',sans-serif;color:#fff;background:#b3261e;border:4px solid #fff;border-radius:14px;box-shadow:4px 4px 0 #0006;white-space:nowrap}
+.chips button.done{background:#dfe9ff}.chips button:disabled{cursor:default;color:inherit;opacity:1}
 </style>
 <button id="padBtn" aria-expanded="false" aria-controls="padwrap" hidden>💻 따라치기 칸 열기</button>
 <canvas id="bg" width="320" height="180" aria-hidden="true"></canvas>
-<div id="party" aria-hidden="true"></div>
+<div id="party" aria-hidden="true"></div><div id="tank" aria-hidden="true"></div>
 <header class="panel" id="bar" hidden>
- <button data-go="home">🏠 처음</button><button data-go="library" id="mLib">🔎 라이브러리</button><button data-go="study" id="mStudy">📚 단원 학습</button><button data-go="quiz" id="mQuiz">✏️ 문제 풀기</button>
+ <button data-go="home">🏠 처음</button><button data-go="library" id="mLib">🔎 라이브러리</button><button data-go="study" id="mStudy">📚 단원 학습</button><button data-go="ncs" id="mNcs">📝 NCS</button><button data-go="quiz" id="mQuiz">✏️ 문제 풀기</button>
  <span class="sep" id="sep"></span><span id="units"></span>
 </header>
 <main id="home"><div class="panel"><h1>🛝 Luden의 교습소 🛝</h1><p>오늘도 한 칸씩, 놀면서 배우자!</p>
- <button class="big" data-go="library">🔎 코드 라이브러리</button><button class="big" data-go="choose:study">📚 단원 학습</button><button class="big" data-go="choose:quiz">✏️ 단원별 문제 풀기</button></div></main>
+ <button class="big" data-go="library">🔎 코드 라이브러리</button><button class="big" data-go="choose:study">📚 단원 학습</button><button class="big" data-go="ncs">📝 NCS 문제 풀기</button><button class="big" data-go="choose:quiz">✏️ 단원별 문제 풀기</button></div></main>
 <main id="choose" hidden><div class="panel"><h2 id="chooseTitle"></h2><div id="list"></div><p><button data-go="home">🏠 처음으로</button></p></div></main>
 <main id="library" hidden><nav class="panel" id="favs" aria-label="자주 찾는 항목"></nav><section class="panel" id="lib"><h2>🔎 코드 라이브러리</h2>
  <label for="q">코드 이름을 입력해 봐 (예: sum, strip, with open, groupby)</label><input id="q" type="search" autocomplete="off">
  <div id="groups"></div><b id="count" role="status"></b><div id="cards"></div></section></main>
+<main id="ncs" hidden><nav class="panel" id="ncsNav" aria-label="NCS 영역과 문제 번호"></nav><section class="panel" id="ncsBody"></section></main>
 <main id="study" hidden><nav class="panel" id="toc" aria-label="섹션 목차"></nav><section class="panel" id="lesson"></section>
 <div id="padwrap"><section class="panel" aria-label="따라치기 실행 칸"><b>💻 따라치기</b><textarea id="pad" spellcheck="false" aria-label="따라치기 코드 입력"></textarea>
 <div><button class="go" id="padGo">▶ 실행 (Ctrl+Enter)</button> <b id="padResult" role="status"></b></div><pre id="padOut"></pre><div id="padImgs"></div>
@@ -116,6 +124,128 @@ const mark=(box,i)=>[...box.children].forEach((b,j)=>b.classList.toggle("on",j==
 async function api(url,body){const r=await fetch(url,{method:body?"POST":"GET",headers:{"X-Token":TOKEN},body:body&&JSON.stringify(body)});
  if(!r.ok) throw new Error("서버 응답 "+r.status+" (페이지를 새로고침해 줘)"); return r.json()}
 
+// NCS 문제 풀기: 난이도(초급·중급·고급)와 영역을 고르면 그 문제들이 섞인 순서로 한 문제씩 나온다.
+// 보기를 고르면 맞았는지 알려 주지 않고 바로 다음 문제로 넘어가고, 세트를 다 풀면 그때 채점한다. 문제당 1분 30초, 넘으면 오답 처리 + 탱크가 화면을 박살낸다.
+// 섞은 순서·고른 보기·걸린 시간·문제를 연 시각은 브라우저에 남겨서, 새로고침하거나 다른 곳에 갔다 와도 시계가 되돌아가지 않는다
+const NCS_LIMIT=90, NCS_LEVELS=["초급","중급","고급"];
+let ncsAll,ncsArea="",ncsPool=[],ncsTimer,ncsAt=0,tankTurn=0;
+const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+const ncsRes=()=>JSON.parse(localStorage.getItem("ncs:res")||"{}"), ncsStartKey=q=>`ncsStart:${q.qid}`, ncsOrderKey=()=>`ncs:order:${ncsArea}`;
+const ncsSave=(q,v)=>{const r=ncsRes();r[q.qid]=v;localStorage.setItem("ncs:res",JSON.stringify(r))};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function stopNcs(){clearInterval(ncsTimer);ncsTimer=null}
+// 고른 난이도·영역의 문제를 섞은 순서로 (순서는 저장해 두고, 다시 섞기를 누르면 새로 섞는다)
+function ncsMakePool(){const all=ncsAll.filter(q=>q.area==ncsArea),ids=all.map(q=>q.qid);
+ let order=JSON.parse(localStorage.getItem(ncsOrderKey())||"[]");
+ if(order.length!=ids.length||!ids.every(x=>order.includes(x))){order=shuffle([...ids]);localStorage.setItem(ncsOrderKey(),JSON.stringify(order))}
+ ncsPool=order.map(id=>all.find(q=>q.qid==id))}
+function ncsGo(){ncsMakePool();const r=ncsRes(),first=ncsPool.findIndex(q=>r[q.qid]===undefined);first<0?ncsResult():ncsQuestion(first)}
+async function openNcs(){const mine=++turn;
+ if(!ncsAll){const list=await api("/ncs"),ds=await Promise.all(list.map(a=>api("/ncs?u="+a.id)));if(mine!=turn)return;
+  ncsAll=ds.flatMap((d,n)=>d.questions.map((q,i)=>({...q,qid:`${list[n].id}-${i}`,area:d.title.split(",")[0]})))}
+ if(mine!=turn)return;
+ mode="ncs";view("ncs");
+ $("units").replaceChildren();$("sep").hidden=true;$("mLib").className=$("mStudy").className=$("mQuiz").className="";$("mNcs").className="on";
+ ncsArea||=ncsAll[0].area;ncsGo()}
+// 왼쪽: 난이도·영역 고르기 + 문제 번호 칸. 푸는 중에는 풀었는지만(파랑)·시간초과(노랑), 채점 뒤에는 맞음(초록)·틀림(빨강)
+function ncsNav(cur){const res=ncsRes(),graded=cur==null,chips=el("div","","chips");
+ chips.append(...ncsPool.map((x,j)=>{const y=res[x.qid],b=button(String(j+1),()=>document.getElementById(`ncsq${j}`)?.scrollIntoView({block:"start"}));
+  b.className=(y===undefined?"":y.p<0?"late":graded?(y.p==x.answer?"right":"wrong"):"done")+(j==cur?" on":"");
+  b.disabled=!graded;b.setAttribute("aria-label",`${j+1}번 문제`);return b}));
+ const pick=(text,on,go)=>{const b=button(text,go);b.className=on?"on":"";return b};
+ const areas=[...new Set(ncsAll.map(x=>x.area))];
+ $("ncsNav").replaceChildren(el("b","📝 NCS 문제 풀기"),
+  ...areas.map(a=>pick(a,a==ncsArea,()=>{ncsArea=a;ncsGo()})),
+  el("b",`${ncsArea} (${ncsPool.length}문제)`),chips,
+  el("small",`문제 순서와 난이도는 섞여서 나와. 보기를 고르면 바로 다음 문제로 넘어가고, 정답과 난이도는 끝까지 풀면 채점할 때 알려 줘. 문제당 ${mmss(NCS_LIMIT)}이 지나면 오답이고 탱크가 나와!`))}
+const ncsAgain=()=>button("🔀 다시 섞어서 풀기",()=>{if(confirm("이 영역의 답을 지우고, 문제 순서를 새로 섞어서 처음부터 풀까?")){
+ const r=ncsRes();ncsPool.forEach(x=>{delete r[x.qid];localStorage.removeItem(ncsStartKey(x))});localStorage.setItem("ncs:res",JSON.stringify(r));localStorage.removeItem(ncsOrderKey());ncsGo()}});
+const ncsNext=pos=>pos<ncsPool.length-1?ncsQuestion(pos+1):ncsResult();
+function ncsPick(pos,k){const q=ncsPool[pos];if(ncsRes()[q.qid]!==undefined)return;
+ ncsSave(q,{p:k,t:Math.min(NCS_LIMIT,Math.max(0,Math.round((Date.now()-ncsAt)/1000)))});stopNcs();ncsNext(pos)}
+// 채점 화면: 세트를 다 풀면 나온다. 모든 문제의 내 답·정답·해설을 순서대로 보여 준다
+function ncsResult(){stopNcs();const res=ncsRes(),n=ncsPool.length;ncsNav(null);
+ const right=ncsPool.filter(x=>res[x.qid].p==x.answer).length,late=ncsPool.filter(x=>res[x.qid].p<0).length,avg=Math.round(ncsPool.reduce((a,x)=>a+res[x.qid].t,0)/n);
+ const head=el("div","","bar2");head.append(el("h2","🏁 채점 결과"),el("b",`${right} / ${n}`,"") );head.lastChild.id="ncsTime";
+ const byLevel=NCS_LEVELS.map(l=>{const g=ncsPool.filter(x=>x.level==l);return `${l} ${g.filter(x=>res[x.qid].p==x.answer).length}/${g.length}`}).join(" · ");
+ const status=el("b",`${ncsArea} ${n}문제 중 ${right}문제 정답 · 시간 초과 ${late}문제 · 평균 ${mmss(avg)}`),levels=el("b",`난이도별 점수: ${byLevel}`);
+ const cards=ncsPool.map((q,j)=>{const r=res[q.qid],card=el("div","","q");card.id=`ncsq${j}`;
+  card.append(el("b",`${j+1}번 · [${q.level} · ${q.type}]  ${r.p<0?"⏰ 시간 초과":r.p==q.answer?"⭕ 정답":"❌ 오답"}  (${mmss(r.t)})`));
+  if(q.passage)card.append(el("pre",q.passage,"note"));
+  card.append(el("b",q.q));
+  q.choices.forEach((c,k)=>{const b=button(`${k+1}) ${c}${k==q.answer?"  ✔ 정답":k==r.p?"  ✘ 내 선택":""}`,()=>{});b.disabled=true;b.className=k==q.answer?"right":k==r.p?"wrong":"";card.append(b)});
+  card.append(el("pre",q.why,"note"));return card});
+ $("ncsBody").replaceChildren(head,status,levels,...cards,ncsAgain());$("ncsBody").scrollTop=0}
+// 시간 초과 벌칙: 탱크가 굴러와서 포를 쏘면 화면이 깨진다 (움직임 줄이기 설정이면 안내 문구만)
+function drawTank(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ R("#3a3a3a",1,11,30,5);R("#777",3,12,3,3);R("#777",9,12,3,3);R("#777",15,12,3,3);R("#777",21,12,3,3);R("#777",26,12,3,3);
+ R("#3f5a24",2,7,28,5);R("#6b8e3d",3,7,26,3);R("#8fb552",4,7,10,1);
+ R("#3f5a24",9,3,13,5);R("#6b8e3d",10,3,11,3);R("#2c2c2c",13,1,4,2);R("#3f5a24",21,4,11,2);R("#2c2c2c",30,4,2,2)}
+async function tankAttack(){const box=$("tank"),W=innerWidth,H=innerHeight,cx=W/2,cy=H*.42,my=++tankTurn,alive=()=>my==tankTurn;
+ box.getAnimations().forEach(x=>x.cancel());
+ const msg=el("div","⏰ 시간 초과! 오답 처리됐어","tankmsg");box.replaceChildren(msg);box.classList.add("on");
+ const end=()=>{if(alive()){box.classList.remove("on");box.replaceChildren()}};
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return void setTimeout(end,2500);
+ const rnd=(a,b)=>a+Math.random()*(b-a),add=e=>{box.append(e);return e};
+ const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.cssText="position:absolute;inset:0;width:100%;height:100%";
+ const path=(d,w,c)=>{const e=document.createElementNS(NS,"path");e.setAttribute("d",d);e.setAttribute("fill","none");e.setAttribute("stroke",c);e.setAttribute("stroke-width",w);e.setAttribute("stroke-linejoin","round");svg.append(e);e.animate({opacity:[0,1]},{duration:120})};
+ // 맞은 자리에서 거미줄처럼 퍼지는 금 (겹쳐 맞을수록 더 깨진다)
+ const crack=(x0,y0,lines)=>{const dark=[];
+  for(let k=0;k<lines;k++){let ang=k/lines*6.283+rnd(0,.25),x=x0,y=y0,d=`M${x0|0} ${y0|0}`;const len=Math.max(W,H)*rnd(.3,.9);
+   for(let t=0;t<6;t++){ang+=rnd(-.28,.28);x+=Math.cos(ang)*len/6;y+=Math.sin(ang)*len/6;d+=`L${x|0} ${y|0}`}dark.push(d)}
+  for(const rad of [50,120,220,340]){let d="";for(let k=0;k<14;k++){const q=k/14*6.283,rr=rad*rnd(.85,1.15);d+=(k?"L":"M")+`${(x0+Math.cos(q)*rr)|0} ${(y0+Math.sin(q)*rr)|0}`}dark.push(d+"Z")}
+  dark.forEach(d=>path(d,6,"#0007"));dark.forEach(d=>path(d,2,"#fff"))};
+ const shake=amp=>document.body.animate(Array.from({length:8},(_,i)=>({transform:i%7==0?"translate(0,0)":`translate(${rnd(-amp,amp)}px,${rnd(-amp,amp)}px)`})),{duration:300+amp*22});
+ const impact=(x,y,{lines,shards,power})=>{
+  const flash=add(el("div",""));flash.style.cssText="position:absolute;inset:0;background:#fff";flash.animate({opacity:[Math.min(1,.55*power),0]},{duration:260+power*90}).finished.then(()=>flash.remove());
+  const boom=add(el("div",""));boom.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(#fff 12%,#ffd23f 30%,#ff6b00 52%,#e6390000 70%)`;
+  boom.animate({transform:["scale(.2)",`scale(${2+power*2.2})`],opacity:[1,0]},{duration:520+power*120,easing:"ease-out"}).finished.then(()=>boom.remove());
+  shake(10+power*9);crack(x,y,lines);box.append(svg);
+  for(let k=0;k<shards;k++){const w=rnd(40,130),h=rnd(40,130),sh=add(el("div","")),vx=rnd(-.5,.5)*W*(.7+power*.3),vy=rnd(-.7,.3)*H*.5,rot=rnd(-360,360);
+   sh.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;background:linear-gradient(135deg,#fffd,#9ad1ffaa);clip-path:polygon(${rnd(0,40)}% 0,100% ${rnd(0,50)}%,${rnd(50,100)}% 100%)`;
+   sh.animate([{transform:`translate(${x}px,${y}px) rotate(0)`,opacity:1},{transform:`translate(${x+vx}px,${y+vy}px) rotate(${rot/2}deg)`,opacity:1,offset:.35},{transform:`translate(${x+vx*1.2}px,${y+vy+H}px) rotate(${rot}deg)`,opacity:0}],{duration:1500+rnd(0,1000),easing:"ease-in",fill:"forwards"})}};
+ const tank=side=>{const c=document.createElement("canvas");c.width=32;c.height=16;c.className="tankbody "+side;drawTank(c.getContext("2d"));return add(c)};
+ // 포 한 방: 반동 + 포탄이 목표로 날아간다
+ const fire=async(c,side,x,y)=>{const r=c.getBoundingClientRect(),x0=side=="L"?r.left+190:r.right-190,y0=r.top+30,shell=add(el("div",""));
+  c.animate({translate:["0 0",`${side=="L"?-18:18}px 0`,"0 0"]},{duration:300});
+  const fl=add(el("div",""));fl.style.cssText=`position:absolute;left:${x0}px;top:${y0}px;width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(#fff,#ffd23f 50%,#0000 70%)`;fl.animate({opacity:[1,0],transform:["scale(.4)","scale(1.6)"]},{duration:220}).finished.then(()=>fl.remove());
+  shell.style.cssText="position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(#fff,#ffb703 55%,#e63946)";
+  await shell.animate({transform:[`translate(${x0}px,${y0}px) scale(.6)`,`translate(${x}px,${y}px) scale(2)`]},{duration:300,easing:"ease-in",fill:"forwards"}).finished;shell.remove()};
+ try{
+  const L=tank("L"),R=tank("R"),rumble=document.body.animate([{transform:"translate(0,0)"},{transform:"translate(0,3px)"},{transform:"translate(0,0)"}],{duration:90,iterations:12});
+  // 1) 양쪽에서 동시에 굴러온다
+  await Promise.all([L.animate({left:["-220px",`${W*.2}px`]},{duration:1100,easing:"ease-out",fill:"forwards"}).finished,R.animate({right:["-220px",`${W*.2}px`]},{duration:1100,easing:"ease-out",fill:"forwards"}).finished]);
+  rumble.cancel();if(!alive())return;
+  // 2) 조준: 빨간 표적이 가운데로 조여 든다
+  const aim=add(el("div",""));aim.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:150px;height:150px;margin:-75px;border:5px dashed #e63946;border-radius:50%;box-shadow:0 0 0 2px #fff8`;
+  aim.animate({transform:["scale(2.6) rotate(0)","scale(1) rotate(180deg)"],opacity:[0,1]},{duration:450,fill:"forwards"});await sleep(520);if(!alive())return;
+  // 3) 왼쪽 탱크가 먼저, 오른쪽 탱크가 다음에 쏜다
+  await fire(L,"L",cx-70,cy-40);impact(cx-70,cy-40,{lines:12,shards:14,power:1});await sleep(380);if(!alive())return;
+  await fire(R,"R",cx+80,cy+50);impact(cx+80,cy+50,{lines:14,shards:18,power:1.4});await sleep(420);if(!alive())return;
+  // 4) 마지막은 둘이 동시에 정면으로 일제 사격
+  msg.textContent="💥 화면이 박살났어!!";
+  await Promise.all([fire(L,"L",cx,cy),fire(R,"R",cx,cy)]);aim.remove();
+  box.animate({backgroundColor:["#0000","#0007"]},{duration:500,fill:"forwards"});
+  impact(cx,cy,{lines:26,shards:55,power:2.4});setTimeout(()=>alive()&&shake(18),450);
+  await sleep(3200);if(!alive())return;
+  await box.animate({opacity:[1,0]},{duration:600}).finished}
+ finally{end()}}
+// 푸는 화면: 보기를 고르면 맞았는지 알려 주지 않고 바로 다음 문제로 간다
+function ncsQuestion(pos){stopNcs();const q=ncsPool[pos],n=ncsPool.length;ncsNav(pos);
+ const timer=el("b",`⏱ ${mmss(NCS_LIMIT)}`);timer.id="ncsTime";timer.setAttribute("role","timer");
+ const head=el("div","","bar2");head.append(el("h2",`${pos+1} / ${n}번 문제`),timer);
+ const card=el("div","","q");card.append(el("b",`[${q.type}]`));
+ if(q.passage)card.append(el("pre",q.passage,"note"));
+ card.append(el("b",q.q));
+ q.choices.forEach((c,k)=>card.append(button(`${k+1}) ${c}`,()=>ncsPick(pos,k))));
+ $("ncsBody").replaceChildren(head,card,el("small","보기를 고르면 정답 확인 없이 바로 다음 문제로 넘어가. 채점은 마지막 문제까지 풀고 나서!"),ncsAgain());$("ncsBody").scrollTop=0;
+ // 시계: 이 문제를 처음 연 시각부터 센다
+ ncsAt=Number(localStorage.getItem(ncsStartKey(q)))||Date.now();localStorage.setItem(ncsStartKey(q),ncsAt);
+ const tick=()=>{const left=NCS_LIMIT-Math.floor((Date.now()-ncsAt)/1000),t=$("ncsTime");
+  if(left<=0){ncsSave(q,{p:-1,t:NCS_LIMIT});stopNcs();tankAttack();return ncsNext(pos)}
+  t.textContent=`⏱ ${mmss(left)}`;t.classList.toggle("hurry",left<=15)};
+ tick();ncsTimer=setInterval(tick,250)}
 let lib, group="전체", only=null;
 // 자주 찾는 항목: 별을 누른 것만 브라우저에 저장 (이름이 겹칠 수 있어 그룹까지 묶어 구분)
 const favs=new Set(JSON.parse(localStorage.getItem("lib:fav")||"[]")), favKey=e=>`${e.group}|${e.name}`;
@@ -135,12 +265,12 @@ function search(){const q=$("q").value.trim().toLowerCase().replace(/[()]/g,"");
   const head=el("div","","cardhead");head.append(star(e),el("h3",e.name));
   c.append(head,el("small",`${e.group} · ${e.units.join(", ")}단원`),el("div",e.desc),el("pre",e.example,"code"),el("b","실행 결과"),el("pre",e.output.trimEnd()));return c}))}
 async function openLibrary(){const mine=++turn;lib??=await api("/library");if(mine!=turn)return;mode="library";view("library");
- $("units").replaceChildren();$("sep").hidden=true;$("mStudy").className=$("mQuiz").className="";$("mLib").className="on";
+ $("units").replaceChildren();$("sep").hidden=true;$("mStudy").className=$("mQuiz").className=$("mNcs").className="";$("mLib").className="on";
  $("groups").replaceChildren(...["전체",...new Set(lib.map(e=>e.group))].map(g=>{const b=button(g,()=>{group=g;only=null;favList();mark($("groups"),[...$("groups").children].indexOf(b));search()});b.className=g==group?"on":"";return b}));
  only=null;favList();search();$("q").focus()}
 $("q").oninput=()=>{only=null;favList();search()};
 addEventListener("unhandledrejection",e=>alert("불러오지 못했어. 검은 서버 창이 켜져 있는지 확인하고 새로고침해 줘. ("+e.reason.message+")"));
-function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose";$("padBtn").hidden=name!="study"}
+function view(name){if(name!="ncs")stopNcs();for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose";$("padBtn").hidden=name!="study"}
 const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
 const label=u=>`${Number(u)}단원 - ${studies[u] ?? (u=="11"?"종합 실습 대모험":"")}`;
 function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원을 배울까?":"✏️ 어떤 단원을 풀까?";
@@ -149,7 +279,7 @@ async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=
  const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
  unit=u;data=d;const entering=$(m).hidden;view(m);
  $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(`${Number(x)}단원`,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
- $("mLib").className="";$("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
+ $("mLib").className=$("mNcs").className="";$("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
  if(m=="study"){$("pad").value=localStorage.getItem(`pad:${u}`)??"";$("padOut").textContent=$("padResult").textContent="";$("padImgs").replaceChildren();
   $("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));
   if(d.exam.length){const b=button("🏆 단원 이해도 평가",()=>evaluate());b.className="exam";$("toc").append(b)}read(0)}
@@ -222,7 +352,7 @@ function read(i){const s=data.sections[i];
  $("lesson").replaceChildren(paint(page,i),page,row);$("lesson").scrollTop=0;
  [...$("toc").children].forEach((b,j)=>{b.classList.toggle("on",j==i+1)})}
 document.addEventListener("click",e=>{const to=e.target.dataset?.go;if(!to)return;
- if(to=="home"){turn++;view("home")}else if(to=="library")openLibrary();else if(to.startsWith("choose:"))choose(to.slice(7));else open_(to,unit)});
+ if(to=="home"){turn++;view("home")}else if(to=="library")openLibrary();else if(to=="ncs")openNcs();else if(to.startsWith("choose:"))choose(to.slice(7));else open_(to,unit)});
 
 function show(i){cur=i;const p=data.problems[i];
  $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["expected","hint","answer"])$(k).textContent=p[k];

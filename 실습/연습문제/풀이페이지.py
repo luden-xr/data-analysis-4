@@ -175,6 +175,35 @@ def exam():
     return {f"{i:02}": unit[1] + more for i, (unit, more) in enumerate(zip(literal("UNITS"), literal("MORE")), 1)}
 
 
+NCS_DIR = pathlib.Path(os.environ.get("NCS_DIR") or r"C:\Users\User\Desktop\춘식이의 놀이터\output\NCS")  # 문제 파일은 저장소가 아니라 놀이터에 둔다
+
+
+def ncs_files():
+    """NCS 문제 풀기 영역 파일 (01_의사소통_날짜.json 처럼 번호로 시작). 놀이터 폴더가 없으면 저장소 옆 NCS 폴더를 본다"""
+    return sorted((NCS_DIR if NCS_DIR.is_dir() else HERE / "NCS").glob("[0-9][0-9]_*.json"))
+
+
+def ncs_load(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def ncs_problems(d):
+    """NCS 영역 파일 형식 점검: 문제마다 보기 4개(서로 다름·번호표 없음)·정답 번호 0~3·해설"""
+    qs = d["questions"]
+    assert d.get("title") and len(qs) >= 5, "제목이나 문제 수가 모자라"
+    for i, q in enumerate(qs, 1):
+        c = q["choices"]
+        assert q["level"] in ("초급", "중급", "고급") and q["type"] and q["q"].strip() and q["why"].strip(), (i, "빈 항목")
+        assert len(c) == 5 and len(set(c)) == 5 and all(x.strip() for x in c), (i, "보기가 5개가 아니거나 겹쳐")
+        assert not any(re.match(r"\s*([①-⑤]|\(?[1-5A-E][).]\s)", x) for x in c), (i, "보기에 번호표가 붙어 있어")
+        assert isinstance(q["answer"], int) and 0 <= q["answer"] < 5, (i, "정답 번호 범위")
+    levels = Counter(q["level"] for q in qs)
+    assert len(qs) == 10 and max(levels.values()) - min(levels[l] for l in ("초급", "중급", "고급")) <= 1, f"한 영역은 10문제, 난이도 비율은 비슷하게(3·4·3): {dict(levels)}"
+    top = Counter(q["answer"] for q in qs).most_common(1)[0][1]
+    assert top <= len(qs) * 0.3, "정답 번호가 한쪽에 몰려 있어"
+    return len(qs)
+
+
 def study_files():
     """학습 화면에 보여 줄 01~10 단원 파일 (저장소 맨 위 폴더)"""
     return {p.name[:2]: p for p in sorted(HERE.parents[1].glob("[0-9][0-9]_*.py")) if p.name[:2] != "11"}  # 11(종합실습)은 문제 풀기에만. 12단원부터는 자동으로 들어온다
@@ -346,6 +375,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/study?u="):
             u = self.path.removeprefix("/study?u=")
             return self.send({**study(u), "exam": exam().get(u, [])}) if u in study_files() else self.send({}, code=404)
+        if self.path == "/ncs":
+            return self.send([{"id": p.name[:2], "title": ncs_load(p)["title"]} for p in ncs_files()])
+        if self.path.startswith("/ncs?u="):
+            f = next((p for p in ncs_files() if p.name[:2] == self.path.removeprefix("/ncs?u=")), None)
+            return self.send(ncs_load(f)) if f else self.send({}, code=404)
         u = self.path.removeprefix("/unit?u=")
         if u not in units():
             return self.send({}, code=404)
@@ -386,6 +420,9 @@ def check():
     q = exam()
     assert len(q) >= 10 and all(len(x) == 6 and all(len(i) == 2 or (len(set(i[1])) == 4 and 0 <= i[2] < 4) for i in x) for x in q.values()), "이해도 평가 문제 형식 오류"
     print("이해도 평가", len(q), "단원 OK")
+    assert ncs_files(), "NCS 문제 파일이 없어"
+    for f in ncs_files():
+        print("NCS", f.name, ncs_problems(ncs_load(f)), "문제 OK")
     for e in library():  # 라이브러리 예제가 실행되고 적어 둔 결과와 같은지
         p = subprocess.run([sys.executable, "-X", "utf8", "-c", e["example"]], capture_output=True, encoding="utf-8",
                            errors="replace", timeout=60, env={**os.environ, "MPLBACKEND": "Agg"})
