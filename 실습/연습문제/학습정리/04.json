@@ -1,15 +1,16 @@
 {
+ "title": "판다스로 표 활짝 열어보기",
  "groups": [
   {
-   "title": "CSV 읽기와 read_csv 손잡이",
+   "title": "CSV 열고 read_csv 만지작",
    "start": 0
   },
   {
-   "title": "표 구조 확인하기",
+   "title": "표 속을 들여다보기",
    "start": 9
   },
   {
-   "title": "통계 읽기와 저장하기",
+   "title": "숫자 읽고 저장까지",
    "start": 13
   }
  ],

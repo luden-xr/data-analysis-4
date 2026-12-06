@@ -1,15 +1,16 @@
 {
+ "title": "표에서 쏙쏙 골라 척척 합치기",
  "groups": [
   {
-   "title": "loc·iloc 으로 고르기",
+   "title": "loc·iloc 으로 쏙 골라내기",
    "start": 0
   },
   {
-   "title": "조건으로 거르고 정렬하기",
+   "title": "조건으로 거르고 줄 세우기",
    "start": 7
   },
   {
-   "title": "표 합치기 (merge·concat)",
+   "title": "흩어진 표 척척 합치기",
    "start": 16
   }
  ],

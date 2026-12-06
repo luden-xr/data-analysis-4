@@ -142,13 +142,13 @@ $("q").oninput=()=>{only=null;favList();search()};
 addEventListener("unhandledrejection",e=>alert("불러오지 못했어. 검은 서버 창이 켜져 있는지 확인하고 새로고침해 줘. ("+e.reason.message+")"));
 function view(name){for(const m of document.querySelectorAll("main"))m.hidden=m.id!=name;$("bar").hidden=name=="home"||name=="choose";$("padBtn").hidden=name!="study"}
 const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
-const label=u=>`${u} ${studies[u] ?? (u=="11"?"종합실습":"")}`;
+const label=u=>`${Number(u)}단원 - ${studies[u] ?? (u=="11"?"종합 실습 대모험":"")}`;
 function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원을 배울까?":"✏️ 어떤 단원을 풀까?";
  $("list").replaceChildren(...unitsOf(m).map(u=>button(label(u)+(m=="quiz"?doneText(u):""),()=>open_(m,u))));view("choose")}
 async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=unitsOf(m)[0];
  const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
  unit=u;data=d;const entering=$(m).hidden;view(m);
- $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(x,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
+ $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(`${Number(x)}단원`,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
  $("mLib").className="";$("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
  if(m=="study"){$("pad").value=localStorage.getItem(`pad:${u}`)??"";$("padOut").textContent=$("padResult").textContent="";$("padImgs").replaceChildren();
   $("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));

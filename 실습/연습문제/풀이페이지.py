@@ -249,7 +249,7 @@ def study(unit):
         starts = [g["start"] for g in extra["groups"]] + [len(sections)]
         sections = [{"title": g["title"], "blocks": [b for x in sections[a:z] for b in [{"kind": "head", "text": x["title"]}, *x["blocks"]]]}
                     for g, a, z in zip(extra["groups"], starts, starts[1:])]
-    return {"title": path.stem[3:].replace("_", " ").strip(), "sections": sections, "highlights": extra.get("highlights", [])}
+    return {"title": extra.get("title") or path.stem[3:].replace("_", " ").strip(),"sections": sections, "highlights": extra.get("highlights", [])}
 
 
 def save(unit, n, code, folder=HERE):
