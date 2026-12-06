@@ -275,19 +275,19 @@ const unitsOf=m=>m=="study"?Object.keys(studies).sort():quizUnits;
 const label=u=>`${Number(u)}단원 - ${studies[u] ?? (u=="11"?"종합 실습 대모험":"")}`;
 function choose(m){$("chooseTitle").textContent=m=="study"?"📚 어떤 단원을 배울까?":"✏️ 어떤 단원을 풀까?";
  $("list").replaceChildren(...unitsOf(m).map(u=>button(label(u)+(m=="quiz"?doneText(u):""),()=>open_(m,u))));view("choose")}
-async function open_(m,u){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=unitsOf(m)[0];
+async function open_(m,u,sec=0,st=0,ev=0){const mine=++turn;mode=m;if(!unitsOf(m).includes(u))u=unitsOf(m)[0];
  const d=await api((m=="study"?"/study?u=":"/unit?u=")+u);if(mine!=turn)return;  // 늦게 온 응답은 버린다
  unit=u;data=d;const entering=$(m).hidden;view(m);
  $("units").replaceChildren(...unitsOf(m).map(x=>{const b=button(`${Number(x)}단원`,()=>open_(m,x));b.title=label(x);return b}));mark($("units"),unitsOf(m).indexOf(u));
  $("mLib").className=$("mNcs").className="";$("mStudy").className=m=="study"?"on":"";$("mQuiz").className=m=="quiz"?"on":"";$("units").hidden=$("sep").hidden=m=="quiz";
  if(m=="study"){$("pad").value=localStorage.getItem(`pad:${u}`)??"";$("padOut").textContent=$("padResult").textContent="";$("padImgs").replaceChildren();
   $("toc").replaceChildren(el("b",label(u)),...d.sections.map((s,i)=>button(s.title,()=>read(i))));
-  if(d.exam.length){const b=button("🏆 단원 이해도 평가",()=>evaluate());b.className="exam";$("toc").append(b)}read(0)}
+  if(d.exam.length){const b=button("🏆 단원 이해도 평가",()=>evaluate());b.className="exam";$("toc").append(b)}read(Math.min(sec,d.sections.length-1));if(ev)evaluate();$("lesson").scrollTop=st}
  else{$("pre").textContent=d.preamble;// 목차: 단원 아래에 그 단원의 문제를 들여써서 보여 준다
   const tabs=el("div","");tabs.id="tabs";tabs.append(...d.problems.map((p,i)=>button(problemText(p),()=>show(i))));
   $("qtoc").replaceChildren(el("b","📑 단원 / 문제"),...quizUnits.flatMap(x=>{const b=button(unitText(x,x==u),()=>{if(x!=u)return open_("quiz",x);
     const on=b.getAttribute("aria-expanded")!="true";slide(tabs,on);b.textContent=unitText(x,on);b.setAttribute("aria-expanded",on)});if(x==u)b.setAttribute("aria-expanded",true);b.className=x==u?"unit on":"unit";return x==u?[b,tabs]:[b]}));
-  paintDone();show(0);tabs.scrollIntoView({block:"nearest"});if(!entering)slide(tabs,true)}}
+  paintDone();show(Math.min(sec,d.problems.length-1));if(st)setTimeout(()=>{$("quiz").querySelector("section").scrollTop=st},150);tabs.scrollIntoView({block:"nearest"});if(!entering)slide(tabs,true)}}
 // 목록을 높이 0 ↔ 전체로 부드럽게 여닫는다 (움직임 줄이기 설정이면 바로)
 function slide(box,on){const from=box.hidden?0:box.offsetHeight;box.getAnimations().forEach(a=>a.cancel());box.hidden=false;
  const shut={height:"0px",opacity:0}, full={height:box.offsetHeight+"px",opacity:1};
@@ -324,7 +324,7 @@ function paint(page,topic){const store=`draw:${unit}:${topic}`, svg=document.cre
  bar.append(button("🗑️ 이 주제 모두 지우기",()=>{if(strokes.length&&confirm("이 주제에 그린 선을 모두 지울까?")){strokes=[];render();save()}}),el("small","Shift 를 누르고 그으면 직선"));
  render();page.append(svg);pick(tool);return bar}
 // 단원 이해도 평가: 객관식은 바로 채점, 코딩은 모범 답안을 보고 스스로 채점. 답은 브라우저에 저장
-function evaluate(keepScroll){const store=`exam:${unit}`, u=Number(unit)-1, top=$("lesson").scrollTop;
+function evaluate(keepScroll){const l=lastGet("study");if(l&&l.u==unit)lastStudy({...l,ev:1});const store=`exam:${unit}`, u=Number(unit)-1, top=$("lesson").scrollTop;
  const saved=JSON.parse(localStorage.getItem(store)||"{}"), set=(k,v)=>{saved[k]=v;localStorage.setItem(store,JSON.stringify(saved));evaluate(true)};
  let done=0,right=0;
  const cards=data.exam.map((item,i)=>{const card=el("div","","q"), code=item.length==2;
@@ -344,17 +344,21 @@ function evaluate(keepScroll){const store=`exam:${unit}`, u=Number(unit)-1, top=
  const n=data.exam.length, status=el("b",done<n?`${done} / ${n} 문제 풂 · 맞힌 문제 ${right}`:`완료! ${n}문제 중 ${right}문제 정답 · ${right==n?"탄탄해!":right>=4?"한 번 점검해 보자":"이 단원은 복습하자"}`);
  $("lesson").replaceChildren(el("h2","🏆 단원 이해도 평가"),status,...cards,button("🔄 이 단원 평가 다시 풀기",()=>{if(confirm("이 단원 평가의 답을 모두 지울까?")){localStorage.removeItem(store);evaluate()}}));
  $("lesson").scrollTop=keepScroll?top:0;mark($("toc"),$("toc").children.length-1);$("toc").lastChild.classList.add("exam")}
-function read(i){const s=data.sections[i];
+const lastStudy=o=>localStorage.setItem("last:study",JSON.stringify(o)), lastGet=m=>JSON.parse(localStorage.getItem("last:"+m)||"null");
+function read(i){const s=data.sections[i];lastStudy({u:unit,i,ev:0,st:0});
  const move=[];if(i>0)move.push(button("◀ 이전",()=>read(i-1)));if(i<data.sections.length-1)move.push(button("다음 ▶",()=>read(i+1)));
  move.push(button("✏️ 이 단원 문제 풀기",()=>open_("quiz",unit)));
  const row=el("div","");row.append(...move.flatMap(b=>[b," "]));
  const page=el("div","","page");page.append(el("h2",s.title),...s.blocks.map(b=>b.kind=="head"?el("h3",b.text):b.kind=="note"?highlight(b.text):el("pre",b.text,b.kind)));
  $("lesson").replaceChildren(paint(page,i),page,row);$("lesson").scrollTop=0;
  [...$("toc").children].forEach((b,j)=>{b.classList.toggle("on",j==i+1)})}
+$("lesson").addEventListener("scroll",()=>{const l=lastGet("study");if(l&&l.u==unit&&mode=="study")lastStudy({...l,st:$("lesson").scrollTop})});
+$("quiz").querySelector("section").addEventListener("scroll",e=>{const l=lastGet("quiz");if(l&&l.u==unit&&l.i==cur&&mode=="quiz")localStorage.setItem("last:quiz",JSON.stringify({...l,st:e.target.scrollTop}))});
 document.addEventListener("click",e=>{const to=e.target.dataset?.go;if(!to)return;
- if(to=="home"){turn++;view("home")}else if(to=="library")openLibrary();else if(to=="ncs")openNcs();else if(to.startsWith("choose:"))choose(to.slice(7));else open_(to,unit)});
+ if(to=="home"){turn++;view("home")}else if(to=="library")openLibrary();else if(to=="ncs")openNcs();else if(to.startsWith("choose:")||to=="study"||to=="quiz"){const m=to.replace("choose:",""),last=lastGet(m);  // 단원 학습·문제 풀기는 마지막에 보던 곳으로
+  if(last)open_(m,last.u,last.i,last.st,last.ev);else if(to==m)open_(m,unit);else choose(m)}else open_(to,unit)});
 
-function show(i){cur=i;const p=data.problems[i];
+function show(i){cur=i;{const l=lastGet("quiz");localStorage.setItem("last:quiz",JSON.stringify({u:unit,i,st:l&&l.u==unit&&l.i==i?l.st:0}))}const p=data.problems[i];
  $("title").textContent=`문제 ${p.n} (${p.level})`;for(const k of ["expected","hint","answer"])$(k).textContent=p[k];
  const lines=p.text.split("\n"), isCode=l=>l.startsWith("코드 힌트:");
  $("codehint").textContent=lines.filter(isCode).join("\n").replaceAll("코드 힌트: ","");
