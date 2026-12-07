@@ -60,7 +60,7 @@ pre{white-space:pre-wrap}
 <body>
 <main>
 <h1>데이터분석 이해도 점검</h1>
-<p class="sub">01~10단원, 단원마다 6문제(뒤로 갈수록 어려움). 객관식은 바로 채점, 코딩은 답안을 보고 스스로 채점하며 진행 상황은 이 브라우저에 저장됩니다.</p>
+<p class="sub">01~10·12단원, 단원마다 6문제(뒤로 갈수록 어려움). 객관식은 바로 채점, 코딩은 답안을 보고 스스로 채점하며 진행 상황은 이 브라우저에 저장됩니다.</p>
 <div class="top"><p id="status" aria-live="polite"></p><progress id="bar" aria-label="푼 문제 수"></progress></div>
 <section class="report" aria-label="단원별 결과"><strong>단원별 결과</strong><div id="report"></div></section>
 <div id="quiz"></div>
@@ -108,7 +108,11 @@ const UNITS = [
 ["10 시각화 리포트", [
  ["상자 그림의 상자 안 선은 무엇인가?", ["평균","중앙값","최빈값","표준편차"], 1, "상자의 아래·위는 Q1·Q3, 안의 선은 중앙값입니다."],
  ["plt.subplots(2, 3)이 만드는 칸 수는?", ["2","3","5","6"], 3, "2행 3열이라 6칸입니다."],
- ["막대 그래프의 y축을 0이 아닌 곳에서 시작하면?", ["차이가 실제보다 커 보일 수 있다","값이 바뀐다","항상 더 정확하다","오류가 난다"], 0, "막대는 길이로 비교하므로 0에서 시작해야 합니다."]]]
+ ["막대 그래프의 y축을 0이 아닌 곳에서 시작하면?", ["차이가 실제보다 커 보일 수 있다","값이 바뀐다","항상 더 정확하다","오류가 난다"], 0, "막대는 길이로 비교하므로 0에서 시작해야 합니다."]]],
+["12 시계열 데이터와 시간 인덱스", [
+ ["시계열 표의 줄을 무작위로 섞어도 그대로인 것은?", ["s_4 열의 평균","직전 줄과의 차이(diff)","오르는지 내리는지(추세)","5줄 이동평균"], 0, "평균·합계처럼 값만 보는 계산은 그대로지만, 순서를 보는 계산은 망가집니다."],
+ ["읽어 온 timestamp 열이 글자(object)일 때 시간 계산 전에 먼저 할 일은?", ["sort_values로 정렬","pd.to_datetime으로 바꾸기","dropna로 지우기","astype(int)로 바꾸기"], 1, "글자인 채로는 뺄셈·.dt·resample·시간 슬라이싱이 안 됩니다. 읽을 때 parse_dates=[열]도 같은 일을 합니다."],
+ ["시간 인덱스가 있는 1시간 간격 표를 하루 평균으로 묶는 코드는?", ["df.resample('D').mean()","df.asfreq('D')","df.sort_index()","df.pct_change()"], 0, "asfreq는 눈금만 다시 놓을 뿐 평균을 내지 않습니다. 평균 옆에 resample('D').size()로 몇 줄짜리 평균인지도 같이 봅니다."]]]
 ];
 
 // 단원마다 응용 객관식 1개와 코딩 2개를 덧붙인다. 코딩은 [문제, 모범 답안]
@@ -322,6 +326,11 @@ const MORE = [
    "df의 '설비'별 평균 '압력'을 큰 순서의 막대 그래프로 그리고 report.png로 저장하세요.",
    "g = df.groupby('설비')['압력'].mean().sort_values(ascending=False)\nplt.bar(g.index, g.values)\nplt.title('설비별 평균 압력')\nplt.tight_layout()\nplt.savefig('report.png')"
   ]
+ ],
+ [
+  ["엔진 5대가 이어 붙은 표 df에서 s_4의 직전 회차 대비 변화량을 바르게 구하는 코드는?", ["df['s_4'].diff()","df.groupby('unit_nr')['s_4'].diff()","df['s_4'].shift()","df['s_4'].pct_change()"], 1, "그냥 diff를 걸면 엔진이 바뀌는 줄에서 앞 엔진 끝 값과 빼는 틀린 값이 에러 없이 나옵니다. 대상별로 끊어야 합니다."],
+  ["df에서 엔진 1만 골라 time_cycles 순으로 정렬한 e1을 만들고, s_11의 창 5 이동평균을 새 열 s_11_ma5로 넣은 뒤 그 열의 빈 칸 수를 출력하세요.", "e1 = df[df['unit_nr'] == 1].sort_values('time_cycles').reset_index(drop=True)\ne1['s_11_ma5'] = e1['s_11'].rolling(window=5).mean()\nprint(e1['s_11_ma5'].isna().sum())  # 창이 다 차기 전 4줄"],
+  ["1시간 간격이어야 하는 시간 인덱스 표 ts에서 측정이 빠진 시각 목록을 찾아 개수를 출력하세요.", "full = pd.date_range(ts.index.min(), ts.index.max(), freq='h')\nmissing = full.difference(ts.index)\nprint(len(missing))"]
  ]
 ];
 UNITS.forEach(([, qs], u) => qs.push(...MORE[u]));

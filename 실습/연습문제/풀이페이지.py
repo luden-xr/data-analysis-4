@@ -172,7 +172,7 @@ def exam():
     def literal(name):
         body = re.search(rf"^const {name} = (\[.*?^\]);", html, flags=re.M | re.S)[1]
         return json.loads(re.sub(r",(\s*[\]}])", r"\1", re.sub(r"^\s*//.*$", "", body, flags=re.M)))
-    return {f"{i:02}": unit[1] + more for i, (unit, more) in enumerate(zip(literal("UNITS"), literal("MORE")), 1)}
+    return {unit[0][:2]: unit[1] + more for unit, more in zip(literal("UNITS"), literal("MORE"))}  # 이름 앞 두 자리가 단원 번호 (11 은 없음)
 
 
 NCS_DIR = pathlib.Path(os.environ.get("NCS_DIR") or r"C:\Users\User\Desktop\춘식이의 놀이터\output\NCS")  # 문제 파일은 저장소가 아니라 놀이터에 둔다
