@@ -3,15 +3,34 @@
  "groups": [
   {
    "title": "세어 보고 묶어서 집계하기",
-   "start": 0
+   "start": 0,
+   "summary": [
+    "`value_counts()` 로 값마다 몇 줄인지 세고, `normalize=True` 를 주면 비율로 바뀌어",
+    "`value_counts()` 는 빈 칸을 안 세. 세기 전에 `dropna=False` 로 빈 칸부터 확인해",
+    "숫자 열은 `pd.cut(s, bins=[...])` 로 구간을 만들어 세고, 두 범주는 `pd.crosstab(a, b, margins=True)` 로 가로세로 표를 만들어",
+    "`df.groupby(키)[열].agg([...])` 로 여러 통계를 한 번에 내. `size()` 는 줄 수, `count()` 는 값이 있는 칸 수야",
+    "묶은 숫자는 분모(줄 수)와 같이 읽고 퍼짐(std)도 봐. 평균이 같아도 같은 그룹이 아니고, 몇 줄 안 되는 칸의 평균은 믿지 마"
+   ]
   },
   {
    "title": "짝꿍 찾기 - 상관계수와 함정",
-   "start": 19
+   "start": 19,
+   "summary": [
+    "`a.corr(b)` 는 두 열이 같이 움직이는 정도를 -1 ~ +1 숫자 하나로 재",
+    "상관계수가 0 이면 '직선 관계가 없다' 까지만 말해. 곡선 관계는 0 근처로 나올 수 있어",
+    "표 전체에는 `df.corr(numeric_only=True)` 를 써. 없으면 글자 열 때문에 `ValueError`, 있으면 글자 열이 조용히 빠져",
+    "전체로 잰 상관이 범주별로 쪼개면 부호가 뒤집힐 수 있어(심슨의 역설). 범주 열로 나눠서 한 번 더 재"
+   ]
   },
   {
    "title": "리포트 한 장으로 마무리",
-   "start": 28
+   "start": 28,
+   "summary": [
+    "작은 기준표는 `hyd.merge(std_tbl, on=STATE, how='left')` 로 붙이고, 붙이기 전후 `shape` 를 비교해",
+    "`df.groupby(키).agg(이름=(열, 통계))` 로 결과 열에 이름을 붙이면 보고서용 표가 돼",
+    "`to_csv(경로, index=False, encoding='utf-8-sig')` 로 저장해. `utf-8-sig` 는 엑셀에서 한글이 안 깨지게 해 줘",
+    "저장한 파일은 다시 읽어서 제대로 들어갔는지 확인해. 엑셀로 열어 둔 채 저장하면 `PermissionError` 가 나"
+   ]
   }
  ],
  "highlights": [
@@ -53,6 +72,28 @@
   "how=\"left\"       왼쪽(유압 표)의 줄은 다 지킨다.",
   "그룹 이름이 인덱스에 있으면(state_sum) 주면 안 됩니다.",
   "저장 명령을 돌린 것과 저장된 내용을 확인한 것은 다릅니다.",
-  "verdict 는 줄 수를 가장 먼저 봅니다."
+  "verdict 는 줄 수를 가장 먼저 봅니다.",
+  "'어느 줄이 어느 그룹인지'만 기억하는 DataFrameGroupBy 객체야",
+  "'쪼개기 → 계산 → 모으기' 흐름을 split-apply-combine 이라고 불러",
+  "size 는 줄 수, count 는 값이 들어 있는 칸 수!",
+  "nunique 는 기본 dropna=True 라 NaN 을 종류로 안 세지만, unique 는 NaN 도 목록에 넣어",
+  "그냥 두면 빈 칸은 말없이 빠져. 에러도 안 나서 눈치채기 어려워",
+  "(30, 40] 은 30 초과, 40 이하. 40은 이 상자에 들어가",
+  "맨 처음 값 30 과 범위 밖 값은 NaN 이 되니 조심!",
+  "labels 개수가 bins 개수 - 1 이 아니면 ValueError",
+  "칸 값 = 그 칸 개수 ÷ 그 행의 합계. 분모가 행 합계라는 게 핵심!",
+  "'고장 중 불합격 비율'은 index, '불합격 중 고장 비율'은 columns",
+  "열을 안 고르고 groupby(STATE).mean() 하면 글자 열 때문에 TypeError",
+  "\"std\" 는 표본표준편차라 n-1 로 나눠 (ddof=1 기본)",
+  "max 는 '가장 큰 값', idxmax 는 '그 값의 이름표'야!",
+  "All 칸은 '그룹 평균들의 평균'이 아니라 원래 줄 전체로 다시 낸 평균이야",
+  "and 를 쓰면 ValueError (The truth value of a Series is ambiguous)",
+  "mean() 은 그룹 수만큼 줄어드는데, transform 은 줄 수가 그대로야",
+  "새 열에 넣으면 인덱스가 안 맞아 전부 NaN 이 돼",
+  "+ 면 같이 오르고, - 면 반대로 가. 0 근처면 직선 관계가 흐릿해",
+  "피어슨은 직선 관계만 재서, 곡선 관계는 약하게 나올 수 있어",
+  "해결은 hyd.corr(numeric_only=True) 나 select_dtypes(\"number\") 로 숫자 열만 먼저 고르기",
+  "기준표에 짝이 여러 개면 그 줄이 복사돼 늘어나",
+  "두 번 나눠 쓰면 판다스 3 에선 gap 이 안 바뀌어 (Copy-on-Write)"
  ]
 }
