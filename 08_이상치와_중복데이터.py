@@ -76,6 +76,11 @@
 #   os 는 파일·폴더용, pandas 는 표 계산용 도구야~
 #   · as pd = "앞으로 pandas 를 pd 라고 부를게" 하는 별명 붙이기
 #   · 별명을 붙였으면 pandas.read_csv 말고 pd.read_csv 로 써야 해!
+# ★자세한 설명: import os 는 표준 라이브러리 모듈 os 를 불러와 이름 os 에 묶고, import pandas as pd 는 pandas 모듈을 pd 라는 이름에만 묶어(pandas 라는 이름은 안 생겨).
+#   모듈은 한 번 불러오면 메모리에 저장돼서, 두 번 import 해도 다시 읽지 않아.
+#   · 설치 안 된 라이브러리면 ModuleNotFoundError 가 나(pip install pandas 로 설치).
+#   · 별명을 붙인 뒤 pandas.read_csv 라고 쓰면 NameError.
+#   예) pd.__name__  → 'pandas'
 import os  # 파일 경로를 다루는 파이썬 기본 모듈
 import pandas as pd  # 표(엑셀 같은 것)를 다루는 라이브러리. 관례상 pd 라고 줄여 부릅니다
 
@@ -94,6 +99,11 @@ def dp(name):
     #   os.path.exists(c) 가 True 면 바로 return 하고 함수 끝!
     #   · ".." 은 '한 칸 위 폴더'라는 뜻이야
     #   · 마지막 return 은 for 밖에 있어. 셋 다 못 찾았을 때만 가는 곳!
+    # ★자세한 설명: for 는 튜플 안 경로 문자열 세 개를 순서대로 c 에 담고, os.path.exists(c) 는 그 경로에 파일이나 폴더가 실제로 있으면 True, 없으면 False 를 돌려줘(에러는 안 나).
+    #   os.path.join 은 윈도우면 \, 맥·리눅스면 / 로 조각을 이어 줘.
+    #   · 첫 후보 "data/이름" 은 '지금 터미널 위치' 기준이라 실행 위치에 따라 결과가 달라져.
+    #   · exists 는 폴더여도 True 야. 파일만 확인하려면 os.path.isfile 을 써.
+    #   예) os.path.exists("없는_파일_xyz.csv")  → False
     for c in (
         os.path.join("data", name),
         os.path.join(here, "data", name),
@@ -114,6 +124,9 @@ OUT_SHOW = "outputs/08_이상치"
 # ★쉬운 설명: makedirs = 폴더 만들기! 중간 폴더가 없으면 그것까지 한 번에 만들어 줘~
 #   exist_ok=True 는 "이미 있어도 화내지 마" 라는 부탁이야 ㅎㅎ
 #   · 괄호가 여러 줄로 나뉘어 있어도 파이썬은 한 문장으로 읽어
+# ★자세한 설명: os.makedirs(경로, exist_ok=True) 는 경로에 필요한 폴더를 위에서부터 차례로 만들고 None 을 돌려줘. 이미 있으면 아무것도 안 해.
+#   os.mkdir 은 한 단계만 만들어서, 중간 폴더가 없으면 FileNotFoundError 가 나.
+#   · exist_ok=True 여도 같은 이름의 '파일' 이 있으면 FileExistsError 가 나.
 os.makedirs(
     OUT, exist_ok=True
 )  # exist_ok=True 가 없으면 두 번째 실행에서 FileExistsError
@@ -123,6 +136,11 @@ os.makedirs(
 #   열 이름을 한 번 담아 두면 cast[MEAS] 로 다섯 열을 한꺼번에 꺼낼 수 있어
 #   · 대문자 이름은 "중간에 안 바꿀 값" 이라는 약속이야 (문법은 아니야)
 #   예) len(["실린더압력", "주조압력"])  → 2
+# ★자세한 설명: 대괄호 리스트는 열 이름 문자열 다섯 개를 순서대로 담은 list 를 만들고, MEAS 라는 이름이 그걸 가리켜.
+#   DataFrame 에 리스트를 넘기면(cast[MEAS]) 그 순서대로 열을 고른 새 DataFrame 이 나와.
+#   · 리스트는 바꿀 수 있는(mutable) 자료형이라 MEAS.append(...) 하면 이 이름을 쓰는 모든 곳이 같이 바뀌어.
+#   · 오타 난 열 이름이 하나라도 있으면 cast[MEAS] 에서 KeyError.
+#   예) pd.DataFrame({"x": [1], "y": [2]})[["y", "x"]].columns.tolist()  → ['y', 'x']
 MEAS = [
     "실린더압력",
     "주조압력",
@@ -161,6 +179,10 @@ WELD_LABEL = "판정"  # 용접 표의 라벨 열. 1=정상 0=불량. 숫자의 
 #   cast 는 주조 표, weld 는 용접 표야. 이름 헷갈리지 말자~
 #   · DataFrame = 행과 열이 있는 표, 열 하나만 꺼낸 건 Series 라고 불러
 #   · 열 하나 꺼내기는 cast["샷"] 처럼 대괄호 안에 이름!
+# ★자세한 설명: pd.read_csv 는 첫 줄을 열 이름으로 쓰고 나머지 줄을 쉼표로 나눠 DataFrame 을 만들어. 열마다 값을 보고 int64·float64·str 같은 자료형을 정해.
+#   encoding 은 파일의 바이트를 어떤 규칙으로 글자로 바꿀지 정하는 거야. 안 맞으면 UnicodeDecodeError 가 나거나 한글이 깨져.
+#   · 경로가 틀리면 FileNotFoundError.
+#   · 빈 칸과 "NA", "NaN", "null" 같은 글자는 기본으로 NaN 으로 읽혀.
 cast = pd.read_csv(CAST_FILE, encoding="utf-8-sig")  # 주조(다이캐스팅) 표
 weld = pd.read_csv(WELD_FILE, encoding="utf-8-sig")  # 용접(스폿용접) 표
 # encoding="utf-8-sig" = 파일 맨 앞에 BOM 이 붙어 있으면 떼고 읽으라는 뜻입니다.
@@ -177,6 +199,10 @@ print("    주조 표:", cast.shape, "  용접 표:", weld.shape)
 #   · True 는 1, False 는 0 으로 더해져. 그래서 sum 이 곧 개수야!
 #   · int( ) 는 결과를 평범한 정수로 바꾸는 것
 #   예) int(pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().sum())  → 3
+# ★자세한 설명: cast.isna() 는 같은 모양의 bool DataFrame, 첫 sum() 은 열 이름을 index 로 갖는 정수 Series, 둘째 sum() 은 numpy 정수(np.int64) 하나야.
+#   int( ) 로 감싸면 화면에 np.int64(...) 같은 꼬리표 없이 평범한 파이썬 정수로 찍혀.
+#   · 같은 값을 cast.isna().to_numpy().sum() 으로도 구할 수 있어.
+#   예) repr(np.int64(3))  → 'np.int64(3)'
 print(
     "    주조 표 빈 칸:",
     int(cast.isna().sum().sum()),
@@ -193,6 +219,10 @@ print()
 #   · 사전(dict) = '이름표: 내용' 짝을 모아 둔 것
 #   · 기본은 많이 나온 값부터 나와
 #   예) pd.Series([0, 0, 1]).value_counts().to_dict()  → {0: 2, 1: 1}
+# ★자세한 설명: value_counts() 는 값별 개수를 세서 index=값, 값=개수인 Series 를 돌려주고, 기본(sort=True)으로 개수 내림차순이야. NaN 은 기본으로 빠져.
+#   normalize=True 면 비율이, dropna=False 면 NaN 개수도 같이 나와.
+#   · 0/1 의 뜻은 표마다 달라. 여기서도 주조는 1=이상, 용접은 1=정상이라 반대야.
+#   예) pd.Series([0, 0, 1]).value_counts(normalize=True).round(2).to_dict()  → {0: 0.67, 1: 0.33}
 print("    상태 값별 줄 수:", cast[LABEL].value_counts().to_dict(), " (0=정상 1=이상)")
 print(
     "    판정 값별 줄 수:",
@@ -209,6 +239,10 @@ print(
 #   둘이 다르면 어떤 값이 두 번 이상 있다는 신호! 오호
 #   · nunique 는 빈 칸을 세지 않아
 #   예) pd.Series([1, 2, 2, 3]).nunique()  → 3
+# ★자세한 설명: nunique() 는 NaN 을 뺀 서로 다른 값의 개수를 int 로 돌려줘. dropna=False 를 주면 NaN 도 한 종류로 세.
+#   unique() 는 개수 대신 그 값들 자체를 배열로 돌려줘.
+#   · nunique 가 len 보다 작다는 건 '어떤 값이 겹친다' 까지만 알려 줘. 어느 값인지는 duplicated() 나 value_counts() 로 봐.
+#   예) pd.Series([1, None, None]).nunique(dropna=False)  → 2
 print(
     "    샷 번호 - 서로 다른 값:", cast["샷"].nunique(), "개 / 줄 수:", len(cast), "줄"
 )
@@ -260,6 +294,10 @@ print("    사이클타임이 큰 5줄")
 #   · 대괄호가 두 겹인 이유: 바깥은 '고르기', 안쪽은 '열 이름 리스트'
 #   · to_string(index=False) = 왼쪽 줄 번호 없이 글자로 바꾸기
 #   예) pd.Series([3, 9, 5]).nlargest(2).tolist()  → [9, 5]
+# ★자세한 설명: nlargest(n, "열") 은 그 열 값이 큰 n 개 행을 큰 순서로 담은 새 DataFrame 을 돌려줘. sort_values("열", ascending=False).head(n) 과 결과가 같고 큰 표에선 더 빨라.
+#   짝꿍 nsmallest 는 작은 쪽이야. NaN 은 후보에서 빠져.
+#   · n 번째 자리에 동점이 걸리면 기본(keep="first")은 먼저 나온 줄만 뽑아. keep="all" 이면 동점까지 다 나와.
+#   예) pd.Series([5, 9, 9]).nlargest(1, keep="all").tolist()  → [9, 9]
 print(
     cast.nlargest(5, "사이클타임")[["샷", "사이클타임", LABEL]].to_string(index=False)
 )
@@ -275,6 +313,11 @@ print()
 #   · = 는 담기, == 는 같은지 비교. 자주 하는 실수니까 조심!
 #   · 그 표를 sum().sum() 하면 True 개수 = 해당 숫자가 적힌 칸 수
 #   예) int((pd.DataFrame({"a": [999, 1], "b": [999, 2]}) == 999).sum().sum())  → 2
+# ★자세한 설명: cast[MEAS] == suspect 는 다섯 열의 모든 칸을 숫자 하나와 비교해 같은 모양의 bool DataFrame 을 만들어. sum().sum() 으로 True 개수를 세.
+#   for 는 튜플 (999, -999, 0) 값을 차례로 suspect 에 담아 들여쓴 두 줄을 세 번 실행해.
+#   · NaN == 999 는 False 라서 빈 칸은 안 세어져.
+#   · 정수 999 와 실수 999.0 은 == 로 같다고 나와서, 열 자료형이 float 이어도 잘 잡혀.
+#   예) 999 == 999.0  → True
 for suspect in (999, -999, 0):
     hit = int((cast[MEAS] == suspect).sum().sum())
     print(f"    측정 5열에 {suspect} 이 적힌 칸: {hit} 개")
@@ -286,6 +329,10 @@ print(
     #   첫 번째는 열마다 최솟값, 두 번째는 그 최솟값들 중 최솟값이야 히히
     #   · max().max() 도 똑같은 방식!
     #   예) int(pd.DataFrame({"a": [5, 3], "b": [8, 1]}).min().min())  → 1
+    # ★자세한 설명: DataFrame.min() 은 열마다 NaN 을 뺀 최솟값을 담은 Series 고, 거기에 다시 .min() 을 하면 그중 최솟값 하나(스칼라)가 나와.
+    #   한 번에 하려면 min(axis=None) 도 같은 값을 줘.
+    #   · 전부 NaN 인 열의 최솟값은 NaN 인데, 둘째 min 에서 다시 빠져.
+    #   예) float(pd.DataFrame({"a": [5, 3], "b": [8, 1]}).min(axis=None))  → 1.0
     "/ 가장 큰 값:",
     cast[MEAS].max().max(),
 )
@@ -345,6 +392,11 @@ print("[3] describe() 로 분포 여덟 줄 보기")
 #   round(2) 는 소수 둘째 자리까지 반올림해서 보여 주는 거야~
 #   · 점(.)으로 이어 쓰면 앞의 결과에 다음 일을 시키는 거야
 #   예) float(pd.Series([1, 2, 3, 4, 5]).describe()["50%"])  → 3.0
+# ★자세한 설명: DataFrame.describe() 는 숫자 열마다 count·mean·std·min·25%·50%·75%·max 를 계산해 8행 × 열 수의 DataFrame 을 돌려줘. 글자 열은 기본으로 빠져.
+#   round(2) 는 표의 모든 숫자를 반올림한 새 표를 줄 뿐, 원본 값은 안 바꿔.
+#   · std 는 표본 표준편차(분모 n-1)야.
+#   · 25%·75% 는 선형 보간으로 계산해서 실제 데이터에 없는 값이 나올 수 있어.
+#   예) float(pd.Series([1, 2, 3, 4]).describe()["25%"])  → 1.75
 print(cast[MEAS].describe().round(2).to_string())
 print()
 print("    사이클타임만 자세히 (소수점 세 자리까지)")
@@ -361,6 +413,11 @@ print(
 #   · 둘의 차이가 크면 "멀리 있는 값이 있나?" 하고 의심해 보자
 #   예) float(pd.Series([1, 2, 3, 100]).mean())  → 26.5
 #   예) float(pd.Series([1, 2, 3, 100]).median())  → 2.5
+# ★자세한 설명: mean() 은 합을 개수로 나눠서 모든 값의 크기가 반영되고, median() 은 정렬 후 가운데 위치만 봐서 큰 값 몇 개에는 거의 안 움직여. 둘 다 NaN 을 빼고 float 를 돌려줘.
+#   평균 > 중앙값 이면 오른쪽(큰 쪽)으로 꼬리가 긴 분포라는 힌트야.
+#   · 파이썬 내장 round 는 딱 .5 에서 '짝수 쪽' 으로 반올림해(은행가 반올림). 학교에서 배운 반올림과 다를 수 있어.
+#   예) round(2.5)  → 2
+#   예) round(3.5)  → 4
 print(
     "    평균 - 중앙값 =",
     round(cast["사이클타임"].mean() - cast["사이클타임"].median(), 3),
@@ -394,6 +451,10 @@ print("    사이클타임 Q1 / Q2 / Q3")
 #   · 25 가 아니라 0.25 로 써야 해. 25 를 넣으면 에러야!
 #   예) float(pd.Series([10, 20, 30, 40]).quantile(0.25))  → 17.5
 #   예) pd.Series([1, 2, 3, 4, 5]).quantile([0.25, 0.5]).tolist()  → [2.0, 3.0]
+# ★자세한 설명: quantile(q) 는 NaN 을 뺀 값을 정렬한 뒤 위치 (n-1)×q 의 값을 선형 보간으로 계산해. q 하나면 float, 리스트면 index=q 인 Series 를 돌려줘.
+#   interpolation="lower" 같은 옵션을 주면 보간 대신 실제 값 중 하나를 골라.
+#   · q 는 0~1 사이여야 해. 범위를 벗어나면 ValueError.
+#   예) float(pd.Series([10, 20, 30, 40]).quantile(0.25, interpolation="lower"))  → 10.0
 print(cycle.quantile([0.25, 0.50, 0.75]).to_string())
 print(
     "    같은 값을 하나씩:",
@@ -411,6 +472,10 @@ print()
 #   · 정렬해도 원본 cast 는 그대로야
 #   예) pd.Series([3.0, None, 1.0]).dropna().sort_values().reset_index(drop=True).tolist()  → [1.0, 3.0]
 #   예) int(pd.Series([10, 20, 30]).iloc[1])  → 20
+# ★자세한 설명: dropna() 는 NaN 을 뺀 새 Series, sort_values(kind="stable") 은 값 순 정렬(동점은 원래 순서), reset_index(drop=True) 는 index 를 0부터 다시 매기고 옛 index 는 버려.
+#   drop=True 를 안 주면 옛 index 가 'index' 라는 열로 살아나서 결과가 DataFrame 이 돼.
+#   · reset 을 안 하면 iloc[46] 은 되지만 press[46] 이나 loc[46] 은 '이름이 46 인 줄' 을 찾아서 다른 값이 나오거나 KeyError.
+#   예) type(pd.Series([3, 1]).reset_index()).__name__  → 'DataFrame'
 press = cast["실린더압력"].dropna().sort_values(kind="stable").reset_index(drop=True)
 # 위 한 줄은 왼쪽부터 한 단계씩 읽습니다
 #   cast["실린더압력"]          열 하나를 꺼냅니다 (202칸 중 14칸은 빈 칸)
@@ -529,6 +594,10 @@ print()
 #   여기선 일부러 틀려 보는 실험이야! 이름도 wrong 이지 ㅎㅎ
 #   · cycle 자체는 안 바뀌어. 결과를 wrong 에 따로 받았으니까
 #   예) pd.Series([1.0, None]).fillna(0).tolist()  → [1.0, 0.0]
+# ★자세한 설명: fillna(0) 은 NaN 칸만 0 으로 바꾼 새 Series 를 돌려주고, 원본 cycle 은 그대로야.
+#   0 은 '진짜 값' 이 되어 count·quantile·mean 계산에 다 들어가서 분포가 아래로 끌려가.
+#   · 채우고 나면 0 과 빈 칸을 구분할 수 없으니, 채우기 전에 isna() 마스크를 남겨 둬야 해.
+#   예) float(pd.Series([10.0, None]).fillna(0).quantile(0.5))  → 5.0
 wrong = cycle.fillna(0)
 print("    빈 칸을 0 으로 채우고 다시 계산하면 (일부러 틀리게 해 보는 것)")
 print("      유효 개수:", int(wrong.count()), "개")
@@ -553,6 +622,10 @@ print()
 #   · axis=1 은 가로(줄) 방향, 안 쓰면 세로(열) 방향이야
 #   · 아래 cast.loc[조건, "샷"] 은 "조건에 맞는 줄의 샷 열" 이라는 뜻
 #   예) pd.DataFrame({"a": [None, 1], "b": [None, None]}).isna().all(axis=1).tolist()  → [True, False]
+# ★자세한 설명: isna().all(axis=1) 은 행마다 고른 열의 bool 이 전부 True 일 때만 True 인 bool Series(길이 = 행 수)를 돌려줘.
+#   cast.loc[조건, "샷"] 은 조건이 True 인 줄의 "샷" 열 Series 고, tolist() 로 list 로 꺼내.
+#   · any(axis=1) 은 '하나라도' 버전이야. 헷갈리면 둘의 결과 개수를 비교해 봐.
+#   예) pd.DataFrame({"a": [None, 1], "b": [None, None]}).isna().any(axis=1).tolist()  → [True, True]
 print("    측정 5열을 통째로 못 잰 줄:", int(cast[MEAS].isna().all(axis=1).sum()), "줄")
 print("    그 줄의 샷 번호:", cast.loc[cast[MEAS].isna().all(axis=1), "샷"].tolist())
 print(
@@ -616,6 +689,11 @@ q3 = cycle.quantile(0.75)
 #   · 1.5 * iqr 의 * 는 곱하기. 수학처럼 붙여 쓰면(1.5iqr) 에러!
 #   · 곱하기가 빼기·더하기보다 먼저 계산돼
 #   예) 30 + 1.5 * (30 - 10)  → 60.0
+# ★자세한 설명: q1, q3 가 float 라서 iqr, low, high 도 전부 float 하나씩이야. 계산 순서는 * 가 + - 보다 먼저야.
+#   IQR 은 가운데 50% 가 퍼진 폭이라 양 끝 극단값에 영향을 덜 받아.
+#   · 1.5 는 관례(튜키 규칙)일 뿐 법칙이 아니야. 배수를 키우면 경계가 넓어져서 덜 걸러져.
+#   · 음수가 될 수 없는 측정값이어도 low 는 음수로 나올 수 있어.
+#   예) 10 - 1.5 * (30 - 10)  → -20.0
 iqr = q3 - q1
 low = q1 - 1.5 * iqr
 high = q3 + 1.5 * iqr
@@ -648,6 +726,11 @@ print()
 #   · 조건마다 괄호를 꼭 쳐야 해. 빼먹으면 에러가 나거나 엉뚱한 결과!
 #   · 표(Series)끼리는 or 대신 | , and 대신 & 를 써
 #   예) ((pd.Series([1, 5, 99]) < 2) | (pd.Series([1, 5, 99]) > 50)).tolist()  → [True, False, True]
+# ★자세한 설명: (cycle < low) 와 (cycle > high) 는 각각 bool Series 이고, | 가 같은 index 끼리 칸마다 OR 을 해서 새 bool Series 를 만들어. sum() 으로 True 개수를 세.
+#   | 는 < > 보다 먼저 계산돼서, 괄호가 없으면 low | cycle 을 먼저 하려다 TypeError 가 나거나 이상한 결과가 나와.
+#   · or 를 쓰면 ValueError(The truth value of a Series is ambiguous).
+#   · NaN 은 두 비교 모두 False 라서 경계 밖으로 안 세어져.
+#   예) ((pd.Series([None, 99.0]) < 2) | (pd.Series([None, 99.0]) > 50)).tolist()  → [False, True]
 print("    경계 밖 개수:", int(((cycle < low) | (cycle > high)).sum()), "개")
 print(
     "      그중 아래쪽:",
@@ -662,6 +745,10 @@ print("    배수를 바꿔 보면")
 #   글자 앞의 f 는 {중괄호} 자리에 값을 끼워 넣는 f-string 이야~
 #   · 들여쓴 줄 전부가 for 안에서 반복돼
 #   예) f"배수 {1.5} -> {round(3.14159, 3)}"  → '배수 1.5 -> 3.142'
+# ★자세한 설명: for 는 실수 세 개를 mult 에 차례로 담아 들여쓴 블록을 세 번 실행하고, 매 바퀴 lo2·hi2·cnt 를 새로 계산해 덮어써.
+#   f-string 중괄호 안에는 round(lo2, 3) 같은 함수 호출도 넣을 수 있어. {lo2:.3f} 와 달리 round 는 끝자리 0 을 안 붙여.
+#   · 반복이 끝나면 lo2, hi2 에는 마지막 mult(3.0) 의 값만 남아.
+#   예) f"{round(2.5, 3)} / {2.5:.3f}"  → '2.5 / 2.500'
 for mult in (1.0, 1.5, 3.0):
     lo2 = q1 - mult * iqr
     hi2 = q3 + mult * iqr
@@ -742,6 +829,10 @@ print("[7] 경계 밖 6줄")
 #   · 이렇게 고르기에 쓰는 참거짓 열을 '마스크'라고도 불러
 #   · 빈 칸은 크기 비교가 항상 False 라서 far 에 안 들어가
 #   예) (pd.Series([20.0, None, 90.0]) > 50).tolist()  → [False, False, True]
+# ★자세한 설명: far 는 cycle 과 같은 index 를 가진 bool Series 야. 변수에 담아 두면 같은 조건을 다시 계산하지 않고 loc·sum·~ 에 재사용할 수 있어.
+#   len(far) 는 전체 줄 수(빈 칸 줄 포함), far.sum() 은 True 개수야.
+#   · cast.loc[far, [...]] 는 far 의 index 와 cast 의 index 를 맞춰 고르니까, cast 에서 꺼낸 cycle 로 만든 마스크라서 안전해.
+#   · 나중에 cycle 이 바뀌어도 far 는 저절로 다시 계산되지 않아.
 far = (cycle < low) | (cycle > high)  # 참거짓 열. 참인 자리가 경계 밖입니다
 print("    far 는 참거짓 열입니다. 길이:", len(far), " 참의 개수:", int(far.sum()))
 print()
@@ -752,6 +843,11 @@ print()
 #   · sorted( ) 는 작은 순으로 정렬한 새 리스트를 줘
 #   · ~ 는 not 의 표(Series) 버전이라고 생각하면 돼
 #   예) pd.Series([1, 2, 3])[~pd.Series([True, False, True])].tolist()  → [2]
+# ★자세한 설명: cycle[far] 는 far 가 True 인 칸만 남긴 Series(원래 index 유지), cycle[~far] 는 나머지야. ~far 쪽엔 빈 칸 줄도 섞여 있지만 min()/max() 가 NaN 을 빼고 계산해.
+#   sorted(리스트) 는 정렬된 새 list 를 돌려주고 원본은 그대로야. list.sort() 는 제자리 정렬하고 None 을 돌려줘.
+#   · ~ 는 bool Series 에만 써. 정수 Series 에 쓰면 비트 반전(1 → -2)이 돼.
+#   예) sorted([3, 1, 2])  → [1, 2, 3]
+#   예) [3, 1, 2].sort() is None  → True
 print("    경계 밖 값만:", sorted(cycle[far].tolist()))
 print("    경계 안 값의 범위:", cycle[~far].min(), "~", cycle[~far].max())
 print(
@@ -806,6 +902,10 @@ print("[8] IQR 경계와 상태 라벨을 대조합니다")
 #   · index=cast.index 는 원래 표와 같은 줄 번호를 붙이라는 뜻
 #   · 덧칠이라 나중에 쓴 줄이 이겨!
 #   예) pd.Series("안", index=range(3)).mask(pd.Series([False, True, False]), "밖").tolist()  → ['안', '밖', '안']
+# ★자세한 설명: pd.Series("경계 안", index=cast.index) 는 글자 하나를 index 길이만큼 복제해 Series 를 만들어. zone[bool] = 값 은 True 인 칸에만 써넣는 대입이라 zone 자체가 바뀌어.
+#   name="IQR분류" 는 Series 의 이름표라서 표에 붙이거나 crosstab 에 쓸 때 축 이름으로 보여.
+#   · 대입 순서가 결과를 정해. 나중 줄이 앞 줄을 덮어써서 "경계 밖" 이 마지막에 이겨.
+#   예) pd.Series("x", index=[0, 1], name="분류").name  → '분류'
 zone = pd.Series("경계 안", index=cast.index, name="IQR분류")
 zone[cycle.isna()] = "미측정"
 zone[far] = "경계 밖"
@@ -825,6 +925,10 @@ print("    IQR분류 x 상태 교차표")
 #   앞에 넣은 게 세로(행), 뒤에 넣은 게 가로(열)가 돼~
 #   · 겹치는 줄이 없는 칸은 0 이야
 #   예) pd.crosstab(pd.Series(["밖", "안", "안"]), pd.Series([1, 0, 0])).values.tolist()  → [[0, 1], [2, 0]]
+# ★자세한 설명: pd.crosstab(행기준, 열기준) 은 두 Series 를 index 로 짝지어 (행 값, 열 값) 조합마다 줄 수를 센 DataFrame 을 돌려줘. 행·열 이름은 정렬돼.
+#   margins=True 면 합계(All) 행·열이 붙고, normalize="index" 면 행마다 비율로 바뀌어.
+#   · 둘 중 하나라도 NaN 인 줄은 세지 않아. 그래서 미측정을 NaN 대신 글자로 칠해 둔 거야.
+#   예) pd.crosstab(pd.Series(["a", "b"]), pd.Series([1, 1]), margins=True).values.tolist()  → [[1, 1], [1, 1], [2, 2]]
 print(pd.crosstab(zone, cast[LABEL]).to_string())
 print()
 print(
@@ -845,6 +949,11 @@ print(
 #   상태 1 이면서 경계 밖인 줄이 몇 개인지 보는 중!
 #   · (cast[LABEL] == 1) 의 괄호를 빼면 계산 순서가 꼬여
 #   예) int((pd.Series([True, True, False]) & (pd.Series([1, 0, 1]) == 1)).sum())  → 1
+# ★자세한 설명: far & (cast[LABEL] == 1) 은 같은 index 끼리 칸마다 AND 를 한 bool Series 고, sum() 이 '둘 다 True' 인 줄 수야.
+#   & 는 == 보다 먼저 계산돼서, 괄호 없이 far & cast[LABEL] == 1 로 쓰면 (far & cast[LABEL]) == 1 로 읽혀 엉뚱한 결과가 나와.
+#   · and 를 쓰면 ValueError(ambiguous).
+#   예) True & 3 == 1  → True
+#   예) True & (3 == 1)  → False
 print(
     "    상태 1 전체",
     int((cast[LABEL] == 1).sum()),
@@ -873,6 +982,11 @@ print()
 #   파일을 새로 읽어서 라벨을 안 건드렸는지 확인하는 거야~
 #   · == 는 칸마다 답하고, equals 는 전체에 대해 한 번만 답해
 #   예) pd.Series([0, 1]).equals(pd.Series([0, 1]))  → True
+# ★자세한 설명: equals 는 두 객체의 모양·index·값·자료형이 모두 같으면 True 하나를 돌려줘. 같은 위치의 NaN 끼리도 같다고 봐줘.
+#   (a == b).all() 은 NaN 이 끼면 False 가 되지만 equals 는 True 야.
+#   · 자료형이 다르면(int64 vs float64) 값이 같아 보여도 False.
+#   예) bool((pd.Series([1.0, None]) == pd.Series([1.0, None])).all())  → False
+#   예) pd.Series([1.0, None]).equals(pd.Series([1.0, None]))  → True
 print(
     "    상태 열이 원본과 같은가:",
     cast[LABEL].equals(pd.read_csv(CAST_FILE, encoding="utf-8-sig")[LABEL]),
@@ -983,6 +1097,10 @@ print("    판정별 통전전류 평균·중앙값")
 #   agg([...]) 는 개수·평균 같은 요약을 여러 개 한 번에 시키는 거야~
 #   · 순서: 묶고 → 열 고르고 → 요약하고 → 반올림
 #   예) pd.DataFrame({"g": [0, 0, 1], "v": [2, 4, 9]}).groupby("g")["v"].agg(["count", "mean"]).values.tolist()  → [[2.0, 3.0], [1.0, 9.0]]
+# ★자세한 설명: groupby(WELD_LABEL)["통전전류"] 는 라벨 값별로 묶은 SeriesGroupBy 고, agg([...]) 는 그룹마다 리스트의 함수를 각각 계산해 행=그룹, 열=함수 이름인 DataFrame 을 돌려줘.
+#   count 는 NaN 을 뺀 개수, size 는 NaN 까지 센 줄 수야.
+#   · 라벨이 NaN 인 줄은 기본으로 어느 그룹에도 안 들어가.
+#   예) pd.Series([1, None, 3]).groupby(pd.Series(["A", "A", "B"])).agg(["count", "size"]).values.tolist()  → [[1, 2], [1, 1]]
 print(
     weld.groupby(WELD_LABEL)["통전전류"]
     .agg(["count", "mean", "median", "min", "max"])
@@ -1055,6 +1173,10 @@ print("[10] IQR 방식과 Z-score 방식")
 #   · 뒤에 나오는 abs() 는 부호를 떼는 절댓값!
 #   예) ((pd.Series([2, 4, 6]) - 4) / pd.Series([2, 4, 6]).std()).tolist()  → [-1.0, 0.0, 1.0]
 #   예) pd.Series([-3, 2]).abs().tolist()  → [3, 2]
+# ★자세한 설명: cycle.mean(), cycle.std() 는 각각 float 하나고, Series - 숫자, Series / 숫자 는 브로드캐스팅으로 모든 칸에 같은 계산을 해서 같은 index 의 float Series 를 돌려줘.
+#   std 는 표본 표준편차(ddof=1)야. scipy.stats.zscore 는 기본이 ddof=0 이라 값이 살짝 달라.
+#   · 극단값이 크면 평균과 표준편차 자체가 끌려가서, 정작 그 값의 Z 가 작게 나올 수 있어.
+#   예) ((pd.Series([2, 4, None]) - 3) / 1).tolist()  → [-1.0, 1.0, nan]
 zscore = (cycle - cycle.mean()) / cycle.std()
 # 위 한 줄은 평균(값 하나)을 202칸 모두에서 빼고, 표준편차(값 하나)로 202칸 모두를 나눕니다.
 #   for 문 없이 칸마다 계산되는 것은 02 파일의 브로드캐스팅입니다.
@@ -1069,6 +1191,10 @@ print()
 #   compare["Z"] = ... 처럼 없는 이름에 담으면 열이 새로 생겨~
 #   · copy 없이 잘라낸 표를 고치면 경고가 뜰 수 있어
 #   · round(3) 은 소수 셋째 자리까지
+# ★자세한 설명: cast.loc[far, [...]] 는 고른 줄·열로 새 DataFrame 을 만들고, .copy() 는 그걸 독립된 사본으로 확실히 떼어 내. 그 뒤 compare["Z"] = Series 는 index 를 맞춰 새 열을 붙여.
+#   오른쪽에 True 같은 값 하나를 주면 모든 줄에 같은 값이 들어가(브로드캐스팅).
+#   · pandas 3 은 Copy-on-Write 라서 copy 를 안 해도 cast 가 바뀌진 않지만, '사본이다' 라는 의도를 코드에 남기려고 붙여 둬.
+#   · 오른쪽 Series 의 index 와 안 맞는 줄은 NaN 이 들어가.
 compare = cast.loc[far, ["샷", "사이클타임", LABEL]].copy()
 compare["Z"] = zscore[far].round(3)
 compare["IQR밖"] = True
@@ -1149,6 +1275,10 @@ print(
 #   frame(표), cols(열 이름 목록), label(라벨 열 이름) 을 받아
 #   · 괄호 안 이름은 '매개변수'. 부를 때 넣은 값이 여기에 담겨
 #   · 정의만으로는 실행 안 돼. iqr_report(...) 라고 불러야 움직여!
+# ★자세한 설명: def 는 함수 객체를 만들어 iqr_report 라는 이름에 묶어 둘 뿐이고, 본문은 iqr_report(cast, MEAS, LABEL) 처럼 호출될 때마다 새로 실행돼.
+#   frame·cols·label 은 함수 안에서만 쓰는 지역 변수라 바깥 변수와 섞이지 않아.
+#   · 호출할 때 인자 개수가 안 맞으면 TypeError(missing ... required positional argument).
+#   · 첫 줄 """...""" 는 docstring 이라 help(iqr_report) 로 볼 수 있어.
 def iqr_report(frame, cols, label):
     """열 목록을 받아 열마다 Q1·Q3·IQR·경계·경계밖 개수를 한 표로 만들어 줍니다.
 
@@ -1160,6 +1290,10 @@ def iqr_report(frame, cols, label):
     #   {"유효": ..., "Q1": ...} 는 사전이고, 이게 표의 한 줄이 돼
     #   · append = 리스트 맨 뒤에 하나 추가
     #   · mark 는 앞의 far 와 같은 '경계 밖' 참거짓 열이야
+    # ★자세한 설명: rows = [] 로 빈 list 를 만들고, 열마다 계산한 값으로 사전(dict)을 만들어 rows.append(사전) 으로 끝에 붙여. 반복이 끝나면 열 개수만큼 사전이 쌓여.
+    #   append 는 리스트를 제자리에서 바꾸고 None 을 돌려줘. 그래서 rows = rows.append(x) 로 쓰면 rows 가 None 이 돼.
+    #   · mark & (frame[label] == 0) 처럼 bool 끼리 & 로 '경계 밖이면서 라벨 0' 인 줄을 셀 수 있어.
+    #   예) [].append(1) is None  → True
     rows = []
     for c in cols:
         s = frame[c]
@@ -1186,6 +1320,10 @@ def iqr_report(frame, cols, label):
     #   index=cols 로 줄 이름을 열 이름들로 붙여 줘~
     #   · return 이 있어야 부른 쪽에서 결과를 받을 수 있어
     #   예) pd.DataFrame([{"Q1": 1}, {"Q1": 2}], index=["a", "b"]).index.tolist()  → ['a', 'b']
+    # ★자세한 설명: pd.DataFrame(사전 리스트, index=목록) 은 사전 하나를 한 행으로, 키를 열로 만들고 index 인자로 행 이름을 붙여. return 이 그 표를 부른 쪽으로 돌려줘.
+    #   index 길이와 사전 개수가 다르면 ValueError.
+    #   · return 이 없으면 함수는 None 을 돌려줘서 cast_report 가 None 이 돼.
+    #   예) pd.DataFrame([{"Q1": 1, "Q3": 3}]).columns.tolist()  → ['Q1', 'Q3']
     return pd.DataFrame(rows, index=cols)
 
 
@@ -1209,6 +1347,11 @@ print()
 #   · for 안의 a, b = x, y 는 두 변수에 한 번에 담기
 #   · 걸린 칸 수가 아니라 걸린 '줄' 수를 세게 돼
 #   예) (pd.Series([False, False]) | pd.Series([True, False])).tolist()  → [True, False]
+# ★자세한 설명: pd.Series(False, index=cast.index) 는 모든 줄이 False 인 bool Series 를 만들고, 반복마다 any_far | (조건1) | (조건2) 로 OR 해서 다시 담아. 한 번 True 가 된 줄은 끝까지 True 야.
+#   a, b = x, y 는 오른쪽 튜플을 풀어 두 변수에 동시에 담는 언패킹이야.
+#   · 시작값을 cast.index 로 만들어야 | 할 때 줄이 정확히 맞아.
+#   · 경계는 열마다 따로 계산돼. 열마다 기준선이 다르다는 거 기억해.
+#   예) (pd.Series([False, False]) | pd.Series([False, True]) | pd.Series([True, False])).tolist()  → [True, True]
 any_far = pd.Series(False, index=cast.index)
 for c in MEAS:
     s = cast[c]
@@ -1234,6 +1377,10 @@ print()
 #   os.path.join 으로 결과 폴더와 파일 이름을 이어 붙였어~
 #   · utf-8-sig 로 저장하면 엑셀에서 한글이 덜 깨져
 #   · 같은 이름의 파일이 있으면 묻지 않고 덮어쓰니 조심!
+# ★자세한 설명: to_csv(경로, encoding=...) 는 표를 CSV 글자로 바꿔 파일에 쓰고 None 을 돌려줘. 기본 index=True 라서 행 이름(여기선 열 이름들)도 첫 열로 저장돼.
+#   round(4) 를 먼저 해서 파일엔 소수 넷째 자리까지만 남고, cast_report 자체는 그대로야.
+#   · 그 파일을 엑셀로 열어 둔 채 다시 저장하면 PermissionError.
+#   · 행 이름이 필요 없으면 index=False 를 줘.
 cast_report.round(4).to_csv(
     os.path.join(OUT, "주조_분포요약.csv"), encoding="utf-8-sig"
 )
@@ -1430,6 +1577,10 @@ print("[12] 이상치 처리 선택지")
 # ★쉬운 설명: 큰따옴표 세 개 """ 는 여러 줄짜리 글자를 쓸 때 사용해~
 #   줄바꿈과 띄어쓰기가 보이는 그대로 찍혀!
 #   · 이 안의 df.loc 같은 건 실행되는 코드가 아니라 그냥 안내문이야
+# ★자세한 설명: """ ... """ 는 줄바꿈을 그대로 품은 문자열(str) 하나를 만들고, print 가 그걸 통째로 찍어. 맨 앞 줄바꿈과 들여쓰기 공백까지 글자에 포함돼.
+#   print 안에 넣은 이건 docstring 이 아니라 그냥 글자 값이야.
+#   · 안에 \n, \t 같은 역슬래시 조합이 있으면 특수문자로 바뀌어. 그대로 찍으려면 r"""...""" 를 써.
+#   예) """a\nb""".count("\n")  → 1
 print("""
     ① 그냥 둔다 (표시만)  'IQR분류' 열을 새로 붙인다. 202줄 그대로
          쓸 때 후보만 기록하고 판단은 사람이 할 때
@@ -1467,6 +1618,10 @@ print("[13] 표시만 붙이기")
 #   · 그러면 marked 를 고칠 때 cast 도 같이 바뀌어. 초보 단골 실수!
 #   · 아래 shape[1] 은 열 개수 (shape[0] 은 줄 수)
 #   예) pd.DataFrame({"a": [1, 2, 3]}).shape[1]  → 1
+# ★자세한 설명: cast.copy() 는 기본 deep=True 라 데이터까지 새로 복사한 독립 DataFrame 을 돌려줘. marked["IQR분류"] = zone 은 index 를 맞춰 새 열을 붙여.
+#   marked = cast 는 같은 객체를 가리키는 이름이 하나 늘 뿐이라, 열을 추가하면 cast 에도 생겨.
+#   · shape 는 (행 수, 열 수) 튜플이라 shape[1] 이 열 수야.
+#   · value_counts().to_dict() 로 분류마다 줄 수를 사전으로 확인해.
 marked = cast.copy()  # 원본은 그대로 두고 사본에 열을 붙입니다
 marked["IQR분류"] = zone  # [8]번에서 만든 세 칸짜리 분류
 print("    원본 열 수:", cast.shape[1], " 사본 열 수:", marked.shape[1])
@@ -1536,6 +1691,10 @@ print("[14] 경계 밖 줄 지우기")
 #   줄을 통째로 빼니까 다른 열 값도 같이 사라져~
 #   · 원본 cast 는 그대로고 결과를 kept 에 새로 담았어
 #   예) pd.DataFrame({"v": [1, 99, 2]}).loc[~pd.Series([False, True, False]), "v"].tolist()  → [1, 2]
+# ★자세한 설명: cast.loc[~far] 는 far 가 False 인 행(빈 칸 줄 포함)만 남긴 새 DataFrame 을 돌려주고, .copy() 로 독립 사본을 만들어. 원래 index 번호는 그대로라 중간이 비어.
+#   지운 줄 수는 len(cast) - len(kept) 로 바로 검산할 수 있어.
+#   · 줄째 지우니 사이클타임 말고 다른 열(라벨 포함)도 같이 사라져서 라벨 비율이 바뀔 수 있어.
+#   예) pd.DataFrame({"v": [1, 99, 2]}).loc[~pd.Series([False, True, False])].index.tolist()  → [0, 2]
 kept = cast.loc[~far].copy()  # far 가 참인 줄만 빼고 다 남깁니다
 print("    원본:", cast.shape, " -> 제거 후:", kept.shape)
 print("    지운 줄 수:", len(cast) - len(kept), "줄")
@@ -1559,6 +1718,10 @@ print(
 # ★쉬운 설명: 참거짓의 평균은 곧 '비율'이야. 신기하지? 히히
 #   True=1, False=0 이니까 평균에 100 을 곱하면 퍼센트!
 #   예) float((pd.Series([1, 0, 0, 0]) == 1).mean() * 100)  → 25.0
+# ★자세한 설명: cast[LABEL] == 1 은 bool Series 고, mean() 은 True=1, False=0 으로 평균을 내서 True 의 비율(float)을 돌려줘. × 100 이면 퍼센트야.
+#   (조건).sum() 은 개수, (조건).mean() 은 비율이고 분모는 전체 줄 수야.
+#   · 라벨에 NaN 이 있으면 NaN == 1 은 False 라서 '1 이 아님' 쪽으로 세어져.
+#   예) float((pd.Series([1, None, 0, 1]) == 1).mean())  → 0.5
 print(
     "      상태 1 비율:",
     round((cast[LABEL] == 1).mean() * 100, 2),
@@ -1581,6 +1744,11 @@ print("    그 6줄의 실린더압력:", cast.loc[far, "실린더압력"].tolis
 #   [11]번에서 만든 요약표의 경계값을 다시 꺼내 쓰는 거야~
 #   · loc 은 이름으로, iloc 은 번호(위치)로 찾아
 #   예) int(pd.DataFrame({"위경계": [10, 20]}, index=["a", "b"]).loc["b", "위경계"])  → 20
+# ★자세한 설명: loc["행이름", "열이름"] 처럼 행과 열을 하나씩 주면 표가 아니라 칸 값 하나(스칼라)를 돌려줘.
+#   칸 하나만 빠르게 볼 땐 .at["행", "열"] 도 같은 결과야.
+#   · 행·열 이름에 오타가 있으면 KeyError.
+#   · 같은 이름의 행이 여러 개면 스칼라가 아니라 Series 가 나와.
+#   예) int(pd.DataFrame({"x": [10, 20]}, index=["a", "b"]).at["b", "x"])  → 20
 press_low = cast_report.loc["실린더압력", "아래경계"]
 press_high = cast_report.loc["실린더압력", "위경계"]
 press_far = (cast["실린더압력"] < press_low) | (cast["실린더압력"] > press_high)
@@ -1667,6 +1835,12 @@ def peel(series, times):
     #   끝 숫자는 포함 안 되니까 +1 을 한 거야!
     #   · turn 은 지금 몇 번째 반복인지 알려 주는 번호
     #   예) list(range(1, 4 + 1))  → [1, 2, 3, 4]
+    # ★자세한 설명: range(1, times + 1) 은 1, 2, ..., times 를 차례로 내주는 range 객체야. 리스트를 미리 만들지 않아서 메모리를 거의 안 써.
+    #   세 번째 인자로 간격(step)을 줄 수 있어.
+    #   · times 가 0 이하면 한 번도 안 돌아.
+    #   · range 에 실수(1.5)를 넣으면 TypeError.
+    #   예) list(range(1, 0 + 1))  → []
+    #   예) list(range(0, 10, 3))  → [0, 3, 6, 9]
     for turn in range(1, times + 1):
         a = rest.quantile(0.25)
         b = rest.quantile(0.75)
@@ -1682,6 +1856,9 @@ def peel(series, times):
         #   있으면 아래에서 rest = rest[~mark] 로 남은 것만 다시 담아~
         #   · break 는 가장 가까운 for 하나만 빠져나가
         #   · 다음 바퀴는 줄어든 rest 로 Q1·Q3 을 새로 구해
+        # ★자세한 설명: break 는 그 자리에서 가장 가까운 for 문을 즉시 끝내고 반복문 다음 줄로 넘어가. 남은 turn 은 실행되지 않아.
+        #   rest = rest[~mark] 는 경계 밖을 뺀 새 Series 로 rest 를 갈아 끼우는 거라, 다음 바퀴의 quantile 이 줄어든 데이터로 다시 계산돼.
+        #   · continue 는 이번 바퀴만 건너뛰고 다음 바퀴로 가. break 와 헷갈리지 마.
         if int(mark.sum()) == 0:
             print("            더 지울 게 없습니다. 여기서 멈춥니다")
             break
@@ -1803,6 +1980,10 @@ print("[16] clip 으로 경계에 눌러 담기")
 # ★쉬운 설명: clip(lower, upper) = 선 밖의 값을 선 위로 눌러 담기!
 #   값이 선 안이면 그대로 두고, 줄 수도 안 변해~
 #   예) pd.Series([-5, 3, 100]).clip(lower=0, upper=10).tolist()  → [0, 3, 10]
+# ★자세한 설명: clip(lower, upper) 는 lower 보다 작은 값은 lower 로, upper 보다 큰 값은 upper 로 바꾼 새 Series 를 돌려줘. NaN 은 그대로 NaN 이야.
+#   한쪽만 줄 수도 있어(clip(lower=0)).
+#   · 바뀐 값들이 경계값 하나에 몰려서, 경계값과 같은 값의 개수가 갑자기 늘어나.
+#   예) pd.Series([None, 50.0]).clip(upper=10).tolist()  → [nan, 10.0]
 squeezed = cycle.clip(lower=low, upper=high)  # 경계 밖 값을 경계값으로 바꿉니다
 print("    줄 수는 그대로:", len(cycle), "->", len(squeezed))
 print(
@@ -1821,12 +2002,20 @@ print("    바뀐 칸 수를 != 로만 세면:", int((cycle != squeezed).sum()),
 #   · 안 걸면 빈 칸 14개까지 "바뀜" 으로 세어져
 #   예) float("nan") != float("nan")  → True
 #   예) pd.Series([1.0, None]).notna().tolist()  → [True, False]
+# ★자세한 설명: cycle != squeezed 는 같은 index 끼리 칸마다 비교한 bool Series 인데, 빈 칸은 NaN != NaN 이 True 라서 '바뀜' 으로 잘못 잡혀. & cycle.notna() 로 그 칸들을 False 로 꺼.
+#   notna() 는 isna() 의 반대(값이 있으면 True)야.
+#   · cycle.ne(squeezed) 도 != 와 같은 결과라서 똑같이 notna() 조건이 필요해.
+#   예) (pd.Series([1.0, None]) != pd.Series([1.0, None])).tolist()  → [False, True]
 changed = (cycle != squeezed) & cycle.notna()  # 빈 칸을 제외하고 세야 맞습니다
 print("    빈 칸을 빼고 세면:", int(changed.sum()), "개")
 # ★쉬운 설명: [ ... for a, b in zip(A, B)] 는 한 줄로 리스트 만들기야~
 #   zip 이 두 목록을 지퍼처럼 짝지어 줘! 히히
 #   · (a, round(b, 4)) 같은 괄호 묶음은 튜플이라고 해
 #   예) [(a, b) for a, b in zip([76, 91], [58, 58])]  → [(76, 58), (91, 58)]
+# ★자세한 설명: zip(A, B) 는 두 묶음에서 같은 위치 값끼리 튜플로 짝지어 하나씩 내주고, 리스트 컴프리헨션이 그걸 a, b 로 풀어 (a, round(b, 4)) 튜플 list 를 만들어.
+#   cycle[changed] 와 squeezed[changed] 는 같은 마스크로 골라서 길이와 순서가 같아.
+#   · 길이가 다르면 zip 은 짧은 쪽에 맞춰 조용히 멈춰서 값이 빠져도 에러가 안 나. zip(A, B, strict=True) 를 주면 ValueError 로 알려 줘.
+#   예) list(zip([1, 2, 3], ["a", "b"]))  → [(1, 'a'), (2, 'b')]
 print(
     "    바뀐 값:",
     [
@@ -1969,6 +2158,10 @@ print("[17] 경계 밖을 빈 칸으로 바꾸기")
 #   줄은 남기고 못 믿는 값만 가리는 거야
 #   · 앞의 far 처럼 같은 길이의 참거짓 열을 넣어 줘
 #   예) pd.Series([1, 99]).mask(pd.Series([False, True])).isna().tolist()  → [False, True]
+# ★자세한 설명: Series.mask(cond) 는 cond 가 True 인 칸을 NaN 으로, False 인 칸은 원래 값으로 둔 같은 길이의 새 Series 를 돌려줘. where 의 정반대야.
+#   두 번째 인자를 주면 NaN 대신 그 값으로 바꿔(mask(cond, 0)).
+#   · 정수 Series 면 NaN 을 담으려고 float64 로 바뀌어.
+#   예) str(pd.Series([1, 99]).mask(pd.Series([False, True])).dtype)  → 'float64'
 blanked = cycle.mask(far)  # far 가 참인 자리를 NaN 으로 만듭니다
 print("    빈 칸:", int(cycle.isna().sum()), "->", int(blanked.isna().sum()), "개")
 print(
@@ -1989,6 +2182,10 @@ print("    길 (나) 중앙값으로 채우면")
 #   median() 은 빈 칸을 빼고 계산해 줘!
 #   · 채운 값은 진짜 측정값이 아니라 우리가 만든 숫자라는 걸 잊지 마
 #   예) float(pd.Series([1.0, None, 5.0]).median())  → 3.0
+# ★자세한 설명: blanked.median() 은 원래 빈 칸과 가린 칸을 모두 뺀 값들의 중앙값(float 하나)이고, fillna(mid) 는 그 값으로 모든 NaN 을 채운 새 Series 야.
+#   경계 밖을 먼저 가린 뒤 중앙값을 구해서 대표값이 덜 흔들려.
+#   · 원래 빈 칸 14개도 같이 채워진다는 점 주의! 가린 칸만 바꾸려면 cycle.mask(far, mid) 처럼 써.
+#   예) pd.Series([1.0, 99.0, None]).mask(pd.Series([False, True, False]), 5.0).tolist()  → [1.0, 5.0, nan]
 mid = blanked.median()
 refilled = blanked.fillna(mid)
 print("      쓸 중앙값:", mid, " (경계 밖을 뺀 뒤의 중앙값입니다)")
@@ -2065,6 +2262,10 @@ print("[18] 네 가지 처리를 한 표로")
 # ★쉬운 설명: '처리 이름: 결과 열' 짝을 사전에 모아 두는 중이야~
 #   이렇게 해 두면 다음에서 for 로 네 가지를 똑같이 계산할 수 있어!
 #   · 제거만 길이가 짧고 나머지는 202칸이야
+# ★자세한 설명: 중괄호 {키: 값} 은 사전(dict)을 만들어. 값 자리의 Series 는 복사되지 않고 원래 객체를 가리키기만 해.
+#   사전은 넣은 순서를 기억해서, 뒤의 for 도 원본 → 제거 → clip → 빈칸후채움 순으로 돌아.
+#   · 같은 키를 두 번 쓰면 에러 없이 뒤 값이 앞 값을 덮어써.
+#   예) {"a": 1, "a": 2}  → {'a': 2}
 ways = {
     "원본": cycle,
     "제거": cycle[~far],
@@ -2076,6 +2277,10 @@ ways = {
 #   · 끝의 .T 는 행과 열 뒤집기
 #   · 안쪽 { } 는 처리 하나의 요약, 바깥 { } 는 그것들의 모음
 #   예) {k: len(v) for k, v in {"원본": [1, 2], "제거": [1]}.items()}  → {'원본': 2, '제거': 1}
+# ★자세한 설명: {name: {...} for name, s in ways.items()} 는 '처리 이름 → 요약 사전' 을 담은 사전을 만들고, pd.DataFrame(사전의 사전) 은 바깥 키를 열, 안쪽 키를 행으로 하는 표를 만들어. .T 로 뒤집으면 처리 이름이 행이 돼.
+#   .T 는 transpose(전치)의 줄임이야.
+#   · 컴프리헨션 안의 name, s 는 그 안에서만 쓰여서 바깥의 같은 이름 변수를 덮어쓰지 않아.
+#   예) pd.DataFrame({"원본": {"줄수": 3}, "제거": {"줄수": 2}}).T.index.tolist()  → ['원본', '제거']
 summary = pd.DataFrame(
     {
         name: {
@@ -2190,6 +2395,10 @@ print("    표의 줄 수:", len(cast), "줄")
 #   예) pd.Series([7, 7, 8]).duplicated().tolist()  → [False, True, False]
 #   예) pd.Series([7, 7, 8]).duplicated(keep=False).tolist()  → [True, True, False]
 #   예) pd.Series([7, 7, 8]).drop_duplicates().tolist()  → [7, 8]
+# ★자세한 설명: duplicated() 는 모든 열 값이 위쪽 어떤 줄과 완전히 같은 줄을 True 로 표시한 bool Series 를 돌려줘. keep="first"(기본)는 첫 등장만 False, keep="last" 는 마지막만 False, keep=False 는 짝 전부 True.
+#   비교할 때 NaN 끼리는 같은 값으로 봐. 그래서 빈 칸 위치까지 같은 줄도 중복으로 잡혀.
+#   · cast[bool Series] 는 행 고르기라 cast.loc[bool Series] 와 같아.
+#   예) pd.DataFrame({"a": [None, None]}).duplicated().tolist()  → [False, True]
 print("    duplicated() 가 참인 줄:", int(cast.duplicated().sum()), "줄")
 print("    keep=False 로 세면:", int(cast.duplicated(keep=False).sum()), "줄")
 print()
@@ -2300,6 +2509,11 @@ print("      기준 (가) 전체 7열 (기본):", int(cast.duplicated().sum()), 
 #   안 쓰면 모든 열을 비교해~
 #   · 보는 열이 적을수록 중복이 늘어나기 쉬워
 #   예) pd.DataFrame({"샷": [1, 2], "값": [5, 5]}).duplicated(subset=["값"]).tolist()  → [False, True]
+# ★자세한 설명: duplicated(subset=[열들]) 은 그 열들의 값만 비교해서 중복을 판정해. 다른 열이 달라도 subset 열이 같으면 중복이야.
+#   기준 열이 적을수록 우연히 같은 줄이 늘어나.
+#   · NaN 끼리 같다고 보니까, 기준 열이 전부 빈 줄들은 서로 중복으로 잡혀.
+#   · 없는 열 이름을 넣으면 KeyError.
+#   예) pd.DataFrame({"k": [None, None], "v": [1, 2]}).duplicated(subset=["k"]).tolist()  → [False, True]
 print("      기준 (나) 샷 하나만:", int(cast.duplicated(subset=["샷"]).sum()), "줄")
 print("      기준 (다) 측정 5열:", int(cast.duplicated(subset=MEAS).sum()), "줄")
 print()
@@ -2322,6 +2536,10 @@ print("    값이 실제로 같은 10줄 (측정 5열 기준으로 세움)")
 #   & ~ 는 "그리고 ~가 아닌" 으로 읽으면 돼!
 #   · kind="stable" = 값이 같으면 원래 순서 유지
 #   예) pd.DataFrame({"a": [2, 1, 2], "b": [0, 5, 1]}).sort_values(["a", "b"])["b"].tolist()  → [5, 0, 1]
+# ★자세한 설명: same_meas & ~(전부 빈 줄) 로 만든 bool Series 로 행을 고르고, sort_values(MEAS, kind="stable") 이 측정 5열을 앞 열부터 차례로 기준 삼아 정렬해서 같은 값끼리 붙여 줘.
+#   여러 열 정렬은 앞 열이 같을 때만 다음 열을 봐.
+#   · ~ 는 점(.)으로 이어진 메서드 호출보다 나중에 계산돼서, ~cast[MEAS].isna().all(axis=1) 은 체인 결과 전체를 뒤집어.
+#   예) (~pd.Series([1, 2]).eq(1)).tolist()  → [False, True]
 pairs = cast.loc[same_meas & ~cast[MEAS].isna().all(axis=1)].sort_values(
     MEAS, kind="stable"
 )
@@ -2363,6 +2581,10 @@ goes = cast.duplicated(subset=MEAS)  # 지워질 18줄
 #   goes_rest 는 "지워지는데 빈 줄도 아니고 샷 중복도 아닌" 나머지!
 #   · 참거짓 열도 변수에 담아 두고 & 와 ~ 로 조립할 수 있어
 #   · 세 묶음의 합이 전체와 맞는지 아래에서 확인해
+# ★자세한 설명: goes, goes_blank, goes_shot 은 모두 cast 와 같은 index 의 bool Series 라 &, ~ 로 칸마다 조립할 수 있어. goes & ~goes_blank & ~goes_shot 은 '지워지는 줄 중 앞의 두 묶음에 안 든 것' 이야.
+#   ~ 가 & 보다 먼저 계산돼서 괄호 없이도 의도대로 읽혀.
+#   · 앞의 두 묶음이 서로 겹치면 세 묶음 합이 전체보다 커질 수 있어. 그래서 합을 검산하는 거야.
+#   예) (pd.Series([True, True, True]) & ~pd.Series([True, False, False]) & ~pd.Series([False, True, False])).tolist()  → [False, False, True]
 goes_blank = goes & cast[MEAS].isna().all(axis=1)  # 측정값이 전부 빈 줄
 goes_shot = goes & cast.duplicated(subset=["샷"])  # 샷 번호까지 같은 줄
 goes_rest = goes & ~goes_blank & ~goes_shot  # 나머지
@@ -2469,6 +2691,10 @@ print("[21] keep 을 바꾸면 남는 줄이 달라집니다")
 #   줄 수는 같아도 어느 줄이 남는지가 달라~
 #   · first, last 는 따옴표를 붙이고 False 는 따옴표 없이 써
 #   예) pd.Series([7, 7, 8]).drop_duplicates(keep="last").index.tolist()  → [1, 2]
+# ★자세한 설명: drop_duplicates(subset=MEAS, keep=...) 는 duplicated(subset, keep) 가 True 인 줄을 뺀 새 DataFrame 을 돌려줘. first 와 last 는 줄 수는 같지만 남는 줄(index·다른 열 값)이 달라.
+#   keep=False 는 짝까지 전부 지워서 줄 수가 더 줄어.
+#   · first_kept.equals(last_kept) 는 index 까지 비교하니, 남은 줄이 다르면 False 야.
+#   예) pd.Series([7, 7, 8]).drop_duplicates(keep=False).tolist()  → [8]
 first_kept = cast.drop_duplicates(subset=MEAS, keep="first")
 last_kept = cast.drop_duplicates(subset=MEAS, keep="last")
 print("    keep='first' ->", first_kept.shape, "  keep='last' ->", last_kept.shape)
@@ -2483,6 +2709,10 @@ print()
 #   집합은 순서가 없어서 sorted 로 정렬해 보여 줘~
 #   · 리스트끼리는 - 가 안 돼. set 으로 바꿔야 해
 #   예) sorted(set([1, 2, 3]) - set([2]))  → [1, 3]
+# ★자세한 설명: set(Series) 는 값을 꺼내 중복 없는 집합을 만들고, A - B 는 A 에만 있는 원소로 된 새 set 을 돌려줘. sorted 가 그걸 정렬된 list 로 바꿔.
+#   집합 연산 기호: | 합집합, & 교집합, ^ 한쪽에만 있는 것. pandas bool 연산과 기호는 같지만 대상이 집합이야.
+#   · set 은 순서가 없어서 그냥 찍으면 순서가 보장되지 않아. 그래서 sorted 를 붙였어.
+#   예) sorted({1, 2} ^ {2, 3})  → [1, 3]
 print("    first 에만 남은 샷:", sorted(set(first_kept["샷"]) - set(last_kept["샷"])))
 print("    last 에만 남은 샷:", sorted(set(last_kept["샷"]) - set(first_kept["샷"])))
 # 위 두 줄의 set 과 빼기(-)는 05 파일에서도 썼습니다
@@ -2618,6 +2848,10 @@ print("[22] 중복 검사 기록 만들기")
 #   각 사전의 이름표(기준, 열목록, 중복줄)가 열 이름이 돼
 #   · " · ".join(목록) = 글자들을 사이에 · 를 끼워 하나로 잇기
 #   예) " · ".join(["샷", "상태"])  → '샷 · 상태'
+# ★자세한 설명: 리스트 안의 사전 세 개는 나중에 pd.DataFrame(checks) 로 바꾸면 3행 표가 되고, 같은 키끼리 같은 열로 모여.
+#   " · ".join(MEAS) 는 문자열 메서드라 '사이에 끼울 글자' 쪽에서 불러. 목록 원소는 전부 str 이어야 해.
+#   · 숫자가 섞이면 TypeError. 먼저 map(str, 목록) 으로 글자로 바꿔.
+#   예) ", ".join(map(str, [1, 2]))  → '1, 2'
 checks = [
     {"기준": "전체 7열", "열목록": "모든 열", "중복줄": int(cast.duplicated().sum())},
     {"기준": "샷", "열목록": "샷", "중복줄": int(cast.duplicated(subset=["샷"]).sum())},
@@ -2632,6 +2866,9 @@ dup_log = pd.DataFrame(checks)
 #   숫자 하나가 모든 줄에 똑같이 적용돼
 #   · 바로 아래처럼 리스트를 넣어 열을 만들 땐 길이가 줄 수와 같아야 해
 #   예) (202 - pd.Series([2, 18])).tolist()  → [200, 184]
+# ★자세한 설명: len(cast) - dup_log["중복줄"] 은 정수 하나에서 Series 를 빼는 브로드캐스팅이라 같은 index 의 정수 Series 가 나오고, 대괄호 대입으로 새 열이 붙어.
+#   리스트를 열에 대입하면 index 맞추기 없이 순서대로 들어가.
+#   · 리스트 길이가 행 수와 다르면 ValueError(Length of values does not match length of index).
 dup_log["남는줄"] = len(cast) - dup_log["중복줄"]
 dup_log["판정"] = ["지운다", "지운다 (같은 결과)", "쓰지 않는다 (미측정이 걸린다)"]
 # 위 checks 의 " · ".join(MEAS) 는 목록에 든 글자들을 이어 글자 하나로 만듭니다
@@ -2664,6 +2901,11 @@ print("    만든 파일 다섯 개")
 # ★쉬운 설명: os.listdir = 폴더 안의 파일 이름 목록을 가져와!
 #   sorted 로 가나다·알파벳 순으로 세워서 하나씩 찍어~
 #   · 이름만 줘서, 파일을 열려면 폴더 경로를 다시 붙여야 해
+# ★자세한 설명: os.listdir(경로) 는 그 폴더 안 파일·폴더 이름(str)을 list 로 돌려줘. 순서는 운영체제 마음대로라 sorted 로 정렬해서 찍었어.
+#   하위 폴더 안까지는 안 들어가. 끝까지 훑으려면 os.walk 를 써.
+#   · 폴더가 없으면 FileNotFoundError.
+#   · sorted 는 글자의 유니코드 번호 순이라 대문자가 소문자보다 먼저 와.
+#   예) sorted(["b.csv", "a.csv", "B.csv"])  → ['B.csv', 'a.csv', 'b.csv']
 for name in sorted(os.listdir(OUT)):
     print("      " + OUT_SHOW + "/" + name)
 
@@ -2857,6 +3099,10 @@ print("    통전전류 경계 비교 (중복 제거가 경계를 움직이나)"
 #   · 같은 경계 계산을 두 표에 해 보고 나란히 비교해!
 #   · {len(frame):3d} 는 정수를 3칸 너비에 맞춰 찍기
 #   예) f"{7:3d}"  → '  7'
+# ★자세한 설명: 바깥 튜플에서 (이름, 표) 짝을 하나씩 꺼내 name, frame 으로 풀어 담는 언패킹 for 야. 같은 경계 계산 코드를 두 표에 그대로 재사용해.
+#   quantile 을 표마다 따로 구하니까 경계도 표마다 달라져.
+#   · {값:3d} 의 d 는 정수 전용이라 실수를 넣으면 ValueError. 폭(3)보다 긴 숫자는 잘리지 않고 다 찍혀.
+#   예) f"{12345:3d}"  → '12345'
 for name, frame in (("원본", weld), ("중복제거", weld_clean)):
     s = frame["통전전류"]
     a = s.quantile(0.25)
@@ -2893,6 +3139,9 @@ print("    그 예 - 4열이 같고 가압력만 다른 두 줄")
 #   loose + ["가압력"] 은 리스트 두 개를 이어 붙인 거야~
 #   · only_force = '가압력만 다른 짝이 있는 줄' 이라고 읽자
 #   예) ["용접전압"] + ["가압력"]  → ['용접전압', '가압력']
+# ★자세한 설명: duplicated(subset=loose, keep=False) 는 4열 기준 중복에 얽힌 줄 전부, ~duplicated(subset=loose + ["가압력"], keep=False) 는 5열 기준으로 짝이 없는 줄이라, & 로 합치면 '4열은 같은데 가압력만 다른' 줄이 남아.
+#   loose + ["가압력"] 은 새 list 를 만들 뿐 loose 자체는 안 바뀌어. loose.append 와 달라.
+#   · weld[only_force] 로 고른 뒤 sort_values(loose) 로 짝끼리 붙이고 head(2) 로 앞 두 줄만 봐.
 only_force = weld.duplicated(subset=loose, keep=False) & ~weld.duplicated(
     subset=loose + ["가압력"], keep=False
 )

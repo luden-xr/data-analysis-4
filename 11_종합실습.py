@@ -107,6 +107,11 @@
 #    열 이름은 데이터에 적힌 이름이라, 바꾸려면 원본 CSV 까지 고쳐야 합니다.
 # =====================================================================
 
+# ★쉬운 설명: 오늘 쓸 도구상자를 몽땅 꺼내 오는 줄이야. 01~10 에서 쓴 그 친구들!
+#   · os = 파일 경로, plt = 그림, np = 숫자 묶음, pd = 표, font_manager = 글꼴 목록
+# ★자세한 설명: import 는 모듈을 한 번 불러와 이름(또는 as 뒤 별명)에 묶어 줘. 아래에선 그 별명으로만 불러.
+#   · 설치가 안 된 라이브러리면 ModuleNotFoundError 가 나
+#   예) np.pi > 3  → True
 import os  # 파일 경로를 다루는 파이썬 기본 모듈
 
 import matplotlib.pyplot as plt  # 그림 도구 (09·10 파일)
@@ -184,7 +189,15 @@ print("[1] 1부 데이터 - 처음 보는 표")
 print("    크기:", heat_raw.shape, "  (행 수, 열 수)")
 print("    열 이름 22개:", list(heat_raw.columns))
 print()
+# ★쉬운 설명: 열 22개가 각각 무슨 자료형인지 종류별로 세어 보는 줄이야~
+# ★자세한 설명: dtypes 는 열 이름 -> 자료형 Series 고, astype(str) 로 글자로 바꾼 뒤 value_counts 로 종류별 개수를 셌어.
+#   · 숫자여야 할 열이 str 로 나오면 글자가 섞였다는 신호야
+#   예) pd.DataFrame({"a": [1], "b": [2.0]}).dtypes.astype(str).value_counts().to_dict()  → {'int64': 1, 'float64': 1}
 print("    자료형별 열 개수:", heat_raw.dtypes.astype(str).value_counts().to_dict())
+# ★쉬운 설명: 글자(str) 열이 뭔지만 골라 이름을 보여 주는 줄이야~
+# ★자세한 설명: [c for c in 열들 if 조건] 은 리스트 컴프리헨션이라 조건을 통과한 열 이름만 리스트로 모아.
+#   · pandas 3 은 "str", pandas 2 는 "object" 라서 or 로 둘 다 받아
+#   예) [c for c in ["a", "bb", "c"] if len(c) == 1]  → ['a', 'c']
 print(
     "    글자 열:",
     [
@@ -213,6 +226,10 @@ print(
 )
 print("    판정 값별 줄 수:", heat_raw[VERDICT].value_counts().to_dict())
 
+# ★쉬운 설명: "sensor_" 로 시작하는 열 이름만 모아 센서 목록을 만들어~
+# ★자세한 설명: str.startswith(앞글자) 는 그 글자로 시작하면 True. 결과는 열 이름 20개짜리 리스트야.
+#   · 이 리스트를 heat[sensors] 처럼 쓰면 센서 20개만 고른 표가 돼
+#   예) "sensor_01".startswith("sensor_")  → True
 sensors = [c for c in heat_raw.columns if c.startswith("sensor_")]
 # 이 줄을 나눠 읽으면 (07 파일의 FEATURES 와 같은 모양)
 #   for c in heat_raw.columns     열 이름 22개를 하나씩 c 로 꺼낸다
@@ -289,6 +306,11 @@ print(
     heat_raw["측정시각"].tail(1).tolist(),
 )
 
+# ★쉬운 설명: 측정시각 글자를 시간으로 바꿔 보는데, 실패하면 에러 메시지만 보여 줘~
+#   · "24시" 같은 없는 시각이 있어서 실패할 거야
+# ★자세한 설명: pd.to_datetime 은 못 읽는 글자를 만나면 ValueError 를 내고, except 가 그걸 받아 첫 문장만 찍어.
+#   · errors="coerce" 를 주면 에러 대신 NaT(시간판 빈 칸)로 바꿔
+#   예) str(pd.to_datetime("2022-01-05 24:00", errors="coerce"))  → NaT
 try:
     pd.to_datetime(heat_raw["측정시각"])
     print("    -> 변환 성공")
@@ -307,9 +329,16 @@ print("[2-1] 왜 안 되나 - '시' 부분만 떼어서 세어 봅니다")
 # .str[11:13] 은 글자 열의 값마다 그 자리만 잘라 냅니다(07 파일 .str.strip() 의 그 .str).
 # 용어: pd.to_numeric = 글자로 적힌 숫자("08")를 진짜 숫자(8)로 바꿔 주는 함수.
 #       숫자로 바꿔야 hours >= 24 같은 크기 비교를 할 수 있습니다.
+# ★쉬운 설명: 글자 11~12번째 자리("시" 부분)만 잘라서 숫자로 바꿔~
+# ★자세한 설명: .str[11:13] 은 글자 열의 각 칸을 파이썬 문자열처럼 잘라. pd.to_numeric 이 그걸 숫자 Series 로 바꿔.
+#   · 숫자로 못 바꾸는 글자가 있으면 ValueError (errors="coerce" 면 NaN)
+#   예) pd.to_numeric(pd.Series(["2022-01-05 24:00"]).str[11:13]).tolist()  → [24]
 hours = pd.to_numeric(heat_raw["측정시각"].str[11:13])
 print("    시 값의 범위:", int(hours.min()), "~", int(hours.max()))
 print("    시 값별 줄 수:", hours.value_counts().sort_index().to_dict())
+# ★쉬운 설명: 24시 이상인 줄이 몇 개인지 세는 줄이야. 하루는 23시까지인데 말이지!
+# ★자세한 설명: hours >= 24 는 True/False Series 고, sum() 이 True 를 1로 세어 더해.
+#   예) int((pd.Series([23, 24, 25]) >= 24).sum())  → 2
 print("    24시 이상인 줄:", int((hours >= 24).sum()), "줄")
 print(
     "    날짜 부분은 몇 종류?",
@@ -379,7 +408,13 @@ print(
     len(heat_raw),
     "줄",
 )
+# ★쉬운 설명: 측정시각 열 하나만 보고 앞에 나온 것과 겹치는 줄을 세~
+# ★자세한 설명: Series.duplicated() 는 앞에 같은 값이 이미 있었으면 True 야(keep="first" 가 기본이라 첫 번째는 False).
+#   예) pd.Series([1, 1, 2]).duplicated().tolist()  → [False, True, False]
 print("    측정시각이 겹치는 줄:", int(heat_raw["측정시각"].duplicated().sum()), "줄")
+# ★쉬운 설명: 이번엔 모든 열이 다 똑같은 줄(완전 중복)을 세~
+# ★자세한 설명: DataFrame.duplicated() 는 한 줄의 모든 칸이 앞 줄과 같아야 True 야. 시각만 같아선 안 걸려.
+#   예) int(pd.DataFrame({"a": [1, 1], "b": [2, 2]}).duplicated().sum())  → 1
 print("    모든 열이 똑같은 줄:", int(heat_raw.duplicated().sum()), "줄")
 # duplicated() 는 줄마다 "이 줄이 위에 이미 나왔나?" 를 참거짓으로 돌려줍니다.
 #   첫 등장은 False, 두 번째부터 True. 그래서 sum() 하면 '한 번 더 나온 줄' 의 개수가 나옵니다.
@@ -387,11 +422,19 @@ print("    모든 열이 똑같은 줄:", int(heat_raw.duplicated().sum()), "줄
 
 print()
 print("    겹친 줄 전부 보기 (keep=False 는 '첫 등장도 같이 보여 달라')")
+# ★쉬운 설명: keep=False = 겹치는 줄을 첫 번째까지 전부 True 로! 쌍둥이를 다 보여 줘~
+# ★자세한 설명: keep="first"(기본)는 두 번째부터만, keep=False 는 겹치는 모든 줄을 True 로 표시해.
+#   · 그래서 지울 땐 기본값, 눈으로 볼 땐 keep=False 를 써
+#   예) pd.Series([1, 1, 2]).duplicated(keep=False).tolist()  → [True, True, False]
 twins = heat_raw[heat_raw.duplicated(keep=False)]
 print(twins[["측정시각", "sensor_01", "sensor_07", "sensor_13", VERDICT]].to_string())
 # 줄 번호를 봐야 해서 to_string() 에 index=False 를 붙이지 않았습니다.
 
 print()
+# ★쉬운 설명: 완전 중복 줄을 지우고, 줄 번호를 0부터 다시 매겨~
+# ★자세한 설명: drop_duplicates() 는 첫 줄만 남긴 새 표를 주고, reset_index(drop=True) 는 구멍 난 번호를 0,1,2… 로 새로 붙여.
+#   · drop=True 를 빼면 옛 번호가 index 라는 열로 남아
+#   예) pd.Series([5, 5, 7]).drop_duplicates().reset_index(drop=True).index.tolist()  → [0, 1]
 heat = heat_raw.drop_duplicates().reset_index(drop=True)
 # reset_index(drop=True) - 줄을 지우면 보통 줄 번호에 구멍이 납니다. 0부터 다시 매겨 두면
 #   뒤에서 줄 번호를 '측정 순서' 로 쓸 수 있습니다.
@@ -468,7 +511,14 @@ print("    검산) 20시간 x 시간당 15줄 =", 20 * 15, "줄")
 
 print("=" * 60)
 print("[4] 빈 칸을 두 방향으로 셉니다")
+# ★쉬운 설명: 센서마다(열마다) 빈 칸이 몇 개인지 세~
+# ★자세한 설명: sum() 의 기본 axis=0 은 '위에서 아래로' 더해서 열마다 숫자 하나씩, 열 이름이 인덱스인 Series 가 나와.
+#   예) pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().tolist()  → [1, 2]
 col_na = heat[sensors].isna().sum()  # 열별 (axis=0 이 기본)
+# ★쉬운 설명: 이번엔 줄마다 빈 칸 수! axis=1 은 옆으로 더하기야~
+# ★자세한 설명: axis=1 은 '왼쪽에서 오른쪽으로' 더해서 줄마다 숫자 하나, 줄 번호가 인덱스인 Series 가 나와.
+#   · axis 를 헷갈리기 쉬워. 0 = 열마다 결과, 1 = 줄마다 결과라고 외워
+#   예) pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum(axis=1).tolist()  → [1, 2]
 row_na = heat[sensors].isna().sum(axis=1)  # 행별 (axis=1)
 # axis 정리 (07 파일 11번)
 #   sum()        = sum(axis=0) = 위에서 아래로 더한다 -> 열마다 숫자 하나 (20개)
@@ -493,6 +543,9 @@ na_table = pd.DataFrame(
         "비율%": (col_na / len(heat) * 100).round(1),
     }
 )
+# ★쉬운 설명: 빈 칸이 있는 센서만 남기고, 많은 순으로 줄 세워~
+# ★자세한 설명: 표[조건] 으로 줄을 고르고 sort_values("빈칸", ascending=False) 로 내림차순 정렬한 새 표를 다시 같은 이름에 담아.
+#   예) pd.Series([3, 0, 5]).loc[lambda s: s > 0].sort_values(ascending=False).tolist()  → [5, 3]
 na_table = na_table[na_table["빈칸"] > 0].sort_values("빈칸", ascending=False)
 # 열별 개수와 비율로 표를 만들고, 빈 칸이 있는 열만 남겨 많은 순으로 정렬했습니다.
 print(na_table.to_string())
@@ -507,6 +560,10 @@ print("    한 줄에 가장 많이 빈 경우:", int(row_na.max()), "칸")
 print()
 print("[4-3] 그림으로 - 어느 센서가 못 믿을 센서인가 (09단원 가로 막대)")
 plt.figure(figsize=(9, 5))
+# ★쉬운 설명: barh = 옆으로 누운 막대그래프! 센서 이름이 길 때 보기 좋아~
+# ★자세한 설명: barh(이름들, 길이들) 은 첫 항목을 맨 아래에 그려. 그래서 [::-1] 로 순서를 뒤집어 많은 게 위로 오게 했어.
+#   · .values 는 Series 에서 이름표를 떼고 값 배열만 꺼내
+#   예) [1, 2, 3][::-1]  → [3, 2, 1]
 plt.barh(
     na_table.index[::-1],
     na_table["빈칸"].values[::-1],
@@ -517,6 +574,9 @@ plt.barh(
 #   뒤집어 넣어야 많은 것이 위로 옵니다.
 plt.title("1부 - 센서별 빈 칸 개수 (300줄 중)")
 plt.xlabel("빈 칸 개수(개)")
+# ★쉬운 설명: x 위치에 세로 점선을 그어서 "20% 기준선" 을 보여 줘~
+# ★자세한 설명: plt.axvline(x) 는 그래프 세로 전체를 가로지르는 선이야. linestyle="--" 는 점선, label 은 범례 이름.
+#   · 가로선은 axhline(y) 야
 plt.axvline(len(heat) * 0.2, color="tab:red", linestyle="--", label="20% 선 (60칸)")
 # 20% 기준선(60칸)을 그려 두면 어디까지가 많은지 눈으로 자를 수 있습니다.
 #   20% 는 데이터가 정해 준 숫자가 아니라 사람이 고른 기준입니다. [6] 번에서 다룹니다.
@@ -623,6 +683,10 @@ print("    실제로 남은 줄:", heat.dropna().shape[0], "줄")
 
 print()
 print("[5-2] 남은 10줄은 어떤 줄인가")
+# ★쉬운 설명: 빈 칸이 하나라도 있는 줄을 다 지우면 누가 살아남는지 보는 거야~
+# ★자세한 설명: dropna() 기본은 how="any" 라 한 칸이라도 NaN 인 줄을 지워. 열이 많을수록 살아남는 줄이 확 줄어.
+#   · 원래 줄 번호가 그대로 남아서 index.tolist() 로 누가 남았는지 볼 수 있어
+#   예) len(pd.DataFrame({"a": [1, None], "b": [1, 2]}).dropna())  → 1
 survivors = heat.dropna()
 print("    줄 번호:", survivors.index.tolist())
 print("    판정 값별:", survivors[VERDICT].value_counts().to_dict())
@@ -638,6 +702,10 @@ print(
 print()
 print("[5-3] 중간 길 - thresh 로 '몇 칸 이상 채워진 줄' 만 남기기")
 for t in (22, 21, 20, 19, 18):
+    # ★쉬운 설명: thresh=t = "값이 t개 이상 차 있는 줄만 남겨" 라는 뜻이야!
+    # ★자세한 설명: thresh 는 빈 칸 수가 아니라 '값이 있는 칸 수' 의 최소 기준이야. 열 22개 중 t 개 이상 채워진 줄이 남아.
+    #   · thresh 와 how 는 같이 못 써(TypeError)
+    #   예) len(pd.DataFrame({"a": [1, None], "b": [2, None], "c": [3, 4]}).dropna(thresh=2))  → 1
     kept = heat.dropna(thresh=t)
     print(
         "    thresh =",
@@ -736,7 +804,13 @@ CUT = 0.20  # 빈 칸이 20% 를 넘는 센서는 버린다 - 사람이 정한 �
 
 print("=" * 60)
 print("[6] 열을 고릅니다 - 기준은 빈 칸", int(CUT * 100), "%")
+# ★쉬운 설명: 빈 칸 비율이 20% 를 넘는 센서 이름만 모아 '버릴 목록' 을 만들어~
+# ★자세한 설명: isna().mean() 은 빈 칸 비율(0~1)이라 CUT(0.20)과 바로 비교할 수 있어. 결과는 열 이름 리스트야.
+#   예) float(pd.Series([1, None, None, None]).isna().mean())  → 0.75
 drop_cols = [c for c in sensors if heat[c].isna().mean() > CUT]
+# ★쉬운 설명: 버릴 목록에 없는 센서만 남겨서 '쓸 목록' 을 만들어~
+# ★자세한 설명: not in 은 리스트에 없으면 True. 원래 순서(sensors 순서)가 그대로 유지돼.
+#   예) [c for c in ["a", "b", "c"] if c not in ["b"]]  → ['a', 'c']
 keep_cols = [c for c in sensors if c not in drop_cols]
 print("    버릴 센서", len(drop_cols), "개:", drop_cols)
 print("    남길 센서", len(keep_cols), "개:", keep_cols)
@@ -750,10 +824,19 @@ print(
 print()
 print("[6-1] 두 길을 만듭니다 - 같은 데이터, 다른 처리")
 # 길 A: 못 믿을 열 여섯 개를 버리고, 남은 표에서 빈 칸 있는 줄을 지운다
+# ★쉬운 설명: 길 A - 빈 칸 많은 열은 버리고, 남은 빈 칸이 있는 줄도 지워~
+# ★자세한 설명: drop(columns=목록) 으로 열을 빼고, dropna() 로 줄을 빼고, copy() 로 독립된 새 표를 만들어.
+#   · copy() 로 원본 heat 와 확실히 떨어진 표를 만들어 두면, 이 표를 고쳐도 heat 는 안전해
+#   예) pd.DataFrame({"a": [1], "b": [2]}).drop(columns=["b"]).columns.tolist()  → ['a']
 heat_kept = heat.drop(columns=drop_cols).dropna().copy()
 # 길 B: 열을 하나도 안 버리고, 모든 센서의 빈 칸을 그 센서의 중앙값으로 채운다
 heat_filled = heat.copy()
 for c in sensors:
+    # ★쉬운 설명: 길 B - 빈 칸을 그 열의 중앙값(가운데 값)으로 채워~
+    #   · 평균보다 튀는 값에 덜 흔들려서 중앙값을 많이 써
+    # ★자세한 설명: median() 은 NaN 을 빼고 구한 중앙값이고, fillna(값) 이 NaN 자리에만 그 값을 넣은 새 Series 를 돌려줘.
+    #   · 결과를 다시 heat_filled[c] 에 넣어야 표에 반영돼
+    #   예) pd.Series([1, None, 3, 100]).fillna(pd.Series([1, None, 3, 100]).median()).tolist()  → [1.0, 3.0, 3.0, 100.0]
     heat_filled[c] = heat_filled[c].fillna(heat_filled[c].median())
 
 # .copy() 는 원본과 따로 떼어 낸 새 표를 만듭니다(07 파일 14번).
@@ -809,6 +892,10 @@ print(
 print()
 print("[6-2] 요약표를 파일로 남깁니다 (07단원에서 한 그대로)")
 na_report = na_table.copy()
+# ★쉬운 설명: 센서마다 "버림" 인지 "중앙값 채움" 인지 적은 새 열을 붙여~
+# ★자세한 설명: [A if 조건 else B for c in ...] 은 조건 표현식이 들어간 리스트 컴프리헨션이야. 길이가 줄 수와 같아야 열로 들어가.
+#   · 길이가 다르면 ValueError (Length of values does not match)
+#   예) ["큼" if x > 1 else "작음" for x in [0, 5]]  → ['작음', '큼']
 na_report["처리방향"] = [
     "버림 (기준 초과)" if c in drop_cols else "중앙값 채움" for c in na_report.index
 ]
@@ -821,6 +908,9 @@ na_report["처리방향"] = [
 #   [c for c in ... if 조건]        <- 뒤에 있는 if. 조건에 맞는 것만 남긴다(개수가 줄어든다)
 #   [A if 조건 else B for c in ...] <- 앞에 있는 if. 하나씩 A 나 B 로 바꿔 적는다(개수는 그대로)
 na_report.index.name = "센서"
+# ★쉬운 설명: 요약표를 CSV 파일로 저장해. 엑셀에서도 한글이 안 깨지게!
+# ★자세한 설명: to_csv 는 기본으로 인덱스도 첫 열로 써. encoding="utf-8-sig" 는 BOM 을 붙여서 엑셀이 UTF-8 로 알아보게 해.
+#   · 인덱스를 빼고 싶으면 index=False
 na_report.to_csv(os.path.join(OUT, "1부_결측요약.csv"), encoding="utf-8-sig")
 # 저장할 때도 utf-8-sig 를 붙입니다. 엑셀이 파일 맨 앞의 BOM 을 보고 한글을 제대로 읽습니다.
 #   안 붙이면 엑셀에서 한글이 깨져 보입니다(메모장이나 VS Code 로는 잘 보입니다).
@@ -903,6 +993,10 @@ print(na_report.to_string())
 
 print("=" * 60)
 print("[7] 같은 데이터, 두 길 - 판정과의 상관을 각각 재 봅니다")
+# ★쉬운 설명: 센서 하나하나와 판정 사이의 상관계수를 한 번에 구해~
+# ★자세한 설명: corr() 은 열끼리 전부 짝지은 상관 표를 주고, [VERDICT] 로 판정 열만 꺼낸 뒤 drop(VERDICT) 로 자기 자신(1.0)을 빼.
+#   · 상관계수는 -1~1. 0 에 가까울수록 같이 안 움직여
+#   예) round(float(pd.Series([1, 2, 3]).corr(pd.Series([2, 4, 7]))), 3)  → 0.993
 corr_a = heat_kept[keep_cols + [VERDICT]].corr()[VERDICT].drop(VERDICT)
 corr_b = heat_filled[keep_cols + [VERDICT]].corr()[VERDICT].drop(VERDICT)
 # 이 줄을 왼쪽부터 읽으면
@@ -916,6 +1010,10 @@ corr_b = heat_filled[keep_cols + [VERDICT]].corr()[VERDICT].drop(VERDICT)
 
 compare = pd.DataFrame({"길A_지움": corr_a.round(3), "길B_채움": corr_b.round(3)})
 compare["차이"] = (compare["길A_지움"] - compare["길B_채움"]).round(3)
+# ★쉬운 설명: 차이가 큰 순서(부호 무시)로 줄을 다시 세워~
+# ★자세한 설명: abs() 로 부호를 떼고 정렬한 순서의 index 를 reindex 에 주면, 원래 값은 그대로 두고 줄 순서만 바뀌어.
+#   · sort_values 로 바로 하면 음수가 위로 가서 이렇게 한 거야
+#   예) pd.Series([1, -5, 3]).abs().sort_values(ascending=False).index.tolist()  → [1, 2, 0]
 compare = compare.reindex(compare["차이"].abs().sort_values(ascending=False).index)
 # 위 한 줄은 '차이' 가 큰 순(부호는 떼고)으로 표를 다시 세웁니다. 안쪽부터 읽으세요
 #   compare["차이"].abs()          차이 열의 부호를 뗀다 (-0.122 -> 0.122)
@@ -929,6 +1027,9 @@ print()
 print("[7-1] 두 길의 '1등 센서' 와 '2등 센서'")
 for name, cc in (("길 A (지움, 177줄)", corr_a), ("길 B (채움, 300줄)", corr_b)):
     order = cc.abs().sort_values(ascending=False)
+    # ★쉬운 설명: 상관이 센 순서로 위 3개만 (이름, 값) 짝으로 뽑아~
+    # ★자세한 설명: order.index[:3] 은 앞 세 이름이고, cc[c] 로 부호 있는 원래 값을 꺼내 float 와 round 로 다듬어.
+    #   예) [(k, v) for k, v in {"a": 1, "b": 2}.items()][:1]  → [('a', 1)]
     top3 = [(c, round(float(cc[c]), 3)) for c in order.index[:3]]
     print("   ", name, "->", top3)
 print(
@@ -1020,25 +1121,42 @@ print("=" * 60)
 print("[8] 이상치를 두 방식으로 - Z-score 와 IQR")
 
 
+# ★쉬운 설명: Z-score 로 "평균에서 너무 먼 값" 에 True 를 다는 함수야~
+#   · limit=3.0 = 표준편차 3배보다 멀면 이상
+# ★자세한 설명: 열(Series) 하나를 받아 같은 길이의 True/False Series 를 돌려줘. limit 은 기본값이 있어 안 줘도 돼.
+#   · NaN 은 비교하면 False 라서 이상으로 안 걸려
 def z_flags(values, limit=3.0):
     """Z-score 로 이상치를 찾아 참거짓을 돌려줍니다 (03 파일 방식)
 
     values 는 열 하나(Series)이고, 돌려주는 것도 같은 길이의 참거짓입니다.
     limit=3.0 은 "표준편차 3배를 넘으면 이상" 이라는 뜻이고, 이것도 사람이 고른 값입니다.
     """
+    # ★쉬운 설명: (값 - 평균) / 표준편차 = 평균에서 몇 걸음(표준편차) 떨어졌나!
+    # ★자세한 설명: Series 끼리 빼고 나누는 묶음 계산이라 한 줄로 모든 칸의 Z 가 나와. pandas 의 std() 는 표본 표준편차(ddof=1)야.
+    #   · NumPy 의 np.std 는 기본 ddof=0 이라 값이 살짝 달라
+    #   예) ((pd.Series([1, 2, 3]) - 2) / pd.Series([1, 2, 3]).std()).tolist()  → [-1.0, 0.0, 1.0]
     z = (values - values.mean()) / values.std()
     return z.abs() > limit
 
 
+# ★쉬운 설명: IQR 방식으로 "상자 밖으로 너무 나간 값" 에 True 를 다는 함수야~
+# ★자세한 설명: k=1.5 가 기본값이고, Q1 - k*IQR 보다 작거나 Q3 + k*IQR 보다 크면 True 인 Series 를 돌려줘.
+#   · 평균·표준편차를 안 써서 튀는 값 몇 개에 경계가 덜 흔들려
 def iqr_flags(values, k=1.5):
     """IQR 로 이상치를 찾아 참거짓을 돌려줍니다 (08 파일 방식)
 
     k=1.5 도 사람이 고른 값입니다. 2.0 으로 올리면 이상치가 줄고 1.0 이면 늘어납니다.
     1.5 는 수학으로 정해진 값이 아니라, 널리 쓰이면서 관행이 된 값입니다.
     """
+    # ★쉬운 설명: quantile(0.25) = 작은 쪽에서 25% 지점 값(Q1)이야~
+    # ★자세한 설명: 값을 정렬해서 그 비율 위치의 값을 줘. 사이에 걸리면 기본으로 선형 보간해서 소수가 나올 수 있어.
+    #   예) float(pd.Series([1, 2, 3, 4, 5]).quantile(0.25))  → 2.0
     q1 = values.quantile(0.25)
     q3 = values.quantile(0.75)
     iqr = q3 - q1
+    # ★쉬운 설명: 아래로 벗어났거나(|) 위로 벗어났으면 True!
+    # ★자세한 설명: | 는 칸끼리 OR 이야. 각 조건을 괄호로 꼭 감싸야 해. 파이썬 or 를 쓰면 ValueError.
+    #   예) ((pd.Series([1, 5, 9]) < 2) | (pd.Series([1, 5, 9]) > 8)).tolist()  → [True, False, True]
     return (values < q1 - k * iqr) | (values > q3 + k * iqr)
 
 
@@ -1067,6 +1185,10 @@ for c in sensors:
             "IQR중이상": int((mi & (heat_filled[VERDICT] == 1)).sum()),
         }
     )
+# ★쉬운 설명: 딕셔너리를 모은 리스트를 표로 만들고, "센서" 열을 이름표로 올려~
+# ★자세한 설명: pd.DataFrame(딕셔너리 리스트) 는 딕셔너리 하나가 한 줄, 키가 열 이름이 돼.
+#   · 줄을 하나씩 모아 표로 만드는 가장 흔한 방법이야
+#   예) pd.DataFrame([{"a": 1}, {"a": 2}]).shape  → (2, 1)
 flag_table = pd.DataFrame(flag_rows).set_index("센서")
 # (mz & (판정 == 1)) 이 이 파일에서 가장 중요한 모양입니다(05 파일의 조건 묶기와 같은 모양).
 #   "이상치로 골랐다" 와 "실제로 판정이 1" 이 둘 다 참인 줄만 남습니다.
@@ -1175,7 +1297,13 @@ for label, mask in (
     ("Z 3배", z_flags(s09)),
     ("Z 2배", z_flags(s09, 2.0)),
 ):
+    # ★쉬운 설명: 맞춤 = 내가 고른 것(mask) 이면서 실제로도 이상(is_bad) 인 줄!
+    # ★자세한 설명: & 는 칸끼리 AND 라 둘 다 True 인 칸만 True. sum() 으로 그 개수를 세.
+    #   예) int((pd.Series([True, True, False]) & pd.Series([True, False, True])).sum())  → 1
     hit = int((mask & is_bad).sum())
+    # ★쉬운 설명: ~ 는 뒤집기! 안 골랐는데(~mask) 실제론 이상인 줄 = 놓친 것~
+    # ★자세한 설명: ~ 는 True/False Series 의 칸마다 반대로 바꿔. 파이썬 not 은 Series 에 못 써서 ValueError 가 나.
+    #   예) (~pd.Series([True, False])).tolist()  → [False, True]
     miss = int((~mask & is_bad).sum())
     false_alarm = int((mask & ~is_bad).sum())
     print(
@@ -1214,6 +1342,11 @@ print()
 print("[8-4] 그림으로 - 정상과 이상이 어디에 있나 (09단원 히스토그램 겹쳐 그리기)")
 # 그리기 전에 그릴 내용을 숫자로 먼저 찍습니다(09·10 파일). 그래야 그림이 이상할 때
 #   "그림이 틀렸나, 데이터가 그런가" 를 가릴 수 있습니다.
+# ★쉬운 설명: 값을 30칸으로 나눠서 칸마다 몇 개 들어갔는지 센 숫자만 받아~
+#   · 그림은 안 그리고 히스토그램의 높이만 계산해
+# ★자세한 설명: np.histogram 은 (칸별 개수 배열, 칸 경계 배열) 두 개를 돌려줘. 경계는 안 써서 _ 로 받았어.
+#   · NaN 이 있으면 범위를 못 정해 ValueError 라서 dropna() 를 먼저 했어
+#   예) np.histogram([1, 2, 2, 3], bins=2)[0].tolist()  → [1, 3]
 norm_counts, _ = np.histogram(s09[~is_bad].dropna(), bins=30)
 bad_counts, _ = np.histogram(s09[is_bad].dropna(), bins=30)
 print(
@@ -1394,6 +1527,9 @@ plt.close()
 #   어떤 규칙이든 "대부분 맞췄다" 로 보이게 만들기 때문입니다. 그 함정은 [14] 번에서 숫자로 봅니다.
 
 
+# ★쉬운 설명: 내가 고른 것과 정답을 비교해 맞춤·놓침·헛맞춤·정밀도·재현율을 매겨 주는 채점 함수야!
+# ★자세한 설명: picked·truth 는 같은 길이의 True/False Series 고, 결과는 다섯 항목이 든 딕셔너리야.
+#   · 정밀도 = 맞춤 / 고른 수(고른 것 중 몇 %가 진짜냐), 재현율 = 맞춤 / 정답 수(진짜 중 몇 %를 찾았냐)
 def grade(picked, truth):
     """고른 줄(참거짓)과 정답(참거짓)을 받아 맞춤·놓침·헛맞춤을 세어 줍니다
 
@@ -1405,6 +1541,9 @@ def grade(picked, truth):
     miss = int((~picked & truth).sum())
     false_alarm = int((picked & ~truth).sum())
     n_picked = int(picked.sum())
+    # ★쉬운 설명: 하나도 안 골랐으면 0 으로 나누지 않게 0.0 을 줘~
+    # ★자세한 설명: A if n_picked else B 에서 n_picked 가 0 이면 거짓으로 쳐서 B(0.0)를 골라. 안 그러면 ZeroDivisionError.
+    #   예) (10 / 2) if 2 else 0.0  → 5.0
     precision = round(hit / n_picked * 100, 1) if n_picked else 0.0
     recall = round(hit / int(truth.sum()) * 100, 1)
     return {
@@ -1457,6 +1596,9 @@ print(
 print()
 print("[9-1] 교차표로 한 번 더 - sensor_09 의 IQR 이상치 x 판정 (06단원 crosstab)")
 picked_09 = iqr_flags(heat["sensor_09"])
+# ★쉬운 설명: crosstab = 두 기준으로 교차해서 개수를 세는 표(맞춤·놓침 표)야~
+# ★자세한 설명: pd.crosstab(행 기준, 열 기준) 은 두 값의 짝마다 몇 줄인지 센 DataFrame 을 돌려줘.
+#   예) pd.crosstab(pd.Series([True, False, True]), pd.Series([1, 1, -1])).values.tolist()  → [[0, 1], [1, 1]]
 table_09 = pd.crosstab(picked_09, heat[VERDICT])
 table_09.index = ["IQR 안쪽(정상이라 봄)", "IQR 밖(이상이라 봄)"]
 table_09.columns = ["판정 -1 (실제 정상)", "판정 1 (실제 이상)"]
@@ -1544,11 +1686,17 @@ print("=" * 60)
 print("[10] 판정을 섞어서 '우연의 크기' 를 재 봅니다")
 # 용어: 씨앗(seed) = 난수(무작위 수)를 만들기 시작하는 번호. 씨앗이 같으면
 #       몇 번을 돌려도 똑같은 수가 똑같은 순서로 나옵니다.
+# ★쉬운 설명: 씨앗(0)을 넣은 난수 생성기! 몇 번을 돌려도 같은 '무작위' 가 나와~
+# ★자세한 설명: np.random.default_rng(seed) 는 Generator 객체를 돌려주고, permutation·choice 같은 메서드로 난수를 뽑아.
+#   예) np.random.default_rng(0).permutation(3).tolist() == np.random.default_rng(0).permutation(3).tolist()  → True
 rng = np.random.default_rng(0)  # 난수 생성기(무작위 수를 뽑아 주는 도구). 0 은 씨앗(seed)
 # 씨앗을 고정해야 돌릴 때마다 같은 숫자가 나와서 아래 상자의 화면과 비교할 수 있습니다.
 
 best_by_chance = []
 for i in range(200):
+    # ★쉬운 설명: 판정 값의 순서만 마구 섞어서 '가짜 판정' 을 만드는 줄이야~
+    # ★자세한 설명: rng.permutation(배열) 은 값 구성은 그대로 두고 순서만 섞은 새 NumPy 배열을 줘. 그걸 heat 와 같은 index 로 Series 로 감싸.
+    #   예) sorted(np.random.default_rng(1).permutation([3, 1, 2]).tolist())  → [1, 2, 3]
     shuffled = pd.Series(rng.permutation(heat[VERDICT].values), index=heat.index)
     # 용어: permutation = 값의 순서를 마구 섞기. 280개의 -1 과 20개의 1 은 그대로 있고 자리만 바뀝니다
 
@@ -1558,6 +1706,10 @@ for i in range(200):
     #   (2) corrwith 는 줄 번호가 같은 것끼리 짝지어 비교합니다. 그래서 heat 와 같은 번호를 답니다.
     # 주의: 번호가 어긋나면 에러 없이 결과가 전부 빈 칸(NaN)이 됩니다. 조용히 틀리는 쪽이
     #   더 위험합니다. heat 는 [3] 번에서 reset_index 로 0부터 번호를 붙여 둔 표입니다.
+    # ★쉬운 설명: 센서 20개와 섞은 판정의 상관을 한 번에 재고, 그중 가장 센 값만 모아~
+    # ★자세한 설명: corrwith(Series) 는 표의 열마다 그 Series 와의 상관을 줘서 열 이름 -> 값 Series 가 나와.
+    #   · 인덱스가 같은 줄끼리 짝지어. 번호가 어긋나면 에러 없이 NaN 이 돼서 위험해
+    #   예) pd.DataFrame({"a": [1, 2, 3], "b": [3, 2, 1]}).corrwith(pd.Series([1, 2, 3])).tolist()  → [1.0, -1.0]
     best_by_chance.append(float(heat[sensors].corrwith(shuffled).abs().max()))
     # 용어: corrwith = 표의 모든 열과 어떤 열 하나의 상관을 한 번에 재기 (06 파일 corr 의 사촌)
 
@@ -1569,6 +1721,9 @@ for i in range(200):
     #   200번 돌면 best_by_chance 에 숫자 200개가 모입니다.
     #   부호를 떼는 이유: 같이 오르든(+) 거꾸로 가든(-) 둘 다 '같이 움직임' 입니다.
     #     [7] 번의 1등 sensor_09 도 -0.452 로 음수였습니다.
+# ★쉬운 설명: 파이썬 리스트를 NumPy 배열로 바꿔서 묶음 계산이 되게 해~
+# ★자세한 설명: np.array(리스트) 로 바꾸면 best_by_chance > 0.3 처럼 칸마다 비교·mean() 이 한 번에 돼. 리스트는 안 돼(TypeError).
+#   예) (np.array([0.1, 0.5]) > 0.3).tolist()  → [False, True]
 best_by_chance = np.array(best_by_chance)
 
 real_best = float(heat[sensors].corrwith(heat[VERDICT]).abs().max())
@@ -1616,6 +1771,9 @@ print("[10-1] 분모를 바꿔 보면 - '미리 정해 둔 센서 하나' 였다
 one_by_chance = []
 for i in range(200):
     shuffled = pd.Series(rng.permutation(heat[VERDICT].values), index=heat.index)
+    # ★쉬운 설명: 이번엔 센서 하나(3등)와 섞은 판정의 상관만 재서 크기만 모아~
+    # ★자세한 설명: Series.corr(Series) 는 두 열의 상관계수 float 하나를 돌려줘. abs() 로 부호를 떼.
+    #   · '20개 중 1등' 과 '정해 둔 1개' 는 우연의 크기가 달라. 그걸 비교하려는 거야
     one_by_chance.append(abs(float(heat[third_name].corr(shuffled))))
 one_by_chance = np.array(one_by_chance)
 print(
@@ -1750,6 +1908,10 @@ heat["시"] = pd.to_numeric(heat["측정시각"].str[11:13])
 # str[11:13] 은 0부터 세어 11·12번째 글자입니다. '2022-01-05 08:00' 이면 '08' 을 숫자로 바꿉니다.
 # 새 열은 메모리 위의 표에만 생기고 원본 CSV 는 바뀌지 않습니다.
 print("[11-1] 측정 구간을 넷으로 나눠서 (06단원 pd.cut)")
+# ★쉬운 설명: pd.cut 으로 줄 번호를 4구간으로 나눠서 구간 이름표를 붙여~
+# ★자세한 설명: bins 는 경계 목록이고 (-1, 74] 처럼 왼쪽 미포함·오른쪽 포함이야. labels 개수는 구간 수(경계-1)와 같아야 해.
+#   · 개수가 안 맞으면 ValueError
+#   예) pd.cut([0, 5, 9], bins=[-1, 4, 9], labels=["앞", "뒤"]).tolist()  → ['앞', '뒤', '뒤']
 heat["구간"] = pd.cut(
     heat.index,
     bins=[-1, 74, 149, 224, 299],
@@ -1757,6 +1919,10 @@ heat["구간"] = pd.cut(
 )
 # 주의: pd.cut 은 '초과 ~ 이하' 로 자릅니다. 0번 줄을 넣으려면 왼쪽 끝을 0 이 아니라 -1 로 둡니다.
 #   그래서 bins 가 [-1, 74, 149, 224, 299] 입니다(06 파일에서 본 함정).
+# ★쉬운 설명: 구간별로 묶어서 줄 수·이상 건수·센서 평균을 한 번에 계산해~
+# ★자세한 설명: agg(새이름=(열, 함수)) 는 이름 붙인 집계라 결과 열 이름이 바로 정해져. 함수 자리엔 "size" 같은 글자나 lambda 를 넣어.
+#   · observed=True 는 데이터에 실제로 있는 구간만 보여 줘(범주형 열을 묶을 때 경고를 막아)
+#   예) pd.DataFrame({"g": ["a", "a", "b"], "v": [1, 3, 5]}).groupby("g").agg(평균=("v", "mean"))["평균"].tolist()  → [2.0, 5.0]
 by_part = heat.groupby("구간", observed=True).agg(
     줄수=(VERDICT, "size"),
     이상건수=(VERDICT, lambda col: int((col == 1).sum())),
@@ -1773,6 +1939,10 @@ print()
 print("[11-2] 판정별로 센서 평균을 비교 (06단원 groupby)")
 gap_rows = []
 for c in sensors:
+    # ★쉬운 설명: 판정(-1/1)별로 이 센서의 평균을 구해~
+    # ★자세한 설명: groupby(VERDICT)[c].mean() 은 판정 값이 인덱스인 Series 라 g[-1] 은 정상 평균, g[1] 은 이상 평균이야.
+    #   · 여기서 g[-1] 의 -1 은 '마지막' 이 아니라 이름표 -1 이야. 헷갈리기 쉬워!
+    #   예) float(pd.Series([10, 20, 30]).groupby([-1, -1, 1]).mean()[-1])  → 15.0
     g = heat.groupby(VERDICT)[c].mean()
     sd = heat[c].std()
     gap_rows.append(
@@ -1955,8 +2125,14 @@ print(
     "열 )",
 )
 
+# ★쉬운 설명: 줄마다 0으로 시작하는 '이상치 칸 수 세기' 계산판을 만들어~
+# ★자세한 설명: pd.Series(0, index=...) 는 모든 칸이 0 인 Series 야. 값 하나를 주면 index 길이만큼 퍼져.
+#   예) pd.Series(0, index=[0, 1, 2]).tolist()  → [0, 0, 0]
 outlier_count = pd.Series(0, index=step2.index)
 for c in keep_cols:
+    # ★쉬운 설명: 센서마다 이상치면 1, 아니면 0 으로 바꿔 계속 더해~
+    # ★자세한 설명: astype(int) 는 True->1, False->0 으로 바꾸고, Series 끼리 + 는 같은 줄 번호끼리 더해.
+    #   예) pd.Series([True, False]).astype(int).tolist()  → [1, 0]
     outlier_count = outlier_count + iqr_flags(step2[c]).astype(int)
 step2["이상치칸수"] = outlier_count
 print(
@@ -2028,6 +2204,9 @@ print(
 
 print()
 print("    ③ 저장하고 검산합니다")
+# ★쉬운 설명: 정제 결과를 CSV 로 저장해. 이번엔 줄 번호는 빼고!
+# ★자세한 설명: index=False 라 0,1,2… 줄 번호가 파일에 안 들어가. 다시 읽을 때 쓸데없는 열이 안 생겨.
+#   · index=False 를 빼면 다시 읽을 때 'Unnamed: 0' 열이 생겨
 step2.to_csv(os.path.join(OUT, "1부_정제결과.csv"), encoding="utf-8-sig", index=False)
 reloaded = pd.read_csv(os.path.join(OUT, "1부_정제결과.csv"), encoding="utf-8-sig")
 print("       저장:", OUT_SHOW + "/1부_정제결과.csv", reloaded.shape)
@@ -2119,6 +2298,9 @@ print()
 print(ai4i.head(3).to_string(index=False))
 print()
 print("[13-1] 숫자 열을 한눈에 - describe (04단원)")
+# ★쉬운 설명: describe() = 숫자 열마다 개수·평균·최소·사분위·최대를 한 표로!
+# ★자세한 설명: 숫자 열만 골라 count·mean·std·min·25%·50%·75%·max 8줄 표를 돌려줘. UID 는 번호라 drop 으로 뺐어.
+#   예) pd.Series([1, 2, 3]).describe()["50%"]  → 2.0
 print(ai4i.drop(columns=["UID"]).describe().round(2).to_string())
 # UID 를 뺀 이유: 그냥 번호라서 평균·표준편차에 뜻이 없습니다(04 파일).
 #   describe 는 숫자 열이면 번호 열도 그대로 계산하므로 직접 빼야 합니다.
@@ -2212,6 +2394,9 @@ print(pd.crosstab(ai4i["제품타입"], ai4i[FAILURE]).to_string())
 
 print("=" * 60)
 print("[14] 아무 생각 없는 규칙의 점수")
+# ★쉬운 설명: 고장여부가 1 인 줄에 True! 2부의 정답 표시야~
+# ★자세한 설명: truth 는 800줄 True/False Series 라 truth.sum() 은 고장 수, truth.mean() 은 고장 비율이야.
+#   예) float(pd.Series([True, False, False, False]).mean())  → 0.25
 truth = ai4i[FAILURE] == 1
 print(
     "    고장:",
@@ -2248,6 +2433,9 @@ print(
 )
 print("      고장 48건 중 맞춘 것:", int(truth.sum()), "건 (전부)")
 print()
+# ★쉬운 설명: "전부 정상" 이라고 찍는 규칙 A 를 채점 함수로 매겨 봐~
+# ★자세한 설명: pd.Series(False, index=...) 는 800칸이 전부 False 인 '하나도 안 고름' 이라 정밀도는 0.0, 재현율도 0 이 나와.
+#   · 정확도는 높아도 고장을 하나도 못 찾는 규칙이라는 걸 숫자로 보여 줘
 print(
     "    규칙 A 를 grade() 로 채점하면:",
     grade(pd.Series(False, index=ai4i.index), truth),
@@ -2278,6 +2466,9 @@ axes[0].bar(
 )
 axes[0].set_title("고장여부 - 800줄의 구성")
 axes[0].set_ylabel("줄 수(개)")
+# ★쉬운 설명: 막대 위에 숫자 글자를 올려 줘. enumerate 가 몇 번째 막대인지 알려 줘~
+# ★자세한 설명: enumerate(리스트) 는 (위치, 값) 짝을 내줘. text(x, y, 글자, ha="center") 로 막대 가운데 조금 위에 글자를 써.
+#   예) list(enumerate(["a", "b"]))  → [(0, 'a'), (1, 'b')]
 for i, v in enumerate([int((~truth).sum()), int(truth.sum())]):
     axes[0].text(i, v + 10, str(v), ha="center")
 # 막대 위에 숫자를 적습니다. 48 짜리 막대는 너무 낮아서 눈금으로 읽기 어렵기 때문입니다.
@@ -2389,6 +2580,9 @@ for c in NUMS:
         row = {"열": c, "방식": method}
         row.update(grade(mask, truth))
         grade_rows.append(row)
+# ★쉬운 설명: "열" 과 "방식" 두 개를 겹쳐서 이름표로 올려~
+# ★자세한 설명: set_index 에 리스트를 주면 MultiIndex(이름표 두 층)가 돼서 같은 열 이름 아래에 방식이 묶여 보여.
+#   예) pd.DataFrame({"a": [1], "b": [2], "v": [3]}).set_index(["a", "b"]).index.nlevels  → 2
 raw_grade = pd.DataFrame(grade_rows).set_index(["열", "방식"])
 print(raw_grade.to_string())
 # set_index 에 목록을 주면 '두 겹 이름표' 가 됩니다.
@@ -2514,7 +2708,13 @@ for c in NUMS:
 
 print("=" * 60)
 print("[16] 파생 열 세 개를 만듭니다")
+# ★쉬운 설명: 두 열을 빼서 '온도차' 라는 새 열(파생 열)을 만들어~
+# ★자세한 설명: 열끼리 빼기는 같은 줄끼리 한꺼번에 계산돼. 없는 열 이름에 = 로 넣으면 표 오른쪽에 새 열이 생겨.
+#   예) (pd.Series([310.0]) - pd.Series([300.0])).tolist()  → [10.0]
 ai4i["온도차_K"] = (ai4i["공정온도_K"] - ai4i["공기온도_K"]).round(3)
+# ★쉬운 설명: 토크 x 회전속도로 '동력' 을 계산하는 파생 열이야~
+# ★자세한 설명: 동력(W) = 토크(Nm) x 각속도(rad/s) 이고, rpm 을 rad/s 로 바꾸려고 2π/60 을 곱했어. np.pi 는 원주율 값.
+#   예) round(10 * 60 * 2 * np.pi / 60, 1)  → 62.8
 ai4i["동력_W"] = (ai4i["토크_Nm"] * ai4i["회전속도_rpm"] * 2 * np.pi / 60).round(1)
 ai4i["마모토크"] = (ai4i["공구마모_min"] * ai4i["토크_Nm"]).round(1)
 # 동력_W 줄을 끊어 읽으면 (동력 = 토크 x 각속도, 각속도 = rpm x 2파이 / 60)
@@ -2564,6 +2764,9 @@ def pick_top(table, column, n=PICK, ascending=False):
     같은 값이 여럿일 때 어느 줄이 40등 안에 드는지가 환경마다 달라질 수 있습니다.
     공구마모_min 은 0~249 의 정수라 같은 값이 많아서 꼭 붙여야 합니다.
     """
+    # ★쉬운 설명: 정렬하고 위에서 n개 자르기! kind="stable" 은 동점이면 원래 순서 유지야~
+    # ★자세한 설명: sort_values 의 기본 정렬(quicksort)은 같은 값끼리 순서가 보장이 안 돼. stable 이면 원래 순서를 지켜서 결과가 늘 같아.
+    #   예) pd.DataFrame({"v": [1, 2, 2]}).sort_values("v", ascending=False, kind="stable").index.tolist()  → [1, 2, 0]
     return table.sort_values(column, ascending=ascending, kind="stable").head(n)
 
 
@@ -2631,9 +2834,15 @@ print("[16-2] 기준선 - 아무 줄이나 40개 고르면 몇 건 맞을까 ([1
 rng2 = np.random.default_rng(42)
 random_hits = []
 for i in range(500):
+    # ★쉬운 설명: 800줄 중 40줄을 겹치지 않게 무작위로 뽑아~
+    # ★자세한 설명: rng.choice(n, k, replace=False) 는 0~n-1 중 k개를 중복 없이 뽑은 위치 배열이야. replace=True 면 같은 번호가 또 나올 수 있어.
+    #   예) len(set(np.random.default_rng(0).choice(10, 5, replace=False).tolist()))  → 5
     chosen = rng2.choice(
         len(ai4i), PICK, replace=False
     )  # 800줄 중 40줄을 겹치지 않게 뽑기
+    # ★쉬운 설명: 뽑은 40줄 중 고장이 몇 개였는지 세서 모아~
+    # ★자세한 설명: truth.values 는 NumPy 배열이라 위치 배열로 바로 고를 수 있어(Series 라면 iloc 을 써야 안전해).
+    #   예) np.array([True, False, True])[[0, 2]].sum()  → 2
     random_hits.append(int(truth.values[chosen].sum()))
 random_hits = np.array(random_hits)
 # replace=False 는 "같은 줄을 두 번 뽑지 마라" 입니다. 같은 설비를 두 번 세면 안 되기 때문입니다.
@@ -2824,7 +3033,13 @@ print("    ① 조건 두 개를 묶은 규칙")
 #    힌트 1) (ai4i["공구마모_min"] > 200) & (ai4i["토크_Nm"] > 45)
 #            각 조건을 반드시 괄호로 감싸세요. 안 감싸면 TypeError 가 납니다.
 #    힌트 2) | 는 '또는' 입니다. 고르는 줄이 확 늘어납니다. 둘을 나란히 찍어 비교하세요.
+# ★쉬운 설명: 두 조건을 '둘 다(&)' 로 묶은 규칙이야. 조건마다 괄호 필수!
+# ★자세한 설명: & 결과는 두 조건 모두 True 인 줄만 True. | 보다 고르는 줄이 적어서 정밀도는 오르고 재현율은 내려가기 쉬워.
+#   예) ((pd.Series([1, 9]) > 5) & (pd.Series([9, 9]) > 5)).tolist()  → [False, True]
 rule_and = (ai4i["공구마모_min"] > 200) & (ai4i["토크_Nm"] > 45)
+# ★쉬운 설명: 이번엔 '둘 중 하나라도(|)' 로 묶은 규칙~
+# ★자세한 설명: | 는 하나만 True 여도 True 라 더 많은 줄을 골라. 놓침은 줄고 헛맞춤은 늘어.
+#   예) ((pd.Series([1, 9]) > 5) | (pd.Series([9, 1]) > 5)).tolist()  → [True, True]
 rule_or = (ai4i["공구마모_min"] > 200) | (ai4i["토크_Nm"] > 45)
 print("       마모>200 그리고 토크>45 :", grade(rule_and, truth))
 print("       마모>200 또는   토크>45 :", grade(rule_or, truth))
@@ -2839,6 +3054,9 @@ print("    ② 기준 값을 올리고 내려 보기 (마모토크 하나로)")
 #    힌트 3) 정밀도 칸이 오르다가 떨어지는 자리를 찾아보세요.
 step_rows = []
 for q in (0.99, 0.97, 0.95, 0.90, 0.80, 0.70):
+    # ★쉬운 설명: 마모토크 상위 몇 % 의 경계값을 구해서 그 이상을 고르는 기준으로 써~
+    # ★자세한 설명: quantile(0.99) 는 위에서 1% 지점 값이라, 값 >= cut 은 대략 상위 1% 줄을 골라. q 를 낮출수록 많이 골라.
+    #   예) float(pd.Series(range(101)).quantile(0.9))  → 90.0
     cut = ai4i["마모토크"].quantile(q)
     row = {
         "기준": "상위 " + str(round((1 - q) * 100)) + "%",
@@ -2875,6 +3093,10 @@ print("       두 상황의 답이 다릅니다. 같은 데이터, 같은 규칙
 print()
 print("[17-1] 괄호를 빼면 어떻게 되나 - 직접 에러를 받아 봅니다")
 try:
+    # ★쉬운 설명: 일부러 괄호를 뺀 줄! & 가 > 보다 먼저 계산돼서 에러가 나~
+    # ★자세한 설명: 파이썬은 & 를 비교(>)보다 먼저 묶어서 200 & 시리즈 를 먼저 계산하려다 TypeError 가 나.
+    #   · 숫자로만 해 보면 에러 대신 엉뚱한 답이 나와서 더 위험해
+    #   예) 3 > 1 & 2  → True
     bad_rule = ai4i["공구마모_min"] > 200 & ai4i["토크_Nm"] > 45
     print("       에러가 안 났습니다:", int(bad_rule.sum()))
 except TypeError as e:
@@ -2991,6 +3213,9 @@ print("      4칸 막대 값:", bar_values)
 fig, axes = plt.subplots(2, 2, figsize=(12, 8))
 
 # 1칸 - sensor_09 를 판정별 박스플롯으로 (10 파일 boxplot)
+# ★쉬운 설명: 상자 수염 그림(boxplot)으로 정상·이상 두 묶음의 분포를 나란히 비교해~
+# ★자세한 설명: 리스트 안에 배열 두 개를 주면 상자 두 개를 그려. tick_labels 는 아래 이름, patch_artist=True 는 상자를 색칠할 수 있게 해.
+#   · NaN 이 있으면 상자가 안 그려질 수 있어서 dropna() 를 먼저 했어
 axes[0, 0].boxplot(
     [s09[~is_bad].dropna().values, s09[is_bad].dropna().values],
     tick_labels=["정상 (-1)", "이상 (1)"],
@@ -3161,6 +3386,9 @@ for part, line in cannot_say:
 
 # 용어: assign = 표에 새 열을 붙인 표를 돌려주는 함수.
 #       assign(종류="말할 수 있는 것") 은 '종류' 열을 만들어 모든 줄에 그 글자를 채웁니다.
+# ★쉬운 설명: '말할 수 있는 것' 과 '없는 것' 두 표를 위아래로 이어 붙여 한 표로 만들어~
+# ★자세한 설명: pd.concat([표1, 표2], ignore_index=True) 는 세로로 잇고 번호를 0부터 새로 매겨. assign(종류=값) 은 열을 하나 더 붙인 새 표야.
+#   예) len(pd.concat([pd.DataFrame({"a": [1]}), pd.DataFrame({"a": [2]})], ignore_index=True))  → 2
 conclusion = pd.concat(
     [
         pd.DataFrame(can_say, columns=["구분", "문장"]).assign(종류="말할 수 있는 것"),
@@ -3317,8 +3545,14 @@ print("      그리고 채점 방법은 오늘 배운 그대로입니다. 맞춤
 print("=" * 60)
 print("[20] 실습 ③ - 내 리포트와 내 결론")
 print("    ① 제품타입별 고장률과 그 기준선")
+# ★쉬운 설명: 제품타입별 줄 수와 고장 수를 한 번에 세~
+# ★자세한 설명: "size" 는 그룹의 줄 수, "sum" 은 고장여부(0/1) 합이라 고장 건수가 돼.
+#   예) pd.DataFrame({"t": ["L", "L", "H"], "f": [1, 0, 1]}).groupby("t").agg(고장=("f", "sum"))["고장"].to_dict()  → {'H': 1, 'L': 1}
 by_type = ai4i.groupby("제품타입").agg(줄수=(FAILURE, "size"), 고장=(FAILURE, "sum"))
 by_type["고장률%"] = (by_type["고장"] / by_type["줄수"] * 100).round(1)
+# ★쉬운 설명: reindex 로 줄 순서를 L, M, H 로 내가 원하는 대로 바꿔 보여 줘~
+# ★자세한 설명: groupby 결과는 이름 순(H, L, M)으로 나와서 reindex(목록) 으로 순서를 지정했어. 목록에 없는 이름은 NaN 줄이 생겨.
+#   예) pd.Series([1, 2], index=["H", "L"]).reindex(["L", "H"]).tolist()  → [2, 1]
 print(by_type.reindex(["L", "M", "H"]).to_string())
 # 용어: %p(퍼센트포인트) = 두 퍼센트 값의 차이를 적는 단위. 10% 에서 12% 가 되면
 #       "2%p 올랐다" 고 씁니다.
@@ -3331,6 +3565,9 @@ for i in range(500):
     shuffled_type = pd.Series(
         rng3.permutation(ai4i["제품타입"].values), index=ai4i.index
     )
+    # ★쉬운 설명: 섞은 제품타입으로 묶어서 타입별 고장률(%)을 계산해~
+    # ★자세한 설명: groupby 에 열 이름 대신 같은 index 의 Series 를 줘도 그 값으로 묶여. 0/1 의 평균이 곧 고장률이야.
+    #   예) pd.Series([1, 0, 0, 1]).groupby(pd.Series(["a", "a", "b", "b"])).mean().tolist()  → [0.5, 0.5]
     rate = ai4i.groupby(shuffled_type)[FAILURE].mean() * 100
     spread_by_chance.append(float(rate.max() - rate.min()))
 spread_by_chance = np.array(spread_by_chance)
@@ -3484,6 +3721,9 @@ print("    3부")
 print("      그림 네 칸 리포트 1장 + 말할 수 있는 것 8줄 / 없는 것 8줄")
 print()
 print("    만든 파일 (", OUT_SHOW, ")")
+# ★쉬운 설명: 결과 폴더에 만들어진 파일 이름을 가나다순으로 하나씩 보여 줘~
+# ★자세한 설명: os.listdir(폴더) 는 그 안 파일·폴더 이름 리스트를 돌려주는데 순서가 보장이 안 돼서 sorted 로 정렬했어.
+#   예) sorted(["b.png", "a.csv"])  → ['a.csv', 'b.png']
 for name in sorted(os.listdir(OUT)):
     print("      ", name)
 print()

@@ -152,6 +152,11 @@ JUDGE = "result"  # 사이클 판정 열. 이름만 영어입니다
 #   HYD·QC·STD 는 위에서 만들어 둔 파일 경로야. 괄호에 넣으면 그 파일이 표가 돼~
 #   · 이렇게 생긴 표를 DataFrame 이라고 불러. 줄과 칸이 있는 엑셀 시트 느낌!
 #   예) pd.DataFrame({"온도": [35, 47]}).shape  → (2, 1)
+# ★자세한 설명: read_csv 는 첫 줄을 열 이름으로, 나머지를 데이터로 읽어 DataFrame 을 돌려주고, 열마다 int64·float64·str 같은 자료형을 알아서 추측해.
+#   encoding 은 파일의 바이트를 어떤 규칙으로 글자로 바꿀지 정하는 인자야
+#   · 파일 인코딩과 안 맞으면 UnicodeDecodeError (예: cp949 로 저장된 파일)
+#   · 경로가 틀리면 FileNotFoundError
+#   예) str(pd.read_csv(io.StringIO("온도\n35\n47"))["온도"].dtype)  → 'int64'
 hyd = pd.read_csv(HYD, encoding="utf-8-sig")  # 유압 사이클 표
 qc = pd.read_csv(QC, encoding="utf-8-sig")  # 품질검사 표
 std_tbl = pd.read_csv(STD, encoding="utf-8-sig")  # 냉각기상태 기준표
@@ -167,10 +172,19 @@ std_tbl = pd.read_csv(STD, encoding="utf-8-sig")  # 냉각기상태 기준표
 # ★쉬운 설명: select_dtypes 는 '자료형'으로 열을 골라내는 도구야!
 #   "number" 라고 하면 숫자 열만 남아. 거기서 .columns 로 이름만 꺼내고 .tolist() 로 리스트를 만들어~
 #   예) pd.DataFrame({"a": [1], "b": ["x"]}).select_dtypes("number").columns.tolist()  → ["a"]
+# ★자세한 설명: select_dtypes("number") 는 값은 안 보고 열의 자료형만 보고 int·float 계열 열만 남긴 새 DataFrame 을 돌려줘.
+#   첫 인자가 include 라서 select_dtypes(include="number") 와 같아. exclude="number" 면 반대야
+#   · bool 열은 "number" 에 안 들어가
+#   · "35" 처럼 숫자가 글자로 저장된 열은 str 이라 빠져
+#   예) pd.DataFrame({"a": [1], "b": [True], "c": ["x"]}).select_dtypes(exclude="number").columns.tolist()  → ['b', 'c']
 NUM_H = hyd.select_dtypes("number").columns.tolist()
 # ★쉬운 설명: 리스트 컴프리헨션! for 문을 대괄호 안에 한 줄로 접은 모양이야
 #   [담을 것  for 하나씩 in 묶음  if 조건] 순서로 읽으면 돼. 조건이 참인 것만 담겨~
 #   예) [c for c in ["a", "b", "c"] if c not in ["b"]]  → ["a", "c"]
+# ★자세한 설명: 컴프리헨션은 hyd.columns 를 앞에서부터 하나씩 꺼내 if 가 참인 이름만 새 list 에 담아서, 원래 열 순서가 그대로 지켜져.
+#   c not in NUM_H 는 list 를 훑어 찾는 거라 결과는 True/False 야
+#   · set(전체) - set(숫자) 로 빼면 순서가 뒤섞여서, 순서가 중요할 땐 이렇게 컴프리헨션을 써
+#   예) "b" not in ["a", "b"]  → False
 CAT_H = [c for c in hyd.columns if c not in NUM_H]
 NUM_Q = qc.select_dtypes("number").columns.tolist()
 CAT_Q = [c for c in qc.columns if c not in NUM_Q]
@@ -189,6 +203,11 @@ print("    유압 표:", hyd.shape, "  검사 표:", qc.shape, "  기준표:", s
 #   · 첫 번째 sum() : 열마다 True 개수 합치기
 #   · 두 번째 sum() : 그 열별 합을 또 합쳐서 숫자 하나!
 #   예) int(pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().sum())  → 3
+# ★자세한 설명: isna() 는 같은 모양의 bool DataFrame, 첫 sum() 은 열별 개수 Series(axis=0 기본), 둘째 sum() 은 np.int64 숫자 하나를 돌려줘.
+#   int(...) 로 감싸면 파이썬 int 가 돼서 깔끔하게 찍혀
+#   · isnull() 은 isna() 와 완전히 같은 함수야
+#   · 빈 글자 "" 나 공백 " " 은 NaN 이 아니라서 안 세져
+#   예) int(pd.Series(["", None]).isna().sum())  → 1
 print(
     "    빈 칸 - 유압:",
     int(hyd.isna().sum().sum()),
@@ -264,6 +283,10 @@ print("[2] 값별로 세어 봅니다")
 # ★쉬운 설명: value_counts = 같은 값이 몇 번 나왔는지 세어 주는 한 줄! 헤헤
 #   결과는 왼쪽에 값 이름, 오른쪽에 개수. 많은 것부터 줄 서서 나와~
 #   예) pd.Series(["정상", "고장", "정상"]).value_counts().to_dict()  → {"정상": 2, "고장": 1}
+# ★자세한 설명: value_counts() 는 값마다 개수를 세서, 값이 인덱스·개수가 값인 Series(이름 'count')를 많은 순으로 돌려줘.
+#   to_string() 은 그 Series 를 화면용 str 로 바꿔서 print 할 때 중간이 '...' 로 잘리지 않게 해
+#   · NaN 은 기본으로 빠지니까 합계가 len(표) 보다 작을 수 있어. 그래서 아래에서 합계를 줄 수와 비교해
+#   예) int(pd.Series(["a", None]).value_counts().sum())  → 1
 print(hyd[STATE].value_counts().to_string())
 # 이 줄을 왼쪽부터 읽으면 - hyd[STATE] 열 하나를 꺼낸다(STATE 는 "냉각기상태") ·
 #   .value_counts() 값마다 몇 번 나왔는지 센다 · .to_string() 표를 글자로 바꾼다
@@ -275,6 +298,11 @@ print("    합계:", int(hyd[STATE].value_counts().sum()), "/ 표의 줄 수:", 
 #   · nunique() : 종류가 몇 개인지 (숫자 하나)
 #   · sorted(...) : 가나다·크기 순서로 줄 세우기
 #   예) pd.Series(["b", "a", "b"]).nunique()  → 2
+# ★자세한 설명: unique() 는 처음 나온 순서대로 중복을 뺀 배열을, nunique() 는 그 종류 수를 정수로 돌려줘.
+#   nunique 는 기본 dropna=True 라 NaN 을 종류로 안 세지만, unique 는 NaN 도 목록에 넣어
+#   · 그래서 빈 칸이 있으면 len(s.unique()) 와 s.nunique() 가 달라
+#   · sorted() 는 받은 묶음을 정렬한 새 list 를 돌려줘. 글자는 유니코드(가나다) 순
+#   예) (len(pd.Series(["a", None]).unique()), pd.Series(["a", None]).nunique())  → (2, 1)
 print("    종류 수:", hyd[STATE].nunique(), " 종류:", sorted(hyd[STATE].unique()))
 print()
 print(hyd["밸브상태"].value_counts().to_string())
@@ -300,6 +328,11 @@ print("    (1) normalize=True - 개수 대신 비율")
 # ★쉬운 설명: normalize=True 를 주면 개수 대신 '전체 중 몇 만큼'이 나와
 #   전부 더하면 1이야. 0.5 는 절반이라는 뜻! .round(3) 은 소수 셋째 자리까지만 남기기~
 #   예) pd.Series(["a", "a", "a", "b"]).value_counts(normalize=True).to_dict()  → {"a": 0.75, "b": 0.25}
+# ★자세한 설명: normalize=True 면 각 개수를 '센 개수의 합'으로 나눈 float64 Series 를 돌려줘. 기본은 NaN 을 빼고 센 합이 분모야.
+#   round(3) 은 반올림한 새 Series 를 돌려줄 뿐 원래 값은 그대로야
+#   · 퍼센트로 보려면 * 100 을 곱해
+#   · 반올림 뒤엔 합이 딱 1 이 아닐 수 있어
+#   예) pd.Series(["a", "b", "b"]).value_counts(normalize=True).round(3).tolist()  → [0.667, 0.333]
 print(hyd["밸브상태"].value_counts(normalize=True).round(3).to_string())
 # normalize = '전체를 1로 맞춘다'. 각 개수를 전체 줄 수로 나눠 줍니다.
 # .round(3) 은 소수 셋째 자리까지만 보이게 합니다. 안 붙이면 0.5083333... 처럼 길어집니다.
@@ -397,6 +430,11 @@ print((hyd["밸브상태"].value_counts(normalize=True) * 100).round(1).to_strin
 #   · .iloc[[2, 5, 9]] 는 '위치'로 고르기. 번호는 0부터라서 2는 세 번째 줄이야
 #   · None 은 '값 없음'이라는 표시
 #   예) pd.Series([10, 20, 30]).iloc[[0, 2]].tolist()  → [10, 30]
+# ★자세한 설명: Series.copy() 는 값까지 새로 복사한 Series 를 돌려주고, iloc[[위치들]] = None 은 그 위치 칸에 결측을 넣어 valve_gap 을 바로 바꿔.
+#   글자 열에 None 을 넣으면 NaN 으로 저장돼
+#   · iloc 은 위치라 범위를 넘는 번호를 주면 IndexError
+#   · copy 덕분에 hyd["밸브상태"] 는 그대로야
+#   예) pd.Series(["a", None]).isna().tolist()  → [False, True]
 valve_gap = hyd["밸브상태"].copy()
 valve_gap.iloc[[2, 5, 9]] = None  # 3번째·6번째·10번째 줄을 비움 (번호는 0부터)
 # iloc = 위치(0, 1, 2, …)로 고르는 것. [2, 5, 9] 가 위치 목록이고, = None 을 주면 그 자리가
@@ -415,6 +453,11 @@ print("        합계:", int(valve_gap.value_counts().sum()))
 #   · NaN = '여기 값이 없어'라는 표시
 #   예) int(pd.Series(["a", None, "a"]).value_counts().sum())  → 2
 #   예) int(pd.Series(["a", None, "a"]).value_counts(dropna=False).sum())  → 3
+# ★자세한 설명: value_counts 는 기본 dropna=True 라 NaN 을 빼고 세고, dropna=False 면 NaN 을 하나의 키로 세서 결과에 NaN 줄이 생겨.
+#   그래서 normalize=True 를 같이 쓰면 분모가 '빈 칸 뺀 줄 수' 냐 '전체 줄 수' 냐가 갈려
+#   · 빈 칸 수만 따로 알고 싶으면 s.isna().sum() 이 더 직접적이야
+#   예) pd.Series(["a", None, "a", "a"]).value_counts(normalize=True).tolist()  → [1.0]
+#   예) pd.Series(["a", None, "a", "a"]).value_counts(dropna=False, normalize=True).tolist()  → [0.75, 0.25]
 print("    (2) dropna=False 를 주면")
 print(valve_gap.value_counts(dropna=False).to_string())
 print("        합계:", int(valve_gap.value_counts(dropna=False).sum()))
@@ -494,6 +537,12 @@ print()
 #   · (30, 40] 은 30 초과, 40 이하. 40은 이 상자에 들어가
 #   · 맨 처음 값 30 과 범위 밖 값은 NaN 이 되니 조심!
 #   예) pd.cut(pd.Series([35, 40, 41]), bins=[30, 40, 50]).astype(str).tolist()  → ["(30, 40]", "(30, 40]", "(40, 50]"]
+# ★자세한 설명: pd.cut 은 값마다 어느 구간에 속하는지 찾아서, 구간(Interval)을 값으로 갖는 category 자료형 Series 를 돌려줘.
+#   기본 right=True 라 구간이 (왼, 오] 모양이고, right=False 면 [왼, 오) 야
+#   · 맨 왼쪽 끝값도 넣고 싶으면 include_lowest=True
+#   · bins 가 커지는 순서가 아니면 ValueError
+#   예) str(pd.cut(pd.Series([35]), bins=[30, 40]).dtype)  → 'category'
+#   예) pd.cut(pd.Series([30]), bins=[30, 40], include_lowest=True).isna().tolist()  → [False]
 temp_band = pd.cut(hyd["온도"], bins=[30, 40, 50, 60])
 # 이 줄을 왼쪽부터 읽으면
 #   pd.cut(                  숫자를 구간으로 자르는 함수
@@ -509,6 +558,11 @@ print("    구간에 이름을 붙이면 더 읽기 좋습니다")
 # ★쉬운 설명: labels 를 주면 상자에 우리말 이름표를 붙일 수 있어 ㅎㅎ
 #   이름표 개수는 상자 개수와 똑같아야 해 (bins 개수보다 하나 적게!)
 #   예) pd.cut(pd.Series([35, 55]), bins=[30, 40, 60], labels=["낮음", "높음"]).tolist()  → ["낮음", "높음"]
+# ★자세한 설명: labels 를 주면 Interval 대신 그 이름이 category 값이 되고, 범주 순서는 bins 순서(낮음 < 보통 < 높음)를 따라.
+#   그래서 sort_index() 하면 가나다순이 아니라 구간 순서로 서
+#   · labels 개수가 bins 개수 - 1 이 아니면 ValueError
+#   · labels=False 면 이름 대신 구간 번호(0, 1, 2...)를 돌려줘
+#   예) pd.cut(pd.Series([35, 55]), bins=[30, 40, 60], labels=False).tolist()  → [0, 1]
 temp_label = pd.cut(hyd["온도"], bins=[30, 40, 50, 60], labels=["낮음", "보통", "높음"])
 print(temp_label.value_counts().sort_index().to_string())
 print()
@@ -590,6 +644,11 @@ print("    (1) 냉각기상태 x 운전부하 - 줄 수를 센 표")
 #   앞에 넣은 게 세로(행), 뒤가 가로(열)야
 #   · 글자 이름 말고 열 자체(hyd[...])를 넣어야 해. 자주 하는 실수!
 #   예) int(pd.crosstab(pd.Series(["a", "a", "b"]), pd.Series(["x", "x", "y"])).loc["a", "x"])  → 2
+# ★자세한 설명: pd.crosstab(행, 열) 은 두 Series 를 같은 줄끼리 짝지어 조합마다 개수를 센 DataFrame 을 돌려줘. 행·열 이름은 정렬돼서 나와.
+#   하는 일은 groupby([행, 열]).size().unstack(fill_value=0) 과 같아
+#   · 데이터에 없는 조합은 NaN 이 아니라 0 으로 채워져
+#   · margins=True 면 'All' 합계 줄·열이 붙어
+#   예) pd.crosstab(pd.Series(["a", "b"]), pd.Series(["x", "y"])).values.tolist()  → [[1, 0], [0, 1]]
 print(pd.crosstab(hyd[STATE], hyd[LOAD]).to_string())
 # 이 줄을 왼쪽부터 읽으면 - pd.crosstab(세로에 놓을 열, 가로에 놓을 열).
 #   value_counts 는 열 하나를 셌고, crosstab 은 두 열의 '조합' 을 셉니다.
@@ -606,6 +665,10 @@ print("    (3) normalize='index' - 행마다 비율로 (각 행의 합이 1)")
 # ★쉬운 설명: normalize="index" 는 가로 한 줄씩을 각각 100%로 보는 거야
 #   칸 값 = 그 칸 개수 ÷ 그 행의 합계. 분모가 행 합계라는 게 핵심!
 #   예) float(pd.crosstab(pd.Series(["a", "a"]), pd.Series(["x", "y"]), normalize="index").loc["a", "x"])  → 0.5
+# ★자세한 설명: normalize="index" 는 각 칸을 그 행의 합으로 나눠서, 행마다 더하면 1 이 되는 float 표를 돌려줘.
+#   "columns" 면 열 합으로, True(또는 "all")면 전체 합으로 나눠
+#   · 분모에 따라 같은 칸의 뜻이 달라져. '고장 중 불합격 비율'은 index, '불합격 중 고장 비율'은 columns
+#   예) pd.crosstab(pd.Series(["a", "a", "b"]), pd.Series(["x", "y", "x"]), normalize="columns").loc["a"].tolist()  → [0.5, 1.0]
 print(pd.crosstab(hyd[STATE], hyd[JUDGE], normalize="index").round(3).to_string())
 print("    같은 표를 개수로 보면")
 print(pd.crosstab(hyd[STATE], hyd[JUDGE]).to_string())
@@ -675,12 +738,21 @@ print("[7] 냉각기상태별 온도 평균 - for 문으로")
 # ★쉬운 설명: 빈 사전 {} 을 만들고 for 문으로 하나씩 채워 넣을 거야~
 #   by_hand[이름] = 값  이렇게 쓰면 사전에 짝이 하나 생겨
 #   · 이 for 문을 이해하면 다음의 groupby 가 훨씬 쉬워져!
+# ★자세한 설명: {} 는 빈 dict 를 만들고, d[키] = 값 은 키가 없으면 새로 넣고 있으면 덮어써.
+#   for 는 sorted(...) 가 돌려준 list 를 앞에서부터 하나씩 name 에 담아 반복해
+#   · 이 '쪼개기 → 계산 → 모으기' 흐름을 split-apply-combine 이라고 불러. groupby 가 이걸 한 줄로 해 줘
+#   예) {"a": 1} | {"a": 2}  → {'a': 2}
 by_hand = {}  # 결과를 담을 빈 사전
 for name in sorted(hyd[STATE].unique()):  # 값의 종류를 하나씩 꺼낸다
     # ★쉬운 설명: loc 안에 조건을 넣으면 조건이 참인 줄만 뽑혀 나와
     #   hyd[STATE] == name 은 줄마다 True/False 를 만들고, loc 이 True 줄만 가져가~
     #   · = 는 담기, == 는 같은지 묻기. 헷갈리지 마!
     #   예) pd.DataFrame({"k": ["a", "b", "a"], "v": [1, 2, 3]}).loc[lambda d: d["k"] == "a", "v"].tolist()  → [1, 3]
+    # ★자세한 설명: hyd[STATE] == name 은 줄마다 비교한 bool Series 고, hyd.loc[그것] 은 True 줄만 남긴 DataFrame 을 돌려줘.
+    #   rows["온도"].mean() 은 NaN 을 빼고(skipna=True 기본) 평균을 낸 np.float64 야. round(3) 뒤 float() 로 파이썬 실수가 돼
+    #   · 맞는 줄이 하나도 없으면 빈 표가 되고 mean() 은 에러 없이 NaN
+    #   · 종류마다 표 전체를 한 번씩 훑어서, 종류가 많으면 groupby 보다 느려
+    #   예) float(pd.Series([], dtype=float).mean())  → nan
     rows = hyd.loc[hyd[STATE] == name]  # 그 값인 줄만 골라낸다 (05 파일의 조건 필터)
     by_hand[name] = float(rows["온도"].mean().round(3))  # 그 줄들의 온도 평균
     print("    ", name, "- 줄 수", len(rows), "/ 온도 평균", by_hand[name])
@@ -708,6 +780,12 @@ print("[8] 같은 일을 groupby 한 줄로")
 #   · ["온도"] : 그중 온도 열만 보기
 #   · .mean() : 묶음마다 평균
 #   예) pd.DataFrame({"k": ["a", "b", "a"], "v": [1, 5, 3]}).groupby("k")["v"].mean().to_dict()  → {"a": 2.0, "b": 5.0}
+# ★자세한 설명: groupby(STATE) 는 바로 계산하지 않고 '어느 줄이 어느 그룹인지'만 기억하는 DataFrameGroupBy 객체야. ["온도"] 로 SeriesGroupBy 가 되고, .mean() 에서 실제 계산이 일어나.
+#   결과는 그룹 이름이 인덱스인 Series 고, 기본 sort=True 라 그룹 이름이 정렬돼 있어
+#   · 기준 열이 NaN 인 줄은 기본(dropna=True)으로 어느 그룹에도 안 들어가
+#   · 글자 열에 mean() 을 하면 TypeError
+#   예) type(pd.DataFrame({"k": ["a"], "v": [1]}).groupby("k")).__name__  → 'DataFrameGroupBy'
+#   예) pd.DataFrame({"k": ["a", None], "v": [1, 2]}).groupby("k")["v"].sum().to_dict()  → {'a': 1}
 state_temp = hyd.groupby(STATE)["온도"].mean()
 # 이 줄을 왼쪽부터 읽으면 - groupby(STATE) 같은 줄끼리 묶는다(위 for 문의 ①) ·
 #   ["온도"] 온도 열만 본다 · .mean() 묶음마다 평균(위 for 문의 ②③)
@@ -718,6 +796,10 @@ print(
     # ★쉬운 설명: {키: 값 for ...} 는 사전 만드는 컴프리헨션이야
     #   .items() 는 (이름, 값) 짝을 하나씩 꺼내 줘. 그걸로 새 사전을 만들어 by_hand 와 == 비교!
     #   예) {k: float(v) for k, v in pd.Series([1, 2], index=["a", "b"]).items()}  → {"a": 1.0, "b": 2.0}
+    # ★자세한 설명: Series.items() 는 (인덱스, 값) 튜플을 하나씩 내주고, 사전 컴프리헨션이 그걸 k, v 로 풀어 새 dict 를 만들어.
+    #   float(v) 는 np.float64 를 파이썬 float 로 바꾸는 거야
+    #   · dict 끼리 == 는 키·값 쌍이 모두 같으면 True 고 순서는 안 따져
+    #   예) {"a": 1, "b": 2} == {"b": 2, "a": 1}  → True
     {k: float(v) for k, v in state_temp.round(3).items()} == by_hand,
 )
 print(
@@ -780,6 +862,10 @@ one = hyd.groupby(STATE)["온도"].mean()  # 열 하나 -> Series
 #   · [["온도", "진동"]] → 표 모양 DataFrame (안쪽 괄호는 열 이름 목록)
 #   예) type(pd.DataFrame({"a": [1]})["a"]).__name__  → "Series"
 #   예) type(pd.DataFrame({"a": [1]})[["a"]]).__name__  → "DataFrame"
+# ★자세한 설명: groupby 뒤 ["온도"] 는 SeriesGroupBy, [["온도", "진동"]] 은 DataFrameGroupBy 라서 mean() 결과도 각각 Series·DataFrame 이야.
+#   DataFrame 결과는 그룹 이름이 인덱스, 고른 열이 열이 돼
+#   · 열을 안 고르고 groupby(STATE).mean() 하면 글자 열 때문에 TypeError. numeric_only=True 로 숫자 열만 계산할 수 있어
+#   예) pd.DataFrame({"k": ["a"], "v": [1], "w": [2]}).groupby("k")[["v", "w"]].mean().shape  → (1, 2)
 two = hyd.groupby(STATE)[["온도", "진동"]].mean()  # 열 여러 개 -> DataFrame
 print("    열 하나를 고르면:", type(one).__name__)
 print("    열 목록을 고르면:", type(two).__name__)
@@ -795,6 +881,10 @@ print("    reset_index() - 그룹 이름을 보통 열로 내립니다")
 # ★쉬운 설명: reset_index() = 이름표(인덱스)로 올라가 있던 그룹 이름을 보통 열로 내려 줘
 #   그 자리엔 0, 1, 2 번호가 새로 붙어~
 #   예) pd.Series([1, 2], index=pd.Index(["a", "b"], name="k"), name="v").reset_index().columns.tolist()  → ["k", "v"]
+# ★자세한 설명: reset_index() 는 인덱스(그룹 이름)를 맨 앞 열로 꺼내고 0부터 새 인덱스를 붙인 DataFrame 을 돌려줘. to_string(index=False) 는 그 번호를 화면에서 숨겨.
+#   · groupby 에 as_index=False 를 주면 처음부터 이 모양으로 나와
+#   · one["고장"] 처럼 Series 는 인덱스 라벨로 값 하나를 바로 꺼낼 수 있어
+#   예) pd.DataFrame({"k": ["a", "a"], "v": [1, 3]}).groupby("k", as_index=False)["v"].mean().values.tolist()  → [['a', 2.0]]
 print(two.round(3).reset_index().to_string(index=False))
 print(
     "    값 하나 꺼내기 - one['고장']:",
@@ -830,6 +920,11 @@ gap = hyd.copy()  # 원본은 그대로 두고 사본을 만든다
 # ★쉬운 설명: loc[[줄 번호들], 열 이름] = None 은 딱 그 칸들만 비우기야
 #   바깥 괄호 ( ) 는 긴 줄을 나눠 적으려고 쓴 것뿐이야
 #   · 다음에 size 와 count 가 어떻게 갈리는지 보려는 준비!
+# ★자세한 설명: loc[[라벨들], "열"] = 값 은 그 줄들과 열이 만나는 칸에만 값을 넣어 gap 을 그 자리에서 바꿔. float 열에 None 을 넣으면 NaN 이 돼.
+#   gap 은 위에서 hyd.copy() 로 만든 사본이라 hyd 는 그대로야
+#   · gap["온도"][[0, 1, 2]] = None 처럼 두 번 나눠 쓰면 판다스 3 에선 gap 이 안 바뀌어 (Copy-on-Write). 꼭 loc 한 번에 써
+#   · 없는 열 이름을 주면 에러 없이 새 열이 생겨 버려
+#   예) pd.Series([1.0, None]).tolist()  → [1.0, nan]
 gap.loc[[0, 1, 2], "온도"] = (
     None  # 맨 앞 세 줄의 온도를 비운다 (세 줄 다 '고장' 입니다)
 )
@@ -838,6 +933,10 @@ print("    온도 3칸을 비운 사본으로 다시 재면")
 #   빈 칸이 없으면 같고, 있으면 count 가 더 작아~
 #   예) pd.DataFrame({"k": ["a", "a"], "v": [1, None]}).groupby("k").size().to_dict()  → {"a": 2}
 #   예) pd.DataFrame({"k": ["a", "a"], "v": [1, None]}).groupby("k")["v"].count().to_dict()  → {"a": 1}
+# ★자세한 설명: groupby().size() 는 그룹마다 줄 수를 NaN 상관없이 세고, ["온도"].count() 는 그 열에서 NaN 이 아닌 칸만 세. 둘 다 그룹 이름이 인덱스인 Series 야.
+#   ngroups 는 그룹 개수(정수), groups 는 {그룹 이름: 줄 라벨들} 사전이라 list() 하면 그룹 이름만 남아
+#   · get_group("이름") 은 그 그룹의 줄만 담은 DataFrame. 없는 이름이면 KeyError
+#   예) pd.DataFrame({"k": ["a", "b"], "v": [1, 2]}).groupby("k").ngroups  → 2
 print("      size :", gap.groupby(STATE).size().to_dict())
 print("      count:", gap.groupby(STATE)["온도"].count().to_dict())
 print("    그룹 수(ngroups):", hyd.groupby(STATE).ngroups)
@@ -923,6 +1022,11 @@ print("[11] agg 로 다섯 개를 한 번에")
 #   통계 이름을 글자로 적어 리스트에 담으면, 그 이름이 결과의 열이 돼
 #   · std = 표준편차. 값이 얼마나 들쭉날쭉한지야
 #   예) pd.Series([1, 2, 6]).agg(["count", "min", "max"]).tolist()  → [3, 1, 6]
+# ★자세한 설명: agg(["count", "mean", ...]) 는 그룹마다 목록의 함수를 차례로 적용해서, 함수 이름이 열 이름인 DataFrame 을 돌려줘.
+#   "std" 는 표본표준편차라 n-1 로 나눠 (ddof=1 기본). numpy 의 np.std 는 기본이 n 으로 나눠서 값이 달라
+#   · 줄이 하나뿐인 그룹의 std 는 NaN
+#   예) round(float(pd.Series([1, 3]).std()), 4)  → 1.4142
+#   예) float(np.std([1, 3]))  → 1.0
 print(
     hyd.groupby(STATE)["온도"]
     .agg(["count", "mean", "std", "min", "max"])
@@ -942,6 +1046,11 @@ print()
 # ★쉬운 설명: 집계 결과도 표라서 loc[행 이름, 열 이름] 으로 칸 하나를 꺼낼 수 있어
 #   아래에서 '고장 퍼짐 ÷ 정상 퍼짐' 처럼 바로 계산해~
 #   예) float(pd.DataFrame({"std": [4.0, 2.0]}, index=["a", "b"]).loc["a", "std"])  → 4.0
+# ★자세한 설명: agg 결과는 인덱스가 그룹 이름, 열이 통계 이름인 DataFrame 이라 loc["고장", "std"] 로 값 하나(np.float64)를 꺼낼 수 있어.
+#   그 값끼리 / 는 그냥 숫자 나눗셈이고, np.float64 에도 .round() 가 있어
+#   · loc[행, 열] 순서를 바꿔 쓰면 KeyError
+#   · 값 하나만 꺼낼 땐 .at["고장", "std"] 도 같은 일을 해
+#   예) float(pd.DataFrame({"std": [4.0]}, index=["a"]).at["a", "std"])  → 4.0
 temp_stat = hyd.groupby(STATE)["온도"].agg(["std", "min", "max"])
 print(
     "    퍼짐의 비 - 고장 / 정상:",
@@ -1020,6 +1129,10 @@ print(
     #   예) float(np.mean([4, 5, 6]) - np.mean([0, 5, 10]))  → 0.0
     #   예) int(np.ptp([4, 5, 6]))  → 2
     #   예) int(np.ptp([0, 5, 10]))  → 10
+    # ★자세한 설명: 같은 agg 를 LOAD(운전부하) 기준으로 묶은 거라, 그룹 수만큼 줄·통계 5개만큼 열인 DataFrame 이 나와.
+    #   std 는 '평균에서 떨어진 거리의 제곱'을 평균 내고 루트를 씌운 값이라, 평균이 같아도 퍼짐이 크면 std 가 커져
+    #   · min·max 는 튀는 값 하나에 휘둘리니까 std 와 같이 봐
+    #   예) bool(np.std([4, 5, 6]) < np.std([0, 5, 10]))  → True
     hyd.groupby(LOAD)["진동"]
     .agg(["count", "mean", "std", "min", "max"])
     .round(4)
@@ -1098,6 +1211,10 @@ print("    (1) 사전으로 - 열 이름: 통계 이름")
 #   {"열 이름": "통계"} 모양이고, 통계를 리스트로 주면 여러 개!
 #   · 결과 열 이름이 2층이 돼서 꺼내 쓸 땐 조금 번거로워
 #   예) pd.DataFrame({"a": [1, 3], "b": [5, 7]}).agg({"a": "sum", "b": "max"}).tolist()  → [4, 7]
+# ★자세한 설명: agg({열: 함수}) 는 열마다 정한 함수만 적용해. 함수를 list 로 준 열이 하나라도 있으면 열 이름이 (열, 함수) 2층 MultiIndex 가 돼.
+#   꺼낼 땐 결과[("온도", "mean")] 처럼 튜플로 써
+#   · 사전에 없는 열은 결과에서 빠지고, 표에 없는 열 이름을 키로 주면 KeyError
+#   예) pd.DataFrame({"k": ["a"], "v": [1]}).groupby("k").agg({"v": ["min", "max"]}).columns.tolist()  → [('v', 'min'), ('v', 'max')]
 print(
     hyd.groupby(STATE)
     .agg({"온도": ["mean", "std"], "진동": "mean", "압력": "max"})
@@ -1113,6 +1230,10 @@ print("    (2) 이름을 붙이면 - 내가 정한 이름 = (원래 열, 통계)
 #   새이름=("재료 열", "통계") 모양이야
 #   · 새이름에는 따옴표를 안 붙이고, 괄호 안은 따옴표를 붙여
 #   예) pd.DataFrame({"k": ["a", "a"], "v": [1, 3]}).groupby("k").agg(평균=("v", "mean")).columns.tolist()  → ["평균"]
+# ★자세한 설명: 이름 붙인 집계는 새이름=(재료열, 함수) 키워드 인자를 받아 열 이름이 한 층인 DataFrame 을 돌려줘. 판다스 안에서는 pd.NamedAgg 로 바뀌어.
+#   키워드라서 파이썬 변수 이름 규칙을 따라야 해. 띄어쓰기가 있거나 숫자로 시작하면 SyntaxError
+#   · 그런 이름이 꼭 필요하면 사전을 ** 로 풀어서 넘겨
+#   예) pd.DataFrame({"k": ["a"], "v": [1]}).groupby("k").agg(**{"v 합": ("v", "sum")}).columns.tolist()  → ['v 합']
 state_report = (
     hyd.groupby(STATE)
     .agg(
@@ -1144,6 +1265,11 @@ print("[14] 집계 결과도 그냥 표입니다 - 세우고 고를 수 있어�
 # ★쉬운 설명: sort_values = 그 열 값 기준으로 줄 세우기
 #   ascending=False 면 큰 것부터! .index.tolist() 로 이름만 뽑아~
 #   예) pd.Series([2, 9, 5], index=["a", "b", "c"]).sort_values(ascending=False).index.tolist()  → ["b", "c", "a"]
+# ★자세한 설명: DataFrame.sort_values("열") 은 그 열 기준으로 줄(인덱스 포함)을 재배치한 새 표를 돌려주고, .index.tolist() 가 그룹 이름 순서만 list 로 뽑아.
+#   Series 에 쓸 땐 열 이름 없이 sort_values() 만 써
+#   · DataFrame 에 열 이름을 빼먹으면 TypeError (by 인자가 필요해)
+#   · NaN 은 기본으로 맨 뒤
+#   예) pd.DataFrame({"s": [1, 3]}, index=["a", "b"]).sort_values("s", ascending=False).index.tolist()  → ['b', 'a']
 print(
     "    (1) 퍼짐이 큰 순서로 (sort_values):",
     state_report.sort_values("온도퍼짐", ascending=False).index.tolist(),
@@ -1153,6 +1279,11 @@ print("    (2) 가장 큰 그룹의 이름만 (idxmax)")
 #   idxmin 은 가장 작은 쪽 이름표~
 #   예) pd.Series([2, 9], index=["a", "b"]).idxmax()  → "b"
 #   예) int(pd.Series([2, 9], index=["a", "b"]).max())  → 9
+# ★자세한 설명: idxmax() 는 최댓값이 있는 자리의 인덱스 라벨을 돌려줘 (위치 번호 아님). 최댓값이 여러 개면 처음 것 하나만.
+#   NaN 은 기본(skipna=True)으로 건너뛰어
+#   · 위치 번호가 필요하면 argmax() 를 써
+#   예) pd.Series([9, 9], index=["a", "b"]).idxmax()  → 'a'
+#   예) int(pd.Series([2, 9], index=["a", "b"]).argmax())  → 1
 print(
     "        온도평균이 가장 큰 상태:",
     state_report["온도평균"].idxmax(),
@@ -1167,6 +1298,10 @@ print("    (3) 위에서 몇 개만 (nlargest · nsmallest)")
 #   정렬하고 앞에서 자르는 일을 한 번에 해 주는 셈이야
 #   예) pd.Series([3, 9, 1, 7]).nlargest(2).tolist()  → [9, 7]
 #   예) pd.Series([3, 9, 1, 7]).nsmallest(1).tolist()  → [1]
+# ★자세한 설명: Series.nlargest(n) 은 큰 값 n개를 큰 순으로 담은 Series 를 돌려주고 인덱스(그룹 이름)도 따라와서, to_dict() 하면 {그룹: 값} 이 돼.
+#   n 이 전체 개수보다 커도 에러 없이 있는 만큼만 줘
+#   · 동점은 keep="first"(먼저 나온 것)가 기본
+#   예) pd.Series([3, 9], index=["a", "b"]).nlargest(5).to_dict()  → {'b': 9, 'a': 3}
 print(
     "        냉각효율 평균 상위 2개:",
     state_report["냉각효율평균"].nlargest(2).to_dict(),
@@ -1259,6 +1394,10 @@ print("    (2) unstack() - 뒤쪽 기준을 가로로 펼칩니다")
 #   groupby 에 열 두 개를 리스트로 주면 이름표가 2층이 되고, 그 안쪽 층이 열로 올라가
 #   · 데이터에 없는 조합은 NaN
 #   예) pd.Series([1, 2], index=pd.MultiIndex.from_tuples([("a", "x"), ("a", "y")])).unstack().columns.tolist()  → ["x", "y"]
+# ★자세한 설명: groupby([A, B]) 결과는 (A, B) 두 층 인덱스(MultiIndex) Series 고, unstack() 은 기본으로 가장 안쪽 층(여기선 LOAD)을 열로 옮긴 DataFrame 을 돌려줘.
+#   없는 조합 칸은 NaN 이고, unstack(fill_value=0) 처럼 채울 값을 줄 수 있어
+#   · unstack(0) 처럼 층 번호를 주면 바깥 층을 열로 올려. 반대 동작은 stack()
+#   예) pd.Series([1], index=pd.MultiIndex.from_tuples([("a", "x")])).unstack(0).columns.tolist()  → ['a']
 print(hyd.groupby([STATE, LOAD])["온도"].mean().unstack().round(2).to_string())
 # unstack = 쌓인 것을 펼친다. 세로로 길던 것이 가로세로 표가 됩니다.
 print("    (3) pivot_table - 같은 표를 한 번에 (위 (2)와 같은 표라서 찍지 않습니다)")
@@ -1287,6 +1426,11 @@ print()
 #   · index 세로 / columns 가로 / values 계산할 숫자 / aggfunc 계산 방법
 #   · margins=True 는 가장자리에 전체 값도 붙여 줘
 #   예) float(pd.DataFrame({"r": ["a", "a"], "c": ["x", "x"], "v": [2, 4]}).pivot_table(index="r", columns="c", values="v", aggfunc="mean").loc["a", "x"])  → 3.0
+# ★자세한 설명: pivot_table 은 groupby([index, columns])[values].agg(aggfunc) 후 unstack 한 것과 같은 DataFrame 을 돌려줘. aggfunc 기본값은 "mean" 이야.
+#   margins=True 면 'All' 이라는 전체 줄·열이 붙어
+#   · All 칸은 '그룹 평균들의 평균'이 아니라 원래 줄 전체로 다시 낸 평균이야
+#   · 같은 칸에 줄이 여러 개일 때 pivot 은 ValueError 가 나지만 pivot_table 은 aggfunc 로 합쳐
+#   예) float(pd.DataFrame({"r": ["a", "a", "b"], "c": ["x", "x", "x"], "v": [1, 3, 8]}).pivot_table(index="r", columns="c", values="v", margins=True).loc["All", "All"])  → 4.0
 edge = hyd.pivot_table(
     index=STATE,
     columns=LOAD,
@@ -1308,6 +1452,11 @@ print("    (5) 세 결과가 같은지 코드로 확인")
 #   눈으로 비교하지 말고 코드에게 맡기기!
 #   · round(6) 은 소수점 끝의 아주 작은 오차 때문에 다르다고 하지 않게 하는 거야
 #   예) pd.Series([1, 2]).equals(pd.Series([1, 2]))  → True
+# ★자세한 설명: equals 는 모양·인덱스·열 이름·자료형·값이 모두 같을 때 True 를 돌려주고, 같은 자리의 NaN 끼리는 같다고 쳐.
+#   · == 는 칸마다 비교한 표를 돌려주고 NaN == NaN 은 False 라 표 전체 비교엔 안 맞아
+#   · 계산 순서가 다르면 소수 끝자리에 아주 작은 차이가 생겨 False 가 될 수 있어. 그래서 round(6) 을 먼저 해
+#   예) 0.1 + 0.2 == 0.3  → False
+#   예) round(0.1 + 0.2, 6) == 0.3  → True
 print(
     "        unstack 과 pivot_table 이 같은가:",
     hyd.groupby([STATE, LOAD])["온도"]
@@ -1410,6 +1559,10 @@ print()
 #   · 조건마다 ( ) 로 꼭 감싸기! 안 감싸면 에러가 나
 #   · and 말고 & 를 써야 해. 초보 단골 실수야~
 #   예) ((np.array([1, 2, 3]) > 1) & (np.array([1, 2, 3]) < 3)).tolist()  → [False, True, False]
+# ★자세한 설명: 두 비교식이 각각 bool Series 를 만들고, & 가 같은 줄끼리 AND 해서 합친 뒤 loc 이 True 줄만 남긴 DataFrame 을 돌려줘.
+#   & 는 == 보다 먼저 계산되는 연산자라서 조건마다 괄호가 필요해
+#   · and 를 쓰면 ValueError (The truth value of a Series is ambiguous)
+#   예) 2 == 2 & 3  → True
 cell = hyd.loc[(hyd[STATE] == "저하") & (hyd[LOAD] == "고부하")]
 print("    저하 x 고부하 칸의 실제 줄 -", len(cell), "줄입니다")
 print(cell[[STATE, LOAD, "온도", "진동"]].to_string())
@@ -1436,6 +1589,10 @@ print(
 #   아래에서 sum 을 두 번 하면 True 인 칸 수를 셀 수 있어 (True 는 1로 쳐)
 #   · NaN < 10 은 False 야
 #   예) int((np.array([3, 17, 40]) < 10).sum())  → 1
+# ★자세한 설명: DataFrame < 10 은 칸마다 비교해서 같은 모양의 bool DataFrame 을 돌려줘. .sum() 은 열마다 True 수, .sum().sum() 은 그 총합이야.
+#   · NaN 칸은 비교 결과가 False 라 '작은 칸'으로 안 세져
+#   · 바깥 int() 는 np.int64 를 파이썬 int 로 바꿔
+#   예) int((pd.DataFrame({"a": [3, 17], "b": [5, None]}) < 10).sum().sum())  → 2
 small = cnt_cell < 10
 print("    줄 수 10 미만인 칸의 수:", int(small.sum().sum()))
 print("    그 칸을 가린 표 (믿을 수 있는 칸만 남긴 것)")
@@ -1443,6 +1600,10 @@ print("    그 칸을 가린 표 (믿을 수 있는 칸만 남긴 것)")
 #   ~ 는 True 와 False 를 뒤집는 기호야. 그래서 '작지 않은 칸만 남기기'~
 #   예) pd.Series([3, 20]).where(pd.Series([False, True])).isna().tolist()  → [True, False]
 #   예) (~np.array([True, False])).tolist()  → [False, True]
+# ★자세한 설명: where(cond) 는 cond 가 True 인 칸은 원래 값을 두고, False 인 칸은 other(기본 NaN)로 바꾼 같은 모양의 새 표를 돌려줘.
+#   반대 짝은 mask(cond) 야. True 인 칸을 NaN 으로 바꿔서, where(~small) 과 mask(small) 은 같은 결과야
+#   · 정수 열에 NaN 이 들어가면 float 으로 바뀌어
+#   예) pd.Series([3, 20]).mask(pd.Series([True, False])).tolist()  → [nan, 20.0]
 print(mean_cell.where(~small).to_string())
 # where(~small) = "small 이 아닌 자리만 남기고 나머지는 NaN 으로". 물결표(~)는
 #   참거짓을 뒤집는 기호입니다(~True 는 False).
@@ -1533,6 +1694,10 @@ with_mean = hyd[[STATE, "온도"]].copy()
 # ★쉬운 설명: transform("mean") = 그룹 평균을 계산해서 원래 줄마다 다시 붙여 주기!
 #   mean() 은 그룹 수만큼 줄어드는데, transform 은 줄 수가 그대로야 ㅎㅎ
 #   예) pd.DataFrame({"k": ["a", "b", "a"], "v": [1, 5, 3]}).groupby("k")["v"].transform("mean").tolist()  → [2.0, 5.0, 2.0]
+# ★자세한 설명: transform("mean") 은 그룹마다 평균을 낸 뒤 그 값을 그룹의 모든 줄에 다시 깔아서, 원래와 같은 인덱스·길이의 Series 를 돌려줘.
+#   그래서 원래 표의 새 열로 바로 대입할 수 있어 (인덱스로 줄이 맞춰져)
+#   · mean() 결과(그룹 수 길이, 인덱스가 그룹 이름)를 새 열에 넣으면 인덱스가 안 맞아 전부 NaN 이 돼
+#   예) pd.DataFrame({"k": ["a", "a"], "v": [1, 3]}).groupby("k")["v"].transform("sum").tolist()  → [4, 4]
 with_mean["상태평균"] = hyd.groupby(STATE)["온도"].transform("mean").round(3)
 with_mean["평균과의차"] = (with_mean["온도"] - with_mean["상태평균"]).round(3)
 print("    세 그룹에서 두 줄씩 꺼내 보면")
@@ -1559,6 +1724,11 @@ gap3.loc[[0, 1, 2], "온도"] = None  # 고장 그룹의 세 칸을 비움
 #   괄호에 숫자 하나를 주면 전부 같은 값, 열을 주면 같은 번호 줄의 값으로 채워~
 #   · 원본이 바뀌는 게 아니라 채운 새 결과를 돌려줘
 #   예) pd.Series([1.0, None]).fillna(pd.Series([7.0, 9.0])).tolist()  → [1.0, 9.0]
+# ★자세한 설명: fillna(값) 은 NaN 칸만 채운 새 Series 를 돌려줘. Series 를 주면 같은 인덱스 라벨의 값으로 칸마다 채워.
+#   그래서 transform 결과(원래와 같은 인덱스)를 넣으면 '자기 그룹 평균'으로 채워지는 거야
+#   · 넣은 Series 에 그 라벨이 없으면 그 칸은 NaN 으로 남아
+#   · mean() 은 NaN 을 빼고 계산해서 비운 칸이 평균에 안 끼어
+#   예) pd.Series([None, 2.0], index=[5, 6]).fillna(pd.Series([7.0], index=[5])).tolist()  → [7.0, 2.0]
 by_group = gap3["온도"].fillna(gap3.groupby(STATE)["온도"].transform("mean"))
 by_all = gap3["온도"].fillna(gap3["온도"].mean())
 print("    온도 3칸을 비우고 두 가지로 채워 보면 (채우기는 07단원 주제입니다)")
@@ -1769,6 +1939,11 @@ print("    먼저 완벽한 경우 - 작은 숫자 묶음으로")
 # ★쉬운 설명: pd.Series 는 리스트로 한 줄짜리 데이터를 만드는 거야
 #   여기에 * 2 + 5 를 하면 모든 값에 한꺼번에 적용돼! for 문이 필요 없어
 #   예) (pd.Series([1, 2, 3]) * 2 + 5).tolist()  → [7, 9, 11]
+# ★자세한 설명: Series * 2 + 5 는 모든 값에 한 번에 계산된 새 Series 를 돌려주고 base 는 그대로야.
+#   Series 끼리 계산할 땐 위치가 아니라 인덱스 라벨로 짝을 지어서, 라벨이 안 맞는 자리는 NaN
+#   · 파이썬 list 의 * 2 는 반복이라 [1, 2] * 2 가 [1, 2, 1, 2] 야. Series 와 달라
+#   예) (pd.Series([1, 2], index=[0, 1]) + pd.Series([10, 20], index=[1, 2])).tolist()  → [nan, 12.0, nan]
+#   예) [1, 2] * 2  → [1, 2, 1, 2]
 base = pd.Series([1, 2, 3, 4, 5])
 print("      base        :", base.tolist())
 print(
@@ -1792,6 +1967,11 @@ print("    유압 표의 실제 쌍")
 #   + 면 같이 오르고, - 면 반대로 가. 0 근처면 직선 관계가 흐릿해
 #   · 괄호 안엔 열 이름 글자가 아니라 열 자체!
 #   예) float(round(pd.Series([1, 2, 3]).corr(pd.Series([6, 4, 2])), 3))  → -1.0
+# ★자세한 설명: a.corr(b) 는 두 Series 를 인덱스로 맞추고 둘 다 값이 있는 줄만 써서, 피어슨 상관계수(공분산 ÷ 두 표준편차의 곱)를 float 로 돌려줘.
+#   method 기본값은 "pearson" 이고 "spearman"(순위), "kendall" 도 돼
+#   · 한쪽 값이 전부 같으면(표준편차 0) 결과는 NaN
+#   · 피어슨은 직선 관계만 재서, 곡선 관계는 약하게 나올 수 있어
+#   예) float(pd.Series([1, 2, 3]).corr(pd.Series([1, 4, 9]), method="spearman"))  → 1.0
 print("      온도   vs 진동   :", float(hyd["온도"].corr(hyd["진동"]).round(4)))
 print("      온도   vs 냉각효율:", float(hyd["온도"].corr(hyd["냉각효율"]).round(4)))
 print("      진동   vs 압력   :", float(hyd["진동"].corr(hyd["압력"]).round(4)))
@@ -1816,6 +1996,11 @@ def strength(r):
     #   return 을 만나면 바로 끝나니까 elif 가 없어도 하나만 골라져~
     #   · 큰 기준(0.7)부터 물어야 해. 순서를 바꾸면 틀려
     #   예) abs(-0.95)  → 0.95
+    # ★자세한 설명: abs(r) 은 파이썬 내장 함수로 부호 뗀 값을 돌려주고, 함수는 처음으로 참인 if 에서 return 하며 바로 끝나.
+    #   그래서 아래 if 들은 elif 처럼 '위 조건이 다 거짓일 때만' 검사돼
+    #   · 작은 기준(0.2)부터 물으면 0.95 도 첫 if 에서 걸려 '약함'이 돼
+    #   · r 이 NaN 이면 비교가 전부 False 라 맨 끝 return "거의 없음" 으로 가
+    #   예) abs(float("nan")) >= 0.7  → False
     a = abs(r)
     if a >= 0.7:
         return "강함"
@@ -1839,6 +2024,11 @@ for left, right in [
     # ★쉬운 설명: f-문자열! 따옴표 앞에 f 를 붙이면 { } 안의 값이 글자에 쏙 들어가
     #   · {r:+.4f} 는 + 부호까지 보이고, 소수 넷째 자리까지 쓰라는 뜻이야
     #   예) f"{0.5:+.4f}"  → "+0.5000"
+    # ★자세한 설명: f-문자열은 실행할 때 { } 안의 식을 계산해서 형식에 맞춘 글자로 끼워 넣어. 결과는 str 이야.
+    #   {r:+.4f} 에서 + 는 양수에도 부호 표시, .4 는 소수 넷째 자리, f 는 고정소수점 표기
+    #   · {strength(r)} 처럼 함수 호출도 { } 안에 넣을 수 있어
+    #   · 따옴표 앞 f 를 빠뜨리면 {r} 이 글자 그대로 찍혀
+    #   예) f"{-0.12345:+.2f}"  → '-0.12'
     print(f"      {left} - {right} : {r:+.4f}  {strength(r)} · {sign}")
 
 # 비유: 받아쓰기 점수를 20점 만점에서 100점 만점으로 바꿔 적어도(전부 x5) 점수끼리의
@@ -1914,6 +2104,10 @@ curve_x = pd.Series([-3, -2, -1, 0, 1, 2, 3])
 # ★쉬운 설명: ** 는 거듭제곱이야. curve_x**2 는 값마다 제곱!
 #   · ^ 는 제곱이 아니니 헷갈리지 마~
 #   예) (pd.Series([-2, 0, 2])**2).tolist()  → [4, 0, 4]
+# ★자세한 설명: Series ** 2 는 값마다 제곱한 새 Series 야. ** 는 단항 - 보다 먼저 계산돼서 -2**2 는 -4 야.
+#   · ^ 는 파이썬에서 비트 XOR 이라 2 ^ 2 는 0
+#   예) -2**2  → -4
+#   예) 2 ^ 2  → 0
 curve_y = curve_x**2
 print("    x:", curve_x.tolist())
 print("    y:", curve_y.tolist(), " <- y 는 x 를 제곱한 값입니다. 완벽한 규칙이죠")
@@ -1975,6 +2169,10 @@ print("    1단) 그냥 돌리면 멈춥니다")
 #   try 에서 ValueError 가 나면 프로그램이 안 멈추고 except 로 넘어가
 #   · as e 는 에러 내용을 e 라는 이름에 담는 것
 #   · 여기는 일부러 에러를 내서 구경하는 거야 히히
+# ★자세한 설명: DataFrame.corr() 은 numeric_only 기본값이 False 라서, 글자 열이 섞이면 그걸 숫자로 바꾸려다 ValueError 를 던져.
+#   except ValueError as e 는 ValueError 계열만 잡고, 다른 에러는 그대로 위로 올려 보내
+#   · 해결은 hyd.corr(numeric_only=True) 나 select_dtypes("number") 로 숫자 열만 먼저 고르기
+#   예) pd.DataFrame({"a": [1, 2], "b": ["x", "y"]}).corr(numeric_only=True).shape  → (1, 1)
 try:
     hyd.corr()  # 글자 열이 섞인 표에 그냥 붙이면
 except ValueError as e:
@@ -2072,6 +2270,11 @@ print("    읽는 법 세 가지를 코드로 확인")
 #   · == 1 은 아주 정확히 같은지 보는 거라, 계산 오차가 있으면 False 가 될 수도 있어
 #   예) np.array([[1, 5], [5, 1]]).diagonal().tolist()  → [1, 1]
 #   예) bool((np.array([1, 1]) == 1).all())  → True
+# ★자세한 설명: to_numpy() 는 표 값만 2차원 numpy 배열로 꺼내고, diagonal() 은 [0,0], [1,1]... 대각선 값만 1차원 배열로 줘. all() 은 전부 True 인지 하나로 답해.
+#   .T 는 행과 열을 뒤바꾼 표라서 equals(.T) 가 True 면 대칭이야
+#   · 소수 비교는 np.isclose 처럼 허용 오차를 두는 게 더 안전해
+#   예) np.array([[1, 2], [3, 4]]).T.tolist()  → [[1, 3], [2, 4]]
+#   예) bool(np.isclose(0.1 + 0.2, 0.3))  → True
 print("      대각선이 전부 1 인가:", bool((hyd_corr.to_numpy().diagonal() == 1).all()))
 print("      위아래가 대칭인가:", hyd_corr.equals(hyd_corr.T))
 print(
@@ -2093,6 +2296,11 @@ pair_list = []
 #   안쪽 j 가 i+1 부터 시작해서 자기 자신과 중복 짝이 빠져
 #   · range(a, b) 는 a 부터 b 바로 앞까지야
 #   예) [(i, j) for i in range(3) for j in range(i + 1, 3)]  → [(0, 1), (0, 2), (1, 2)]
+# ★자세한 설명: 바깥 i 가 열 하나를 잡으면 안쪽 j 는 i+1 부터 끝까지 돌아서, 상관 행렬 대각선 위쪽 칸만 한 번씩 방문해.
+#   qc_corr.iloc[i, j] 는 위치로 칸 하나를 꺼내고, (왼열, 오른열, 값) 튜플을 list 에 append 해
+#   · 열이 k 개면 쌍의 수는 k*(k-1)/2 야
+#   · itertools.combinations(열목록, 2) 로도 같은 짝을 만들 수 있어
+#   예) len(list(itertools.combinations(range(4), 2)))  → 6
 for i in range(len(qc_corr.columns)):
     for j in range(
         i + 1, len(qc_corr.columns)
@@ -2114,6 +2322,11 @@ for i in range(len(qc_corr.columns)):
 #   lambda t: ... 는 이름 없는 꼬마 함수. t[2] 가 상관계수!
 #   · 앞에 - 를 붙여서 절댓값이 큰 것부터 서게 했어
 #   예) sorted([0.1, -0.9, 0.5], key=lambda x: -abs(x))  → [-0.9, 0.5, 0.1]
+# ★자세한 설명: sorted(목록, key=함수) 는 원소마다 key 값을 계산해 그 값 기준 오름차순으로 정렬한 새 list 를 돌려줘. 원래 list 는 안 바뀌어.
+#   -abs(t[2]) 는 절댓값에 - 를 붙인 거라 오름차순이 곧 절댓값 큰 순이야
+#   · key=lambda t: abs(t[2]), reverse=True 로 써도 같은 순서야
+#   · 아래 sum(1 for t in ... if 조건) 은 조건 맞는 개수를 세는 관용구야
+#   예) sum(1 for x in [0.95, 0.1, -0.92] if abs(x) >= 0.9)  → 2
 strong_pair = sorted(pair_list, key=lambda t: -abs(t[2]))  # 절댓값 큰 순서로
 print("    검사 표의 숫자 열:", len(qc_corr.columns), "개 -> 쌍의 수:", len(pair_list))
 print("    절댓값 0.9 이상인 쌍:", sum(1 for t in pair_list if abs(t[2]) >= 0.9), "개")
@@ -2200,6 +2413,10 @@ split_rows = []
 #   name 에는 이름, part 에는 그 줄들만 담긴 작은 표가 들어가~
 #   · 그룹마다 따로 상관을 잴 때 딱이야
 #   예) [(n, len(p)) for n, p in pd.DataFrame({"k": ["a", "b", "a"]}).groupby("k")]  → [("a", 2), ("b", 1)]
+# ★자세한 설명: groupby 객체를 for 로 돌면 (그룹 이름, 그 그룹 줄만 담은 DataFrame) 튜플이 그룹 이름 정렬 순으로 나와. part 의 인덱스는 hyd 의 원래 라벨 그대로야.
+#   · 기준을 [STATE] 처럼 list 로 주면 이름이 ('고장',) 같은 튜플로 나와
+#   · dict 를 list 에 모은 뒤 pd.DataFrame(list) 하면 키가 열 이름이 돼
+#   예) [n for n, _ in pd.DataFrame({"k": ["a"]}).groupby(["k"])]  → [('a',)]
 for name, part in hyd.groupby(STATE):
     r = float(part["온도"].corr(part["진동"]).round(4))
     split_rows.append(
@@ -2211,6 +2428,10 @@ print()
 # ★쉬운 설명: 두 수를 곱해서 0보다 작으면 부호가 서로 다른 거야! 똑똑하지? ㅎㅎ
 #   if 조건에 맞는 상태 이름만 리스트에 담겨
 #   예) [x for x in [0.7, -0.4] if x * 0.9 < 0]  → [-0.4]
+# ★자세한 설명: 두 상관계수를 곱하면 부호가 같을 땐 양수, 다를 땐 음수가 되는 걸 이용한 거야. row["온도-진동"] 은 dict 에서 키로 값을 꺼내.
+#   · 한쪽이 0 이면 곱도 0 이라 < 0 에 안 걸려
+#   · NaN 이 섞이면 비교가 False 라 빠져
+#   예) (0.0 * -0.5) < 0  → False
 flipped = [row["상태"] for row in split_rows if row["온도-진동"] * whole_r < 0]
 print(
     "    전체와 부호가 다른 그룹:",
@@ -2284,6 +2505,10 @@ print("[23] 전체 +0.9308 은 어디서 왔나")
 # ★쉬운 설명: 배운 걸 합친 모양이야. 그룹별 줄 수와 평균 두 개를 한 표로!
 #   · 바깥 ( ) 덕분에 .groupby → .agg → .round 를 줄 바꿔 이어 쓸 수 있어
 #   · 이 평균 세 점이 전체 상관의 비밀을 풀어 줘~
+# ★자세한 설명: 이름 붙인 agg 로 그룹마다 count·mean 을 한 번에 계산해서, 열 이름이 줄수·온도평균·진동평균인 DataFrame 을 돌려줘. 인덱스는 그룹 이름이야.
+#   "count" 는 그 열에서 NaN 이 아닌 칸 수라, 빈 칸이 있으면 size 보다 작아
+#   · 바깥 괄호 안에서는 줄을 자유롭게 바꿀 수 있어서 \ 없이 체인을 끊어 쓸 수 있어
+#   예) pd.DataFrame({"k": ["a", "a"], "v": [1, None]}).groupby("k").agg(n=("v", "count")).loc["a", "n"].item()  → 1
 ladder = (
     hyd.groupby(STATE)
     .agg(
@@ -2540,6 +2765,10 @@ print(std_tbl.to_string(index=False))
 # ★쉬운 설명: merge = 열쇠 열이 같은 줄끼리 두 표를 옆으로 붙이기
 #   how="left" 는 왼쪽 표의 줄을 전부 지키라는 뜻이야
 #   예) pd.DataFrame({"k": ["a", "a"]}).merge(pd.DataFrame({"k": ["a", "z"], "t": [1, 9]}), on="k", how="left")["t"].tolist()  → [1, 1]
+# ★자세한 설명: hyd.merge(std_tbl, on=STATE, how="left") 는 hyd 의 줄마다 상태 값이 같은 기준표 줄을 찾아 열을 옆에 붙인 새 DataFrame 을 돌려줘.
+#   짝이 없는 hyd 줄은 붙인 열이 NaN 이고, 기준표에 짝이 여러 개면 그 줄이 복사돼 늘어나
+#   · 그래서 붙이기 전후 shape 를 비교하는 거야. validate="many_to_one" 을 주면 중복일 때 MergeError 로 멈춰
+#   예) len(pd.DataFrame({"k": ["a"]}).merge(pd.DataFrame({"k": ["a", "a"]}), on="k", how="left"))  → 2
 hyd_ref = hyd.merge(std_tbl, on=STATE, how="left")
 # 이 줄을 왼쪽부터 읽으면 (05 파일에서 배운 그대로)
 #   merge(std_tbl)   기준표를 붙인다
@@ -2553,6 +2782,10 @@ print(
     # ★쉬운 설명: set 은 중복 없는 모음이야. 빼기(-)를 하면 한쪽에만 있는 게 남아!
     #   순서를 바꾸면 답도 달라져~
     #   예) sorted(set(["a", "b", "c"]) - set(["a", "b"]))  → ["c"]
+    # ★자세한 설명: set(Series) 는 값을 중복 없이 모은 set 이고, A - B 는 A 에만 있는 원소의 새 set 이야. sorted 로 정렬된 list 가 돼.
+    #   여기선 '기준표엔 있는데 데이터엔 없는 상태'라서 how="left" 에서 버려지는 쪽이야
+    #   · 양쪽 차이를 한 번에 보려면 A ^ B (대칭차)
+    #   예) sorted(set("ab") ^ set("bc"))  → ['a', 'c']
     sorted(set(std_tbl[STATE]) - set(hyd[STATE])),
 )
 print("    how='left' 라서 그 줄은 결과에 안 들어왔습니다")
@@ -2591,6 +2824,11 @@ print("    ① 그룹 집계 - [13] 의 state_report 와 같은 표라서 찍지
 # ★쉬운 설명: 새 열 이름에 리스트를 담으면 표에 열이 생겨!
 #   그룹 이름을 하나씩 돌며 그 그룹의 상관을 계산해서 담아
 #   · 리스트 길이는 표의 줄 수와 같아야 하고, 순서도 state_sum.index 를 따라가
+# ★자세한 설명: 대괄호 안 컴프리헨션이 state_sum.index 의 그룹 이름마다 상관계수를 계산해 list 를 만들고, df["새열"] = list 는 그걸 위치 순서대로 넣어.
+#   list 는 Series 와 달리 인덱스가 없어서 '순서'로만 짝지어져
+#   · 길이가 줄 수와 다르면 ValueError (Length of values does not match length of index)
+#   · 라벨로 맞춰 넣고 싶으면 list 대신 인덱스가 있는 Series 를 대입해
+#   예) pd.DataFrame({"a": [1, 2]}, index=["x", "y"]).assign(b=[10, 20])["b"].tolist()  → [10, 20]
 state_sum["온도진동상관"] = [
     float(
         hyd.loc[hyd[STATE] == name, "온도"]
@@ -2625,6 +2863,11 @@ def verdict(row):
 # ★쉬운 설명: iterrows() 는 표를 한 줄씩 (번호표, 줄) 짝으로 꺼내 줘
 #   번호표는 안 쓰니까 _ 로 받고, row 만 verdict 에 넘겨~
 #   예) [row["v"] * 2 for _, row in pd.DataFrame({"v": [1, 3]}).iterrows()]  → [2, 6]
+# ★자세한 설명: iterrows() 는 줄마다 (인덱스 라벨, 그 줄의 Series) 튜플을 내줘. 줄 Series 는 열 이름이 인덱스라 row["열"] 로 값을 꺼내.
+#   줄 하나를 Series 로 만들면서 자료형이 하나로 합쳐져서 int 가 float 로 바뀔 수 있어
+#   · 줄마다 Series 를 만들어서 느려. 줄이 많으면 itertuples() 나 열 단위 계산이 훨씬 빨라
+#   · 반복 중에 row 를 고쳐도 원래 표는 안 바뀌어
+#   예) [type(r["a"]).__name__ for _, r in pd.DataFrame({"a": [1], "b": [0.5]}).iterrows()]  → ['float64']
 state_sum["검토의견"] = [verdict(row) for _, row in state_sum.iterrows()]
 # iterrows() = 표를 한 줄씩 (인덱스, 그 줄) 짝으로 꺼내 줍니다. 인덱스는 안 쓰므로 _ 로 받고,
 #   줄만 row 로 받아 verdict 에 넘깁니다. _ 는 "안 쓰는 값" 에 붙이는 관례적인 이름입니다.
@@ -2658,6 +2901,11 @@ print("[27] 파일로 남기기")
 #   os.path.join 은 폴더와 파일 이름을 이어 경로를 만들어 줘
 #   · encoding="utf-8-sig" 는 엑셀에서 한글이 안 깨지게
 #   · index 를 안 끄면 왼쪽 이름표도 같이 저장돼
+# ★자세한 설명: to_csv(경로, ...) 는 표를 CSV 글자로 바꿔 그 경로에 쓰고 None 을 돌려줘. 같은 이름 파일은 묻지 않고 덮어써.
+#   index 기본값이 True 라 첫 줄 state_sum 은 인덱스(상태 이름)까지 첫 열로 저장되고, 아래 full_report 는 index=False 라 번호를 빼
+#   · os.path.join 은 운영체제에 맞는 구분자(윈도우는 \)로 경로를 이어
+#   · 그 파일을 엑셀로 열어 둔 채 저장하면 PermissionError
+#   예) os.path.join("out", "a.csv")  → 'out\\a.csv'
 state_sum.round(4).to_csv(os.path.join(OUT, "상태별_집계.csv"), encoding="utf-8-sig")
 full_report.round(4).to_csv(
     os.path.join(OUT, "통합리포트.csv"), index=False, encoding="utf-8-sig"
@@ -2679,6 +2927,11 @@ print("      상관_강한쌍.csv   ", strong_df.shape, "([21] 에서 저장했�
 # ★쉬운 설명: 저장했으면 다시 읽어서 확인! 꼼꼼한 습관이야 히히
 #   크기와 열 이름, 첫 줄을 보면 잘 저장됐는지 알 수 있어
 #   · check.loc[0, 열 이름] 은 0번 줄의 그 칸
+# ★자세한 설명: read_csv 로 다시 읽은 표는 인덱스가 0부터 새로 붙고, 저장할 때 index=False 였으니 열 구성이 full_report 와 같아야 해.
+#   check.loc[0, 열] 은 라벨 0 줄과 그 열이 만나는 값 하나를 돌려줘
+#   · CSV 는 자료형 정보를 안 담아서, 다시 읽으면 '007' 같은 글자가 숫자 7 이 되거나 소수 끝자리가 달라질 수 있어
+#   · 그래서 equals 대신 shape·열 이름·몇 칸을 확인하는 거야
+#   예) int(pd.read_csv(io.StringIO("a\n007")).loc[0, "a"])  → 7
 check = pd.read_csv(os.path.join(OUT, "통합리포트.csv"), encoding="utf-8-sig")
 print("    다시 읽어 확인 - 크기:", check.shape, "/ 열 이름:", list(check.columns))
 print("    원본과 줄 수가 같은가:", len(check) == len(full_report))
@@ -2752,6 +3005,10 @@ print("[28] 정리")
 # ★쉬운 설명: 따옴표 세 개(""")는 여러 줄 글자를 통째로 쓰는 방법이야
 #   print 하면 줄 바꿈까지 그대로 찍혀
 #   · 안에 적힌 코드는 실행되지 않아. 그냥 정리 쪽지야~
+# ★자세한 설명: """ ... """ 는 줄바꿈까지 그대로 담는 여러 줄 str 이고, print 가 그걸 한 번에 찍어. """ 바로 뒤의 줄바꿈도 글자에 포함돼.
+#   · 안쪽 들여쓰기 공백도 다 글자라 그대로 찍혀
+#   · 함수 맨 위에 혼자 있으면 docstring 이 되지만, 여기처럼 print 안에 있으면 그냥 글자야
+#   예) """a""" == "a"  → True
 print("""
   세는 법 (1부 앞)                      무엇을 주나
     s.value_counts()                    값마다 몇 줄인가
@@ -2905,6 +3162,11 @@ print(
 # ★쉬운 설명: nunique() 가 1이면 열의 값이 전부 똑같다는 뜻!
 #   마지막까지 따라왔다니 대단해~ 헤헤
 #   예) pd.Series([0.5, 0.5]).nunique()  → 1
+# ★자세한 설명: nunique() 는 NaN 을 뺀 서로 다른 값 개수를 파이썬 int 로 돌려줘. 1 이면 모든 줄 값이 같다는 뜻이야.
+#   float(...) == 1.0 은 그냥 nunique() == 1 과 같은 비교야
+#   · 값이 전부 NaN 이면 nunique() 는 0
+#   · 소수가 아주 조금만 달라도 다른 값으로 세니까, 계산 결과라면 round 를 먼저 해
+#   예) pd.Series([0.1 + 0.2, 0.3]).nunique()  → 2
 print("    두 줄의 전체상관이 같은가:", float(qc_sum["전체상관"].nunique()) == 1.0)
 
 # +-------------------------------------------------------------------------+

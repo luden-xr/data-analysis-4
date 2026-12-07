@@ -85,6 +85,12 @@
 #   · plt = 그림, np = 숫자 묶음 계산, pd = 표, os = 파일·폴더 담당
 #   · from A import B 는 A 상자에서 B 하나만 쏙 꺼내 오는 거야
 #   · 별명을 pd 로 정했으면 끝까지 pd 로 불러야 해. 안 그러면 NameError!
+# ★자세한 설명: import 는 모듈을 처음 한 번만 실제로 불러와 sys.modules 에 저장해 두고, 다음부터는 저장된 걸 다시 써. as 는 그 모듈 객체에 다른 이름을 붙이는 거야.
+#   matplotlib.pyplot 은 '현재 도화지·칸'을 기억해 주는 간편 인터페이스이고, from matplotlib import font_manager 는 하위 모듈 하나를 그 이름 그대로 가져와
+#   · 설치 안 된 모듈이면 ModuleNotFoundError 가 나
+#   · 그림을 띄우는 방식(백엔드)은 pyplot 을 처음 쓸 때 정해져. 환경변수 MPLBACKEND=Agg 면 창 없이 그리기만 해
+#   · from pandas import * 같은 별표 import 는 이름이 겹치기 쉬워서 피하는 게 좋아
+#   예) type(os).__name__  → 'module'
 import os  # 파일 경로를 다루는 파이썬 기본 모듈
 
 import matplotlib.pyplot as plt  # 그림 도구. 관례상 plt 로 줄여 부릅니다
@@ -106,6 +112,12 @@ def dp(name):
     #   · return c 를 만나면 함수가 바로 끝! 뒤 후보는 안 봐
     #   · 셋 다 없으면 맨 아래 return 으로 기본 경로를 돌려줘 (읽을 때 에러가 알려 주겠지 ㅎㅎ)
     #   예) next(c for c in ("a", "bb", "ccc") if len(c) == 2)  → 'bb'
+    # ★자세한 설명: 함수 안의 return 은 값을 돌려주는 동시에 함수를 즉시 끝내서, 반복문이 남아 있어도 더는 돌지 않아. 끝까지 못 찾으면 반복문 뒤의 return 이 기본 경로 str 을 돌려줘.
+    #   os.path.exists 는 경로가 없으면 에러 대신 False 를 돌려줘서 '있나 보기'에 안전해
+    #   · 파일만 확인하고 싶으면 os.path.isfile, 폴더만은 os.path.isdir
+    #   · 맨 아래 return 이 없으면 못 찾았을 때 None 이 돌아가서, 나중에 엉뚱한 곳에서 에러가 나
+    #   예) os.path.exists("없는파일.xyz")  → False
+    #   예) os.path.isdir(".")  → True
     for c in (
         os.path.join("data", name),
         os.path.join(here, "data", name),
@@ -123,6 +135,11 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs", "10_�
 #   · 중간 폴더(outputs)가 없으면 그것까지 한 번에 만들어 줘
 #   · exist_ok=True 는 "이미 있어도 화내지 마~" 라는 뜻
 #   · 덕분에 이 파일은 두 번, 세 번 돌려도 괜찮아 히히
+# ★자세한 설명: os.makedirs 는 경로를 앞에서부터 따라가며 없는 폴더를 모두 만들고 None 을 돌려줘. exist_ok 의 기본값은 False 야.
+#   OUT 은 os.path.join 으로 만든 str 이라 운영체제에 맞는 구분자가 들어가 있어. 그래서 화면용 OUT_SHOW 를 따로 둔 거야
+#   · os.mkdir 은 한 단계만 만들어서, 부모 폴더가 없으면 FileNotFoundError
+#   · 같은 이름의 '파일'이 있으면 exist_ok=True 여도 FileExistsError 가 나
+#   예) os.path.join("outputs", "10_리포트").replace(os.sep, "/")  → 'outputs/10_리포트'
 os.makedirs(
     OUT, exist_ok=True
 )  # exist_ok 가 없으면 두 번째 실행에서 FileExistsError 가 납니다
@@ -137,6 +154,11 @@ OUT_SHOW = "outputs/10_리포트"  # 화면에 찍을 때 쓰는 짧은 이름
 #   · break 는 "찾았다, 반복 그만!"
 #   예) {c for c in "aab"} == {"a", "b"}  → True
 #   예) "b" in {"a", "b"}  → True
+# ★자세한 설명: fontManager.ttflist 는 matplotlib 이 시스템 글꼴 폴더를 훑어 만든 FontEntry 목록(처음 한 번 캐시 파일로 저장)이고, rcParams["font.family"] 에 이름을 넣으면 그 뒤 모든 글자에 그 글꼴이 쓰여.
+#   rcParams 에 넣은 글자는 안에서 리스트로 바뀌어 저장돼서, 읽으면 ['Malgun Gothic'] 처럼 나와
+#   · 새 글꼴을 깔았는데 목록에 안 보이면 matplotlib 캐시 폴더(matplotlib.get_cachedir())를 지우고 다시 실행해야 할 수 있어
+#   · 없는 글꼴 이름을 넣어도 에러는 안 나고, findfont 경고 뒤에 기본 글꼴로 그려서 한글이 네모가 돼
+#   예) type(plt.rcParams["font.family"]).__name__  → 'list'
 for font_name in ("Malgun Gothic", "AppleGothic", "NanumGothic"):
     if font_name in {f.name for f in font_manager.fontManager.ttflist}:
         plt.rcParams["font.family"] = font_name
@@ -185,6 +207,13 @@ print("[1] 오늘 쓰는 표")
 #   · shape 는 괄호 () 없이 써. 함수가 아니라 정보라서~
 #   예) pd.DataFrame({"a": [1, None], "b": [None, None]}).shape  → (2, 2)
 #   예) int(pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().sum())  → 3
+# ★자세한 설명: df.shape 는 (줄 수, 열 수) int 튜플이 든 '속성'이라 괄호 없이 읽고, isna().sum().sum() 은 bool 표 → 열별 개수 Series → 전체 합 np.int64 순서로 바뀌어.
+#   list(df.columns) 는 열 이름 Index 를 리스트로, dict(df.dtypes.astype(str)) 는 {열 이름: '자료형 글자'} 로 바꿔
+#   · df.shape() 처럼 괄호를 붙이면 TypeError ('tuple' object is not callable)
+#   · 지금 쓰는 pandas 3 에선 글자 열 자료형이 'str' 로 보여. 예전 버전(2.x 까지)은 'object' 였어
+#   · head(3) 은 앞 3줄짜리 새 DataFrame 이고, to_string(index=False) 로 줄 번호 없이 찍어
+#   예) pd.DataFrame({"a": [1, 2]}).shape[0]  → 2
+#   예) str(pd.Series(["a"]).dtype)  → 'str'
 print("    크기:", df.shape, "/ 빈 칸:", int(df.isna().sum().sum()), "개")
 print("    열 이름:", list(df.columns))
 print("    자료형:", dict(df.dtypes.astype(str)))
@@ -198,6 +227,12 @@ print("[1-1] 범주 열 두 개를 세어 봅니다")
 #   · reindex 에 없는 이름을 넣으면 그 자리는 NaN(빈 값)이 돼. 오타 조심!
 #   예) pd.Series(["b", "a", "b"]).value_counts().to_dict()  → {'b': 2, 'a': 1}
 #   예) pd.Series(["b", "a", "b"]).value_counts().reindex(["a", "b"]).tolist()  → [1, 2]
+# ★자세한 설명: reindex(목록) 은 Series 의 이름표를 목록 순서대로 다시 세운 새 Series 를 돌려주고, 원래 없던 이름표 자리는 NaN 으로 채워. 그래서 value_counts 의 '많은 순'을 내가 원하는 순서로 바꿀 수 있어.
+#   NaN 이 하나라도 생기면 개수가 int 에서 float 으로 바뀌어
+#   · 없는 이름을 0 으로 채우고 싶으면 reindex(목록, fill_value=0)
+#   · sort_index() 는 가나다·숫자 순이고, reindex 는 내가 정한 순서야
+#   예) pd.Series(["a"]).value_counts().reindex(["a", "z"], fill_value=0).to_dict()  → {'a': 1, 'z': 0}
+#   예) pd.Series(["a"]).value_counts().reindex(["a", "z"]).tolist()  → [1.0, nan]
 print("    라인별:", df["라인"].value_counts().reindex(lines).to_dict())
 print("    판정별:", df["판정"].value_counts().reindex(verdicts).to_dict())
 print("    검산) 100 + 99 + 98 =", 100 + 99 + 98, "/ 285 + 12 =", 285 + 12)
@@ -225,6 +260,11 @@ print(
     #   · 그걸 df[ ] 안에 넣으면 True 인 줄만 남아~
     #   · == 는 "같니?", = 는 "담아라!". 헷갈리면 안 돼!
     #   예) pd.Series([5, 7, 9])[pd.Series(["o", "x", "o"]) == "o"].tolist()  → [5, 9]
+    # ★자세한 설명: df[조건] 이 새 DataFrame 을 만든 뒤 ["소입로온도"] 로 Series 를 꺼내는 '두 단계 고르기'이고, min()·max() 는 np.float64 하나를 돌려줘서 float() 로 바꾼 다음 round 해.
+    #   같은 일을 한 번에 하는 df.loc[조건, "소입로온도"] 가 더 빠르고, 값을 바꿀 때도 안전해
+    #   · 두 단계 고르기로 값을 대입하면(df[조건]["열"] = 값) 원본이 안 바뀌어. 대입은 꼭 loc 으로
+    #   · 조건에 맞는 줄이 0개면 min() 은 에러 없이 NaN 을 돌려줘. 줄 수도 같이 확인해
+    #   예) float(pd.Series([], dtype=float).min())  → nan
     round(float(df[df["판정"] == "정상"]["소입로온도"].min()), 1),
     "~",
     round(float(df[df["판정"] == "정상"]["소입로온도"].max()), 1),
@@ -321,6 +361,11 @@ print("[2] 소입로온도의 분포를 숫자로 먼저")
 #   · 마지막 칸만 오른쪽 끝 값까지 포함해
 #   예) np.histogram([1, 2, 2, 4], bins=3)[0].tolist()  → [1, 2, 1]
 #   예) np.histogram([1, 2, 2, 4], bins=3)[1].tolist()  → [1.0, 2.0, 3.0, 4.0]
+# ★자세한 설명: np.histogram(값, bins=10) 은 최솟값~최댓값을 10칸으로 똑같이 나눠 (개수 배열, 경계 배열) 튜플을 돌려줘. 개수는 int 배열, 경계는 float 배열이고 길이는 11 이야.
+#   칸은 [왼쪽, 오른쪽) 이라 왼쪽 끝만 포함하고, 마지막 칸만 [왼쪽, 오른쪽] 으로 양 끝을 다 포함해
+#   · range=(시작, 끝) 을 주면 그 범위로 나누고, 범위 밖 값은 아예 세지 않아
+#   · 값에 NaN 이 섞여 있으면 범위를 못 정해서 ValueError 가 나. dropna() 를 먼저 해 줘
+#   예) np.histogram([1, 2, 9], bins=2, range=(0, 4))[0].tolist()  → [1, 1]
 counts, edges = np.histogram(temp, bins=10)
 print("    구간별 개수:", counts.tolist())
 print("    구간 경계  :", [round(float(e), 2) for e in edges])
@@ -364,6 +409,11 @@ print("[2-2] y축을 '개수' 에서 '밀도' 로 바꿔 봅니다")
 #   · 막대 높이를 다 더하면 1 이 아니야! 높이 x 폭(넓이)을 더해야 1
 #   · 그래서 칸 폭이 좁으면 밀도가 1 보다 클 수도 있어
 #   예) np.histogram([0, 0, 1, 2], bins=2, density=True)[0].tolist()  → [0.5, 0.5]
+# ★자세한 설명: density=True 면 칸별 개수를 '전체 개수 × 칸 폭' 으로 나눈 float 배열을 돌려줘서, 막대 넓이(높이 × 폭)를 다 더하면 1 이 돼.
+#   그래서 줄 수가 다른 두 그룹도 같은 눈금에서 모양을 비교할 수 있어
+#   · 높이 합이 1 인 '비율'이 필요하면 counts / counts.sum() 처럼 직접 나눠
+#   · 밀도는 확률이 아니라서, 칸 폭이 좁으면 1 보다 커도 이상한 게 아니야
+#   예) np.histogram([0, 0.1], bins=1, density=True)[0].tolist()  → [10.0]
 dens, edges2 = np.histogram(temp, bins=10, density=True)
 print("    밀도:", [round(float(d), 4) for d in dens])
 print(
@@ -446,6 +496,12 @@ def peaks(values):
     #   · found += 1 은 found = found + 1 의 줄임말이야
     #   · 번호(i)가 필요한 이유: 왼쪽·오른쪽 이웃(i-1, i+1)을 봐야 하거든!
     #   예) list(range(len([7, 8, 9])))  → [0, 1, 2]
+    # ★자세한 설명: range(len(values)) 는 0 부터 len - 1 까지 정수를 하나씩 내주는 range 객체야. 리스트를 실제로 만들지 않아서 메모리를 거의 안 써.
+    #   found += 1 은 found = found + 1 과 같은 '복합 대입'이고, int 는 불변이라 매번 새 정수가 found 에 담겨
+    #   · 값과 번호가 둘 다 필요하면 for i, v in enumerate(values) 가 더 파이썬다워
+    #   · found = 0 없이 바로 += 하면 UnboundLocalError 가 나
+    #   예) type(range(3)).__name__  → 'range'
+    #   예) list(enumerate([7, 8]))  → [(0, 7), (1, 8)]
     found = 0
     for i in range(len(values)):
         # ★쉬운 설명: 한 줄 if: "참일 때 값 if 조건 else 거짓일 때 값"
@@ -453,6 +509,12 @@ def peaks(values):
         #   · 주의! values[-1] 은 에러가 아니라 '맨 뒤 값'이라서 이렇게 막아야 해
         #   예) 5 if 2 > 0 else -1  → 5
         #   예) [10, 20, 30][-1]  → 30
+        # ★자세한 설명: A if 조건 else B 는 '조건 표현식'이라 조건을 먼저 보고 A 나 B 중 하나만 계산해서 값으로 돌려줘. 그래서 i 가 0 일 때 values[i - 1] 은 아예 계산되지 않아.
+        #   -1 을 넣는 건 개수가 0 이상이라 이웃 자리에서 '항상 지는 값'이 되기 때문이야
+        #   · 오른쪽 끝도 values[i + 1] 이 범위를 넘으면 IndexError 가 나서 i < len(values) - 1 로 막아
+        #   · and 로 이은 조건은 앞에서 False 가 나오면 뒤는 안 봐(단락 평가)
+        #   · 같은 높이 막대가 나란히 있으면 > 비교라서 둘 다 봉우리로 안 세져
+        #   예) [1, 2][5] if False else -1  → -1
         left = values[i - 1] if i > 0 else -1  # 왼쪽 막대 (없으면 -1 로 둬서 항상 이김)
         right = values[i + 1] if i < len(values) - 1 else -1
         if values[i] > left and values[i] > right and values[i] > 0:
@@ -535,6 +597,12 @@ fig, axes = plt.subplots(1, 3, figsize=(13, 4))
 #   · 짧은 쪽이 끝나면 같이 끝나
 #   · for ax, b 처럼 이름 두 개로 짝을 풀어 받아
 #   예) list(zip(["x", "y"], (8, 10, 24)))  → [('x', 8), ('y', 10)]
+# ★자세한 설명: 위에서 plt.subplots 가 만든 axes 는 Axes 3개가 든 numpy 배열이고, zip 이 그걸 (Axes, bins) 짝으로 풀어 줘서 ax 에 '그릴 칸'이 직접 담겨.
+#   그래서 반복 안에선 plt.* 대신 ax.hist·ax.set_title 처럼 그 칸을 집어서 그려. plt.title 을 쓰면 '현재 칸'(마지막에 만든 칸)에만 들어가
+#   · 칸 꾸미기 함수는 ax 쪽에서 set_ 가 붙어: plt.title → ax.set_title, plt.xlabel → ax.set_xlabel
+#   · ax.tick_params(axis="x", labelsize=8) 는 x 눈금 글자 크기만 바꿔
+#   · str(b) 없이 "bins=" + b 를 하면 TypeError (글자 + 정수)
+#   예) type(plt.subplots(1, 3)[1]).__name__  → 'ndarray'
 for ax, b in zip(axes, (8, 10, 24)):
     counts_b, _ = np.histogram(temp, bins=b)
     ax.hist(temp, bins=b, edgecolor="white")
@@ -559,6 +627,11 @@ plt.hist(temp, bins=24, edgecolor="white")
 #   · v = vertical(세로), h 가 붙은 axhline 은 가로선
 #   · linestyle="--" 는 점선, color 는 색
 #   · label 을 달아도 legend() 를 불러야 설명이 화면에 보여!
+# ★자세한 설명: axvline(x=값) 은 데이터 좌표 x 자리에 칸의 아래 끝부터 위 끝까지(ymin=0, ymax=1, 칸 높이 비율) 세로선을 긋고 Line2D 를 돌려줘.
+#   legend() 는 label 을 준 선만 모으니까, 두 선 중 첫 번째만 범례에 한 번 나와
+#   · 데이터 범위 안에서만 긋고 싶으면 plt.vlines(x, y시작, y끝)
+#   · tight_layout 은 다 그린 뒤 여백을 한 번 정리하고, show 는 맨 마지막이야
+#   예) plt.axvline(x=1, label="L").get_label()  → 'L'
 plt.axvline(x=855.3, color="red", linestyle="--", label="정상의 최저 온도 855.3")
 plt.axvline(x=866.0, color="red", linestyle="--")
 plt.title("bins=24 - 빨간 선 밖의 막대가 전부 이상 판정입니다")
@@ -656,6 +729,12 @@ def kde_curve(values, band):
     #   · range 와 달리 끝 값도 포함돼!
     #   · 세 번째 숫자는 간격이 아니라 '개수'야. 자주 헷갈려~
     #   예) np.linspace(0, 1, 5).tolist()  → [0.0, 0.25, 0.5, 0.75, 1.0]
+    # ★자세한 설명: np.linspace(시작, 끝, num) 은 양 끝을 포함해 num 개(기본 50)의 float 을 같은 간격으로 담은 배열을 돌려줘. 간격은 (끝 - 시작) / (num - 1) 이야.
+    #   values.min() - 2 처럼 범위를 양쪽으로 2도씩 넓힌 건 곡선 꼬리까지 보이게 하려는 거야
+    #   · endpoint=False 를 주면 끝 값이 빠져
+    #   · 간격으로 만들고 싶으면 np.arange(시작, 끝, 간격) 인데, 실수 간격이면 오차 때문에 개수가 하나 더/덜 나올 수 있어
+    #   예) len(np.linspace(0, 1))  → 50
+    #   예) np.linspace(0, 1, 4, endpoint=False).tolist()  → [0.0, 0.25, 0.5, 0.75]
     grid = np.linspace(values.min() - 2, values.max() + 2, 200)  # x축에 찍을 200개 자리
     dens = []
     for g in grid:  # 자리 하나씩
@@ -665,6 +744,11 @@ def kde_curve(values, band):
         #   · 가까운 점은 1 에 가깝고, 먼 점은 0 에 가까워. 수식은 안 외워도 돼 ㅎㅎ
         #   예) float(np.exp(0))  → 1.0
         #   예) ((5 - np.array([3, 5, 8])) ** 2).tolist()  → [4, 0, 9]
+        # ★자세한 설명: g 는 숫자 하나, values 는 배열이라 (g - values) / band 가 브로드캐스팅으로 297개짜리 배열이 되고, np.exp 도 원소마다 계산돼서 bell 은 같은 길이의 float 배열이야.
+        #   exp(-0.5 × z²) 는 정규분포(가우스) 모양의 종이고, 아래 줄에서 len × band × √(2π) 로 나눠 전체 넓이가 1 이 되게 맞춰. 이 방법을 '커널 밀도 추정(KDE)' 이라고 해
+        #   · band(밴드폭)가 작으면 울퉁불퉁, 크면 너무 뭉개져. 히스토그램의 bins 와 같은 역할이야
+        #   · scipy 가 있으면 scipy.stats.gaussian_kde 가 같은 일을 해 줘
+        #   예) round(float(np.exp(-0.5 * 1 ** 2)), 4)  → 0.6065
         bell = np.exp(-0.5 * ((g - values) / band) ** 2)  # 점마다 종 하나의 높이
         dens.append(bell.sum() / (len(values) * band * np.sqrt(2 * np.pi)))
     return grid, np.array(dens)
@@ -686,6 +770,12 @@ for band in (0.2, 0.5, 1.0, 2.0):
     #   · 번호는 0 부터 세
     #   예) int(np.argmax([3, 9, 4]))  → 1
     #   예) int(np.max([3, 9, 4]))  → 9
+    # ★자세한 설명: np.argmax(배열) 은 가장 큰 값의 위치 번호를 np.int64 로 돌려주고, 최댓값이 여럿이면 맨 앞 번호를 줘. int() 로 바꾼 뒤 grid[번호] 로 같은 자리의 x 값을 꺼내.
+    #   dens 는 함수가 np.array 로 바꿔 돌려줬기 때문에 dens.max() 같은 배열 메서드를 쓸 수 있어
+    #   · 판다스 Series 에선 argmax 는 위치, idxmax 는 이름표를 돌려줘. 인덱스가 0, 1, 2 … 가 아니면 둘이 달라
+    #   · 빈 배열에 argmax 를 쓰면 ValueError
+    #   예) int(np.argmax([9, 3, 9]))  → 0
+    #   예) pd.Series([3, 9], index=["a", "b"]).idxmax()  → 'b'
     print(
         "    밴드폭",
         band,
@@ -817,6 +907,12 @@ print("[5] 제어출력의 다섯 숫자를 손으로 계산합니다")
 #   · 딱 떨어지는 자리가 없으면 두 값 사이를 계산해 줘
 #   예) float(pd.Series([10, 20, 30, 40, 50]).quantile(0.25))  → 20.0
 #   예) float(pd.Series([1, 2, 3, 4]).quantile(0.5))  → 2.5
+# ★자세한 설명: Series.quantile(q) 는 값을 정렬한 뒤 (n - 1) × q 자리를 찾고, 그 자리가 정수가 아니면 양옆 두 값을 선형 보간(interpolation="linear" 기본)해서 float 을 돌려줘.
+#   리스트를 주면 여러 분위수를 한 번에 Series 로 돌려줘: quantile([0.25, 0.75])
+#   · 계산 방법이 달라서 엑셀이나 교과서 공식과 값이 조금 다를 수 있어. np.percentile 은 0~100 으로 주고 같은 기본 방법을 써
+#   · q 가 0~1 밖이면 ValueError
+#   예) pd.Series([10, 20, 30, 40]).quantile([0.25, 0.75]).tolist()  → [17.5, 32.5]
+#   예) float(np.percentile([10, 20, 30, 40], 25))  → 17.5
 q1 = float(ctrl.quantile(0.25))
 q2 = float(ctrl.quantile(0.50))
 q3 = float(ctrl.quantile(0.75))
@@ -846,6 +942,11 @@ print(
 #   · 조건마다 괄호 필수!
 #   예) pd.Series([1, 5, 9])[(pd.Series([1, 5, 9]) >= 2) & (pd.Series([1, 5, 9]) <= 8)].tolist()  → [5]
 #   예) pd.Series([1, 5, 9])[(pd.Series([1, 5, 9]) < 2) | (pd.Series([1, 5, 9]) > 8)].tolist()  → [1, 9]
+# ★자세한 설명: (ctrl >= lo) & (ctrl <= hi) 는 두 bool Series 를 자리마다 '그리고'로 합친 새 bool Series 이고, ctrl[...] 에 넣으면 True 자리 값만 남은 Series 가 나와.
+#   & 는 >= 보다 먼저 계산되는 연산자라서, 괄호를 빼면 lo & ctrl 이 먼저 묶여 TypeError 나 엉뚱한 결과가 나와
+#   · 파이썬 and 를 쓰면 ValueError (The truth value of a Series is ambiguous)
+#   · 같은 조건은 ctrl.between(lo, hi) 로 짧게 쓸 수 있어 (기본은 양 끝 포함)
+#   예) pd.Series([1, 5, 9]).between(2, 9).tolist()  → [False, True, True]
 inside = ctrl[(ctrl >= lo) & (ctrl <= hi)]  # 한계 안에 있는 값만
 print(
     "    아래 수염 끝 =",
@@ -889,6 +990,12 @@ plt.show()
 #   · [ ... for m in ... ] 는 반복해서 목록을 만드는 '리스트 컴프리헨션'
 #   · get_ydata() 는 그 선의 세로 좌표를 돌려줘. 그림에서 숫자를 되찾는 셈!
 #   예) [round(float(v), 1) for v in [1.26, 3.94]]  → [1.3, 3.9]
+# ★자세한 설명: plt.boxplot 은 그린 선들을 종류별 리스트로 담은 dict 를 돌려줘. 키는 "boxes"·"medians"·"whiskers"·"caps"·"fliers"·"means" 이고, 값은 Line2D 리스트야(patch_artist=True 면 boxes 만 도형).
+#   get_ydata() 는 선을 이루는 점들의 y 좌표 배열이라, 가로선인 중앙값은 [0] 이 그 높이이고 수염은 [상자 쪽 끝, 바깥 끝] 순서라 [1] 이 수염 끝이야
+#   · 수염은 상자 하나에 2개(아래·위)라 whiskers 길이는 상자 수 × 2
+#   · 그림에서 숫자를 되읽으면 '내가 계산한 값'과 '그림이 그린 값'이 같은지 검산할 수 있어
+#   예) sorted(plt.boxplot([1, 2, 3, 4, 50]).keys())  → ['boxes', 'caps', 'fliers', 'means', 'medians', 'whiskers']
+#   예) [float(v) for v in plt.boxplot([1, 2, 3, 4, 5])["whiskers"][1].get_ydata()]  → [4.0, 5.0]
 print(
     "    그림이 그린 중앙값:",
     [round(float(m.get_ydata()[0]), 2) for m in box["medians"]],
@@ -920,6 +1027,12 @@ plt.boxplot([ctrl.values], patch_artist=True, widths=0.4)
 #   · scatter 는 x 와 y 의 개수가 같아야 해. 다르면 에러!
 #   · s 는 점 크기, alpha 는 진하기야~
 #   예) np.full(3, 1.45).tolist()  → [1.45, 1.45, 1.45]
+# ★자세한 설명: np.full(모양, 값) 은 그 모양을 같은 값으로 가득 채운 배열을 돌려주고, 값이 float 이면 float64 배열이 돼. 여기선 297개 점을 모두 x = 1.45 한 줄에 세우려고 써.
+#   ctrl.values 는 인덱스 없는 numpy 배열이라 x 배열과 자리 순서대로 짝지어져
+#   · 점이 한 줄에 겹쳐 보이면 x 에 작은 난수를 더해 흩뿌리는 '지터' 방법도 있어
+#   · plt.xlim(0.6, 1.85) 는 가로축 범위를 (왼쪽, 오른쪽) 으로 고정해서 상자와 점을 나란히 보이게 해
+#   예) np.full((2, 3), 0.5).shape  → (2, 3)
+#   예) np.full(2, 7).dtype.name  → 'int64'
 plt.scatter(np.full(len(ctrl), 1.45), ctrl.values, alpha=0.25, s=14, color="tab:orange")
 plt.xticks([1, 1.45], ["박스플롯", "실제 297개 점"])
 plt.xlim(0.6, 1.85)
@@ -999,6 +1112,11 @@ print("[6] 라인별 소입로온도를 따로 세어 봅니다")
 #   · len(part) = 줄 수, part.std() = 표준편차
 #   예) len(pd.Series([3, 4, 5]))  → 3
 #   예) float(pd.Series([3, 4, 5]).std())  → 1.0
+# ★자세한 설명: lines 는 라인 이름 str 목록이고, 바퀴마다 df[df["라인"] == name]["소입로온도"] 로 그 라인의 온도 Series 를 새로 만들어 part 에 담아.
+#   part.std() 는 ddof=1(표본 표준편차)이 기본이라 n - 1 로 나눠. np.std 처럼 n 으로 나누려면 ddof=0
+#   · 같은 계산은 df.groupby("라인")["소입로온도"].agg(["count", "mean", "std"]) 한 줄로도 돼. 반복문은 과정이 잘 보이는 게 장점이야
+#   · 반복이 끝난 뒤에도 part 엔 마지막 라인의 값이 남아 있어
+#   예) float(pd.Series([3, 4, 5]).std(ddof=0).round(3))  → 0.816
 for name in lines:
     part = df[df["라인"] == name]["소입로온도"]
     print(
@@ -1021,6 +1139,12 @@ print(
     #   · [0] 은 개수 묶음, .max() 는 그중 제일 큰 것
     #   · 콜론(:)이 있으면 딕셔너리, 없으면 집합!
     #   예) {k: len(k) for k in ["ab", "c"]}  → {'ab': 2, 'c': 1}
+    # ★자세한 설명: {키식: 값식 for 이름 in 목록} 은 반복마다 키와 값을 계산해 새 dict 를 만들고, 같은 키가 또 나오면 뒤의 값으로 덮어써.
+    #   np.histogram(...)[0] 은 (개수, 경계) 튜플의 0번, 곧 개수 배열이고 .max() 는 np.int64 라서 int() 로 바꿨어
+    #   · 라인마다 bins=17 로 나누면 각자 자기 최소~최대 범위를 쪼개서 칸 폭이 라인마다 조금씩 달라
+    #   · 빈 중괄호 {} 는 집합이 아니라 빈 dict 야. 빈 집합은 set()
+    #   예) {k: 1 for k in ["a", "a"]}  → {'a': 1}
+    #   예) type({}).__name__  → 'dict'
     "    라인별 가장 높은 막대(bins=17):",
     {
         name: int(np.histogram(df[df["라인"] == name]["소입로온도"], bins=17)[0].max())
@@ -1036,6 +1160,13 @@ print("[6-1] 세 칸에 나란히 - 창이 뜹니다")
 #   · figsize=(가로, 세로) 단위는 인치
 #   · 한 줄짜리면 axes[0], axes[1], axes[2] 로 꺼내
 #   · 칸에 그릴 땐 plt.title 말고 ax.set_title!
+# ★자세한 설명: plt.subplots(1, 3, …) 는 Figure 하나와 Axes 3개를 한 번에 만들어 (fig, axes) 튜플로 돌려주고, 한 줄짜리면 axes 는 길이 3 짜리 1차원 numpy 배열이야.
+#   sharex=True·sharey=True 는 세 칸이 같은 축 범위를 쓰게 묶어서, 한 칸의 범위가 바뀌면 나머지도 따라가. 그래서 막대 높이를 칸끼리 바로 비교할 수 있어
+#   · 2×2 처럼 여러 줄이면 axes 는 2차원 배열이라 axes[0][1] 이나 axes[0, 1] 로 꺼내
+#   · subplots() 처럼 칸이 하나면 axes 는 배열이 아니라 Axes 하나야. squeeze=False 를 주면 늘 2차원 배열로 받아
+#   · sharey 를 켜면 안쪽 칸의 y 눈금 글자는 자동으로 숨겨져
+#   예) plt.subplots(2, 2)[1].shape  → (2, 2)
+#   예) type(plt.subplots()[1]).__name__  → 'Axes'
 fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharex=True, sharey=True)
 for ax, name in zip(axes, lines):
     part = df[df["라인"] == name]["소입로온도"]
@@ -1175,6 +1306,11 @@ print("[7] 라인별 세정기 - 평균과 표준편차")
 #   · "라인별로 묶고 → 세정기 열만 → 평균" 순서로 읽어~
 #   · 결과 순서는 글자 순이 될 수 있어서 reindex(lines) 로 다시 정렬!
 #   예) pd.DataFrame({"k": ["b", "a", "b"], "v": [2, 5, 4]}).groupby("k")["v"].mean().to_dict()  → {'a': 5.0, 'b': 3.0}
+# ★자세한 설명: groupby("라인")["세정기"] 는 라인별로 묶은 세정기 열(SeriesGroupBy)이고, mean()·std() 가 라인 이름을 인덱스로 한 float Series 를 돌려줘. reindex(lines) 로 그 순서를 lines 순서로 바꿨어.
+#   std() 는 그룹마다 ddof=1 로 계산해서, 줄이 1개뿐인 그룹은 NaN 이 나와
+#   · groupby 를 두 번 하는 대신 agg(["mean", "std"]) 로 한 번에 받을 수도 있어
+#   · to_dict() 는 reindex 로 정한 순서를 그대로 지켜 (파이썬 dict 는 넣은 순서를 기억해)
+#   예) pd.DataFrame({"k": ["a", "b", "b"], "v": [1, 2, 4]}).groupby("k")["v"].std().round(3).tolist()  → [nan, 1.414]
 wash_mean = df.groupby("라인")["세정기"].mean().reindex(lines)
 wash_std = df.groupby("라인")["세정기"].std().reindex(lines)
 print("    평균    :", wash_mean.round(3).to_dict())
@@ -1218,6 +1354,11 @@ plt.figure(figsize=(6, 4.5))
 #   · capsize = 수염 끝 가로선 길이, ecolor = 수염 색
 #   · yerr 개수는 막대 개수와 같아야 해
 #   · 수염이 뭘 뜻하는지 제목에 꼭 적어 주기!
+# ★자세한 설명: bar 의 yerr 는 막대마다 위아래로 그릴 오차 막대 길이야. 숫자 하나면 모든 막대에 같게, 막대 수만큼의 배열이면 하나씩, (2, N) 모양이면 [아래들, 위들] 을 따로 정해.
+#   capsize 는 수염 끝 가로선 길이(포인트 단위, 기본 0 이라 안 보여)이고, ecolor 를 안 주면 검정으로 그려
+#   · 수염이 표준편차인지, 표준오차인지, 신뢰구간인지에 따라 길이가 크게 달라. 그래서 제목에 꼭 밝혀
+#   · yerr 개수가 막대 수와 안 맞으면 ValueError
+#   예) plt.rcParams["errorbar.capsize"]  → 0.0
 plt.bar(
     lines,
     wash_mean.values,
@@ -1245,6 +1386,11 @@ plt.figure(figsize=(7, 5))
 #   · .values 는 Series 에서 숫자만 꺼낸 것
 #   · 상자 위치는 1, 2, 3 번! 그래서 아래 xticks 도 [1, 2, 3] 이야
 #   · 0 부터가 아니라 1 부터라서 헷갈리기 쉬워~
+# ★자세한 설명: plt.boxplot 에 배열 목록을 주면 배열마다 상자 하나씩 가로 위치 1, 2, 3 … 에 그려. 상자는 Q1~Q3, 가운데 선은 중앙값, 수염은 상자에서 1.5 × IQR 안쪽의 가장 먼 데이터 값까지야(whis=1.5 기본).
+#   patch_artist=True 면 상자를 선 대신 색을 채울 수 있는 도형(PathPatch)으로 그려
+#   · 위치를 바꾸려면 positions=[0, 1, 2] 를 줘. 이름표는 tick_labels= 로도 붙일 수 있어 (예전의 labels= 는 이 버전에서 TypeError)
+#   · 수염 밖의 값은 동그라미(fliers)로 따로 찍혀
+#   예) [float(v) for v in plt.boxplot([[1, 2, 3, 4]])["medians"][0].get_ydata()]  → [2.5, 2.5]
 plt.boxplot(
     [df[df["라인"] == name]["세정기"].values for name in lines], patch_artist=True
 )
@@ -1351,6 +1497,11 @@ print("[8] 라인 x 판정 교차표")
 #   · unstack = 세로로 쌓인 안쪽 이름(판정)을 가로 칸으로 옮기기
 #   · fill_value=0 은 없는 조합을 0 으로 채워 줘
 #   예) pd.DataFrame({"a": ["x", "x", "y"], "b": ["p", "q", "p"]}).groupby(["a", "b"]).size().unstack(fill_value=0).values.tolist()  → [[1, 1], [1, 0]]
+# ★자세한 설명: groupby([두 열]).size() 는 (라인, 판정) 짝을 2단 인덱스(MultiIndex)로 한 개수 Series 를 돌려주고, unstack() 이 안쪽 단계(판정)를 열로 올려 DataFrame 으로 펼쳐.
+#   없는 조합은 원래 NaN 인데 fill_value=0 이 0 으로 채워서 개수가 int 로 남아. 마지막 [verdicts] 는 열 순서를 정한 거야
+#   · size() 는 NaN 이 있는 줄도 세고, count() 는 NaN 을 빼고 세
+#   · 같은 표를 pd.crosstab(df["라인"], df["판정"]) 한 줄로도 만들 수 있어
+#   예) pd.crosstab(pd.Series(["x", "x", "y"]), pd.Series(["p", "q", "p"])).values.tolist()  → [[1, 1], [1, 0]]
 cross = (
     df.groupby(["라인", "판정"]).size().unstack(fill_value=0).reindex(lines)[verdicts]
 )
@@ -1362,6 +1513,12 @@ print()
 #   · 반대로 외우기 쉬우니 결과 이름표를 꼭 확인해!
 #   예) pd.DataFrame({"p": [1, 2], "q": [10, 20]}).sum(axis=1).tolist()  → [11, 22]
 #   예) pd.DataFrame({"p": [1, 2], "q": [10, 20]}).sum(axis=0).tolist()  → [3, 30]
+# ★자세한 설명: DataFrame.sum(axis=1) 은 각 줄을 옆으로 더해 줄 이름표(라인)를 가진 Series 를, axis=0(기본값)은 각 열을 아래로 더해 열 이름표(판정)를 가진 Series 를 돌려줘.
+#   axis 는 '합쳐져서 사라지는 방향'으로 기억하면 편해. axis=1 이면 열들이 합쳐져 사라지고 줄만 남아
+#   · axis="columns" 나 axis="index" 처럼 글자로 써도 같아
+#   · cross["이상"] / cross.sum(axis=1) 은 이름표끼리 맞춰 나누는 거라, 순서가 달라도 같은 라인끼리 계산돼
+#   예) pd.DataFrame({"p": [1, 2], "q": [10, 20]}).sum(axis="columns").tolist()  → [11, 22]
+#   예) (pd.Series([1, 2], index=["a", "b"]) / pd.Series([2, 4], index=["b", "a"])).to_dict()  → {'a': 0.25, 'b': 1.0}
 print("    라인별 합계:", cross.sum(axis=1).to_dict())
 print("    판정별 합계:", cross.sum(axis=0).to_dict())
 print("    이상 비율(%):", (cross["이상"] / cross.sum(axis=1) * 100).round(1).to_dict())
@@ -1399,6 +1556,11 @@ axes[1].bar(lines, ratio.values, color="tab:orange")
 #   · str(...) + "%" : 숫자는 글자랑 바로 못 더해서 str 로 바꿔 줘
 #   예) list(enumerate(["a", "b"]))  → [(0, 'a'), (1, 'b')]
 #   예) str(round(7.04, 1)) + "%"  → '7.0%'
+# ★자세한 설명: enumerate(lines) 는 (번호, 값) 튜플을 차례로 내주는 반복자이고 번호는 기본 0 부터야(start= 로 바꿀 수 있어). 막대가 범주 자리 0, 1, 2 에 서 있으니 i 를 그대로 x 좌표로 써.
+#   axes[1].text(x, y, 글자) 는 그 칸의 데이터 좌표에 Text 를 얹어. y 에 0.15 를 더한 건 글자를 막대 꼭대기보다 살짝 위로 올리려는 거야
+#   · ratio.loc[name] 은 이름표로, ratio.iloc[i] 는 위치로 꺼내. 여기선 둘이 같은 값이야
+#   · 막대 위 숫자는 ax.bar_label(막대묶음) 으로 한 번에 달 수도 있어
+#   예) list(enumerate(["a", "b"], start=1))  → [(1, 'a'), (2, 'b')]
 for i, name in enumerate(lines):
     axes[1].text(
         i,
@@ -1710,6 +1872,11 @@ plt.figure(figsize=(9, 5))
 #   · scatter 를 두 번 부르면 같은 그림에 겹쳐 찍혀
 #   · 받는 이름 개수와 묶음 칸 수가 다르면 에러야
 #   예) [n + str(s) for n, s in (("a", 1), ("b", 2))]  → ['a1', 'b2']
+# ★자세한 설명: for 가 3칸짜리 튜플을 하나씩 꺼내 name·color·size 로 언패킹하고, 바퀴마다 그 판정 줄만 고른 part 로 scatter 를 한 번씩 불러. 두 번 부른 scatter 는 같은 칸에 PathCollection 2개로 쌓여.
+#   나중에 그린 '이상' 점이 위에 올라가니, 적은 쪽을 뒤에 그리면 안 가려져. 순서 대신 zorder= 로 정할 수도 있어
+#   · s 는 점 넓이(pt²)라서 70 은 22 보다 지름이 약 1.78배야
+#   · 'tab:blue' 는 matplotlib 기본 색 순서의 첫 색, 'crimson' 은 CSS 색 이름이야
+#   예) round((70 / 22) ** 0.5, 2)  → 1.78
 for name, color, size in (("정상", "tab:blue", 22), ("이상", "crimson", 70)):
     part = df[df["판정"] == name]
     plt.scatter(
@@ -1819,6 +1986,11 @@ print("[11] df.corr() 를 그냥 부르면 어떻게 되나")
 #   · as e 는 에러 설명을 e 에 담는 것
 #   · ValueError = 값의 종류가 맞지 않을 때 나는 에러
 #   · 덕분에 프로그램이 안 멈추고 계속 가~
+# ★자세한 설명: DataFrame.corr() 는 pandas 2.0 부터 numeric_only 기본값이 False 라서, 글자 열까지 숫자로 바꾸려다 실패하면 ValueError 를 던져. except ValueError as e 가 그걸 잡아 e 에 담아.
+#   try 안에서 에러가 난 줄 다음의 print("성공했습니다") 는 실행되지 않고 바로 except 로 넘어가
+#   · pandas 1.x 에선 글자 열을 조용히 빼고 계산했어. 같은 코드가 버전에 따라 다르게 움직이는 대표 예야
+#   · except 에 적지 않은 다른 에러(TypeError 등)는 잡히지 않고 그대로 프로그램을 멈춰
+#   예) float("1.5")  → 1.5
 try:
     df.corr()
     print("    성공했습니다")
@@ -1840,6 +2012,11 @@ print("[11-1] numeric_only=True 를 붙입니다")
 #   · 아래 줄의 [c for c in ... if c not in ...] 는 "빠진 열 찾기"
 #   예) float(pd.DataFrame({"a": [1, 2, 3], "b": [3, 2, 1]}).corr().loc["a", "b"].round(3))  → -1.0
 #   예) [c for c in ["a", "b", "c"] if c not in ["a"]]  → ['b', 'c']
+# ★자세한 설명: corr(numeric_only=True) 는 숫자 열만 골라 모든 짝의 피어슨 상관계수를 계산해, 줄·열 이름이 같은 정사각 DataFrame 으로 돌려줘. 대각선은 자기 자신이라 1.0 이고, 대각선 위아래가 거울처럼 같아.
+#   NaN 은 짝마다 둘 다 값이 있는 줄만 써서 계산해
+#   · method="spearman" 은 순위 기준 상관이라 곧은 선이 아닌 관계에도 반응해
+#   · 글자 열은 에러 없이 조용히 빠지니까, 아래처럼 빠진 열을 꼭 확인해
+#   예) pd.DataFrame({"a": [1, 2, 3], "t": ["x", "y", "z"]}).corr(numeric_only=True).shape  → (1, 1)
 cm = df.corr(numeric_only=True)
 print("    들어간 열:", list(cm.columns))
 print("    빠진 열  :", [c for c in df.columns if c not in cm.columns])
@@ -1863,6 +2040,11 @@ cols = list(cm.columns)
 #   · append = 목록 맨 뒤에 하나 추가
 #   · iloc[i, j] 는 번호로 [줄, 칸] 집기
 #   예) [(i, j) for i in range(3) for j in range(i + 1, 3)]  → [(0, 1), (0, 2), (1, 2)]
+# ★자세한 설명: 바깥 i 가 0 부터, 안쪽 j 가 i + 1 부터 돌아서 열 5개의 '서로 다른 짝'을 대각선 위쪽만 한 번씩 방문해. 짝 수는 5 × 4 ÷ 2 = 10 이야.
+#   cm.iloc[i, j] 는 정수 위치로 한 칸을 꺼내 np.float64 를 주고, float() 로 바꿔 (열1, 열2, 값) 튜플을 pairs 끝에 append 해
+#   · append 는 리스트를 직접 바꾸고 None 을 돌려줘. pairs = pairs.append(…) 라고 쓰면 pairs 가 None 이 돼
+#   · itertools.combinations(cols, 2) 를 쓰면 같은 짝 목록을 한 줄로 얻어
+#   예) [1].append(2) is None  → True
 for i in range(len(cols)):
     for j in range(i + 1, len(cols)):  # 대각선 위쪽만 - 거울이라 반만 보면 됩니다
         pairs.append((cols[i], cols[j], float(cm.iloc[i, j])))
@@ -1871,6 +2053,12 @@ for i in range(len(cols)):
 #   · reverse=True 는 큰 것부터
 #   · 실수 주의: sort() 는 목록 자체를 바꾸고 None 을 돌려줘
 #   예) sorted([-0.1, -0.7, 0.3], key=lambda v: abs(v), reverse=True)  → [-0.7, 0.3, -0.1]
+# ★자세한 설명: list.sort(key=함수) 는 원소마다 함수를 한 번씩 적용한 값을 기준으로 리스트 자체를 제자리에서 정렬하고 None 을 돌려줘. 원소(튜플)는 통째로 움직여.
+#   파이썬 정렬은 안정 정렬이라 기준값이 같으면 원래 순서가 유지돼
+#   · 원본은 두고 정렬된 새 리스트가 필요하면 sorted(pairs, key=…)
+#   · key 없이 튜플을 정렬하면 첫 칸(열 이름 글자)부터 비교해서 가나다 순이 돼
+#   예) sorted([("b", 1), ("a", 2)])  → [('a', 2), ('b', 1)]
+#   예) sorted([("x", -0.9), ("y", 0.5)], key=lambda p: abs(p[1]))  → [('y', 0.5), ('x', -0.9)]
 pairs.sort(key=lambda p: abs(p[2]), reverse=True)  # 센 것부터 (부호는 무시하고 크기만)
 print("    짝 개수:", len(pairs), "(5개 열에서 나오는 짝의 수)")
 for a, b, v in pairs:
@@ -1976,6 +2164,11 @@ fig, ax = plt.subplots(figsize=(7.5, 6.5))
 #   · vmin, vmax 로 색의 양 끝을 -1 과 1 에 고정!
 #   · 돌려받은 im 은 아래 colorbar 에 "이 색 기준이야" 하고 넘겨 줘
 #   · 눈금 이름은 따로 달아야 해 (set_xticks, set_yticks)
+# ★자세한 설명: ax.imshow(2차원 배열) 은 [i, j] 값을 색으로 바꿔 i 번째 줄·j 번째 칸 자리에 네모를 칠하고, 색 정보를 가진 AxesImage 를 돌려줘. 기본(origin="upper")이라 0번 줄이 맨 위야.
+#   vmin·vmax 를 안 주면 데이터의 최솟값·최댓값이 색 양 끝이 돼서, 약한 상관도 진한 색으로 보일 수 있어. 그래서 -1, 1 로 고정해
+#   · "coolwarm" 처럼 가운데가 연하고 양끝이 진한 색표는 음·양이 있는 값에 잘 맞아
+#   · ax.set_xticks(위치, 글자, rotation=30, ha="right") 는 위치와 글자를 한 번에 정하고, ha="right" 로 기울인 글자 끝을 눈금에 맞춰
+#   예) type(plt.gca().imshow([[0, 1], [1, 0]])).__name__  → 'AxesImage'
 im = ax.imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1)
 ax.set_xticks(range(len(cm.columns)), list(cm.columns), rotation=30, ha="right")
 ax.set_yticks(range(len(cm.index)), list(cm.index))
@@ -1984,6 +2177,12 @@ ax.set_yticks(range(len(cm.index)), list(cm.index))
 #   · format(값, ".2f") = 소수 둘째 자리 글자로 변신
 #   · ax.text 는 (x, y) 순서라 (j, i)! 뒤집어 쓰는 거 주의~
 #   예) format(-0.736, ".2f")  → '-0.74'
+# ★자세한 설명: imshow 그림에선 j(열 번호)가 가로 x, i(줄 번호)가 세로 y 라서 ax.text(j, i, …) 로 칸 가운데에 글자를 얹어. format(값, ".2f") 는 소수 둘째 자리까지 반올림한 str 을 돌려줘.
+#   fig.colorbar(im, ax=ax) 는 im 의 색 기준(vmin~vmax, cmap)을 읽어 ax 옆에 색 막대 칸을 하나 더 만들어. 그래서 fig.axes 개수가 하나 늘어
+#   · format(값, ".2f") 는 f"{값:.2f}" 와 같은 결과야
+#   · fig.tight_layout() 은 fig 에 직접 거는 방식이라, '현재 도화지'가 바뀌어도 이 그림에 정확히 적용돼
+#   예) f"{-0.736:.2f}"  → '-0.74'
+#   예) format(0.5, ".0%")  → '50%'
 for i in range(len(cm.index)):  # 칸마다 숫자를 글자로 얹습니다
     for j in range(len(cm.columns)):
         ax.text(
@@ -2115,6 +2314,12 @@ fig, axes = plt.subplots(len(cols), len(cols), figsize=(12.5, 11))
 #   · i == j 인 대각선엔 히스토그램, 나머지는 산점도
 #   · 산점도는 가로가 col_name, 세로가 row_name 이야. 순서 조심!
 #   예) [i == j for i in range(2) for j in range(2)]  → [True, False, False, True]
+# ★자세한 설명: enumerate 두 겹으로 (i, row_name) 과 (j, col_name) 을 받아 25칸을 돌고, axes[i][j] 로 2차원 Axes 배열에서 그 칸을 꺼내. i == j 인 대각선 5칸엔 자기 자신과의 산점도 대신 hist 를 그려.
+#   ax.scatter(df[col_name], df[row_name]) 는 x = 열 이름 쪽, y = 줄 이름 쪽이라 칸 (i, j) 와 (j, i) 는 축이 뒤바뀐 거울 그림이야
+#   · numpy 배열이라 axes[i][j] 와 axes[i, j] 는 같은 칸이야
+#   · s=4, alpha=0.3 으로 점을 작고 흐리게 한 건 칸이 작아서 겹침을 줄이려는 거야
+#   · seaborn 의 pairplot 이 이런 그림을 한 줄로 그려 줘
+#   예) int(np.arange(4).reshape(2, 2)[1, 0])  → 2
 for i, row_name in enumerate(cols):  # i = 세로 방향 (y축이 될 열)
     for j, col_name in enumerate(cols):  # j = 가로 방향 (x축이 될 열)
         ax = axes[i][j]
@@ -2156,6 +2361,12 @@ print("[13-1] 그림에서 본 것을 숫자로 확인")
 #   · 아래쪽의 0.1 <= abs(v) < 0.5 처럼 범위는 이어 쓸 수 있어
 #   예) [v for v in [-0.7, 0.05, 0.3] if abs(v) >= 0.3]  → [-0.7, 0.3]
 #   예) 0.1 <= 0.3 < 0.5  → True
+# ★자세한 설명: [식 for … in … if 조건] 은 반복하면서 조건이 True 인 것만 식을 계산해 새 리스트에 담아. for a, b, v in pairs 는 3칸 튜플을 세 이름으로 언패킹해.
+#   0.1 <= abs(v) < 0.5 같은 '이어진 비교'는 (0.1 <= abs(v)) and (abs(v) < 0.5) 와 같고, 가운데 abs(v) 는 한 번만 계산돼
+#   · 개수만 필요하면 len([1 for …]) 대신 sum(1 for …) 가 리스트를 안 만들어 가벼워
+#   · if 를 for 앞에 쓰려면 else 가 꼭 있어야 하고, 그땐 거르기가 아니라 '바꾸기'야
+#   예) sum(1 for v in [-0.7, 0.05, 0.3] if abs(v) < 0.1)  → 1
+#   예) [v if v > 0 else 0 for v in [-1, 2]]  → [0, 2]
 print(
     "    선처럼 보이는 칸(세기 0.5 이상):",
     [(a, b, round(v, 3)) for a, b, v in pairs if abs(v) >= 0.5],
@@ -2277,6 +2488,12 @@ for a, b, v in pairs:
     #   예) all((x < 0) == (-0.5 < 0) for x in [-0.1, -0.2])  → True
     #   예) all([True, False])  → False
     #   예) int(True) + int(False)  → 1
+    # ★자세한 설명: all(생성식) 은 값을 하나씩 받다가 False 가 나오면 바로 멈추고 False 를, 끝까지 다 참이면 True 를 돌려줘(빈 묶음이면 True). (x < 0) == (v < 0) 은 bool 두 개를 비교해서 '부호 방향이 같은가'를 bool 로 만들어.
+    #   bool 은 int 의 자식형이라 int(True) 는 1, int(False) 는 0 이고, += 로 더하면 참인 개수가 세어져
+    #   · 하나라도 참이면 True 인 짝꿍 함수는 any()
+    #   · 값이 정확히 0 이면 x < 0 은 False 라 양수 쪽으로 취급돼. 0 근처 상관은 부호를 너무 믿지 마
+    #   예) all([])  → True
+    #   예) any([False, True])  → True
     same = all((x < 0) == (v < 0) for x in by_line)
     flip = all((x < 0) != (v < 0) for x in by_line)
     same_all += int(same)
@@ -2352,6 +2569,12 @@ sy = [10, 9, 8, 20, 19, 18]
 #   · [0, 0] 을 꺼내면 자기 자신이라 늘 1 이야. 자주 하는 실수~
 #   예) [1, 2, 3, 5, 6, 7][:3]  → [1, 2, 3]
 #   예) float(np.corrcoef([1, 2, 3], [10, 9, 8])[0, 1].round(3))  → -1.0
+# ★자세한 설명: np.corrcoef(x, y) 는 x 와 y 를 두 변수로 보고 2 × 2 상관행렬 ndarray 를 돌려줘. [0, 0]·[1, 1] 은 자기 자신이라 1, [0, 1]·[1, 0] 이 둘 사이 상관이야.
+#   sx[:3] 같은 슬라이스는 시작 포함·끝 제외라 0, 1, 2 번만 꺼내고 원본은 안 바뀌어
+#   · 판다스의 s1.corr(s2) 는 숫자 하나를 바로 줘서 [0, 1] 을 꺼낼 필요가 없어
+#   · 값이 전부 같은(표준편차 0) 묶음이면 nan 이 나오고 RuntimeWarning 이 떠
+#   예) np.corrcoef([1, 2, 3], [1, 2, 4]).shape  → (2, 2)
+#   예) [1, 2, 3, 5, 6, 7][3:]  → [5, 6, 7]
 print(
     "    A그룹 x:",
     sx[:3],
@@ -2535,6 +2758,11 @@ def count_label_clash(fig):
     #   · fig.axes 는 그림 안의 모든 칸 목록 (컬러바 칸도 들어가!)
     #   · (칸 번호, 상자) 짝으로 담는 건 같은 칸끼리를 구별하려고야
     #   · append 의 괄호가 두 겹인 건 튜플 하나를 넣어서 그래
+    # ★자세한 설명: fig.canvas.draw() 는 그림을 실제로 한 번 그려서 글자마다 화면(픽셀) 위치가 정해지게 하고, 그 뒤 get_window_extent() 가 그 글자를 감싸는 네모(Bbox, 픽셀 단위)를 돌려줘.
+    #   fig.axes 는 이 도화지에 붙은 모든 Axes 의 리스트라 colorbar 칸도 들어가. ax.title 은 칸 제목 Text, ax.xaxis.label 은 x축 이름 Text 야
+    #   · draw 전에 위치를 재면 글자 배치가 반영 안 된 값이 나올 수 있어
+    #   · 제목이 비어 있어도 Text 객체는 있어서, 크기가 거의 0 인 네모가 담겨
+    #   예) type(plt.figure().axes).__name__  → 'list'
     fig.canvas.draw()  # 글자 자리를 실제로 계산하게 만듭니다
     boxes = []
     for n, ax in enumerate(fig.axes):
@@ -2547,6 +2775,11 @@ def count_label_clash(fig):
     #   · break 는 반복 자체를 끝내는 거라 달라~
     #   · overlaps 는 두 네모가 포개지면 True
     #   예) [n for n in range(5) if n != 2]  → [0, 1, 3, 4]
+    # ★자세한 설명: 두 겹 for 에서 b 를 a + 1 부터 돌려 상자 짝을 한 번씩만 보고, 같은 칸 번호면 continue 로 이번 바퀴의 남은 줄을 건너뛰어. Bbox.overlaps(다른 Bbox) 는 두 네모가 포개지면 True 를 돌려줘.
+    #   continue 는 안쪽 for 의 다음 b 로 넘어갈 뿐, 바깥 for 에는 영향을 안 줘
+    #   · 여기서 break 를 썼다면 안쪽 for 가 통째로 끝나서 남은 짝을 하나도 안 봤을 거야
+    #   · 상자가 n 개면 비교 횟수는 n × (n - 1) ÷ 2 번이야
+    #   예) [(a, b) for a in range(3) for b in range(a + 1, 3)]  → [(0, 1), (0, 2), (1, 2)]
     for a in range(len(boxes)):
         for b in range(a + 1, len(boxes)):
             if boxes[a][0] == boxes[b][0]:
@@ -2618,6 +2851,12 @@ print("    칸끼리 글자가 겹친 쌍:", clash_after, "쌍")
 #   · os.path.exists 로 진짜 생겼는지 확인!
 #   · 같은 이름이 있으면 말없이 덮어써. 조심~
 #   · savefig 는 show 보다 먼저!
+# ★자세한 설명: fig.savefig(경로, dpi=120) 은 plt.savefig 와 달리 '현재 도화지'가 아니라 fig 라는 바로 그 도화지를 저장해서, 다른 그림이 열려 있어도 헷갈리지 않아. 픽셀 크기는 figsize(인치) × dpi 야.
+#   os.path.exists(fname) 는 저장이 끝난 뒤 그 경로에 파일이 실제로 있으면 True 를 돌려줘
+#   · dpi 를 안 주면 도화지 dpi(기본 100)로 저장돼
+#   · 그림 둘레 빈 여백을 잘라 내려면 bbox_inches="tight"
+#   · 경로에 없는 폴더가 끼어 있으면 FileNotFoundError
+#   예) plt.figure(figsize=(2, 1), dpi=120).canvas.get_width_height()  → (240, 120)
 fname = os.path.join(OUT, "15_리포트_예시.png")
 fig.savefig(fname, dpi=120)
 print(
@@ -2817,6 +3056,11 @@ print("    ③ 네 칸이 말하는 것을 숫자로 확인")
 #   · True 는 1 이라서 sum() 하면 개수가 돼 히히
 #   · 파이썬의 or 를 쓰면 에러가 나!
 #   예) int(((pd.Series([1, 5, 9]) < 2) | (pd.Series([1, 5, 9]) > 8)).sum())  → 2
+# ★자세한 설명: (temp < 855.3) | (temp > 866) 은 자리마다 '또는'을 한 bool Series 이고, .sum() 은 True 를 1 로 세어 np.int64 를 돌려줘서 int() 로 바꿨어. 같은 조건을 df[...] 에 넣으면 그 줄들만 남은 표가 나와.
+#   temp 는 df 에서 꺼낸 Series 라 인덱스가 df 와 같아서, temp 로 만든 조건으로 df 를 걸러도 줄이 딱 맞아
+#   · 비율이 필요하면 .sum() 대신 .mean() 을 써. True 비율이 바로 나와
+#   · 파이썬 or 를 쓰면 ValueError (The truth value of a Series is ambiguous)
+#   예) float((pd.Series([1, 5, 9]) > 4).mean().round(3))  → 0.667
 print(
     "       1번 칸: 기준선 바깥의 줄 수 =",
     int(((temp < 855.3) | (temp > 866)).sum()),
@@ -2833,6 +3077,11 @@ print(
 #   · 괄호가 여러 겹이니까 안쪽부터 읽어~
 #   · 필터 → 열 → quantile → float → round 순서야
 #   예) {k: (k * 1, k * 3) for k in [1, 2]}  → {1: (1, 3), 2: (2, 6)}
+# ★자세한 설명: 딕셔너리 컴프리헨션의 값 자리에 (Q1, Q3) 튜플을 넣어서 {라인: (아래, 위)} 모양 dict 를 만들어. 괄호 안에서는 줄을 바꿔도 파이썬이 한 식으로 이어 읽어.
+#   라인마다 같은 필터를 두 번 해서 조금 낭비지만, quantile([0.25, 0.75]) 로 한 번에 받을 수도 있어
+#   · 튜플은 값을 바꿀 수 없어서 (아래, 위) 짝이 섞일 걱정이 없어
+#   · 같은 결과를 df.groupby("라인")["제어출력"].quantile([0.25, 0.75]).unstack() 로 표 모양으로 얻을 수도 있어
+#   예) tuple(pd.Series([10, 20, 30, 40]).quantile([0.25, 0.75]).tolist())  → (17.5, 32.5)
 print(
     "       3번 칸: 라인별 제어출력 네모 위아래 =",
     {
@@ -2961,6 +3210,11 @@ print(
 #   · 없으면 ModuleNotFoundError → except 로 가서 HAS_SNS = False
 #   · 나중에 if HAS_SNS: 로 섹션을 통째로 건너뛸 수 있어
 #   · 설치는 파이썬 코드가 아니라 터미널에서 pip 로 해!
+# ★자세한 설명: import 는 모듈을 못 찾으면 ImportError 의 자식인 ModuleNotFoundError 를 던지고, except 가 그걸 잡아 HAS_SNS 를 False 로 정해. 찾으면 try 안이 끝까지 실행돼 True 가 돼.
+#   try 안의 import 도 성공하면 보통 import 와 똑같이 sns 라는 이름이 생겨서 아래에서 쓸 수 있어
+#   · except ImportError 로 쓰면 모듈 안쪽의 다른 import 가 깨진 경우까지 함께 잡혀
+#   · python -m pip 처럼 '실행할 그 파이썬'으로 pip 를 부르면 엉뚱한 파이썬에 깔리는 실수를 줄여. 윈도우에선 py -m pip
+#   예) issubclass(ModuleNotFoundError, ImportError)  → True
 try:
     import seaborn as sns
 
@@ -3008,6 +3262,11 @@ if HAS_SNS:
     #   · 돌려받은 ax 는 그려진 칸. patches = 막대들, lines = 선들
     #   · 열 이름은 표에 적힌 글자 그대로 써야 해
     #   · 밴드폭은 따로 안 정하면 seaborn 이 골라
+    # ★자세한 설명: sns.histplot(data=표, x="열 이름") 은 표에서 그 열을 꺼내 현재 칸에 히스토그램을 그리고, 그린 그 Axes 를 돌려줘. kde=True 면 KDE 곡선을 계산해 같은 칸에 Line2D 로 얹어.
+    #   그래서 ax.patches 는 막대(Rectangle) 목록, ax.lines[0] 은 KDE 곡선이고, get_xdata()/get_ydata() 로 곡선 좌표 배열을 꺼낼 수 있어
+    #   · KDE 곡선은 막대 높이(개수)에 맞게 크기를 키워서 그려. 밀도 값 그대로가 아니야
+    #   · 밴드폭은 자동으로 정해지고, kde_kws={"bw_adjust": 0.5} 처럼 배율로 조정해
+    #   · 표에 없는 열 이름을 x 에 주면 ValueError
     ax = sns.histplot(data=df, x="소입로온도", bins=17, kde=True)
     print("    막대 개수:", len(ax.patches), "/ 얹힌 곡선 개수:", len(ax.lines))
     kx = ax.lines[0].get_xdata()
@@ -3084,6 +3343,13 @@ if HAS_SNS:
     #   · fmt=".2f" = 소수 둘째 자리 모양
     #   · cmap, vmin, vmax 는 [12] 번과 같은 뜻이야
     #   · ax.texts 에서 적힌 글자들을 다시 확인할 수 있어
+    # ★자세한 설명: sns.heatmap(표) 는 칸을 색으로 칠하고 컬러바를 붙인 뒤 그 Axes 를 돌려줘. DataFrame 을 주면 줄·열 이름표가 눈금 글자로 자동으로 붙어.
+    #   annot=True 면 칸마다 값을 fmt 형식(기본 ".2g")으로 바꾼 Text 를 얹고, 그 글자들이 ax.texts 에 모여
+    #   · 기본 ".2g" 는 유효숫자 2개라 12.3 이 '12' 처럼 보여서, 소수 자리를 맞추려면 ".2f" 를 줘
+    #   · imshow 와 달리 칸 가운데가 0.5, 1.5 … 자리라서, 직접 text 를 얹을 땐 0.5 를 더해야 해
+    #   · 칸이 아주 많으면 annot 글자가 겹치니 큰 표에선 끄는 게 나아
+    #   예) format(12.3, ".2g")  → '12'
+    #   예) format(0.736, ".2g")  → '0.74'
     ax = sns.heatmap(cm, annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1)
     print(
         "    칸에 적힌 숫자 글자 개수:", len(ax.texts), "(5 x 5 = 25 와 같아야 합니다)"
@@ -3212,6 +3478,11 @@ print("[18] 정리")
 #   · 여는 따옴표만 쓰고 안 닫으면 SyntaxError
 #   · 여기까지 온 너, 진짜 수고했어~ 히히
 #   예) "a\nb".split("\n")  → ['a', 'b']
+# ★자세한 설명: """ 로 연 문자열은 닫는 """ 까지의 줄바꿈과 공백을 전부 담은 str 하나라서, print 하면 쓴 모양 그대로 찍혀. 여는 따옴표 바로 뒤에서 줄을 바꿨으니 맨 앞에 빈 줄이 하나 생겨.
+#   안에 적힌 plt.hist(...) 같은 글은 코드가 아니라 글자라서 실행도, 문법 검사도 안 돼
+#   · 함수 첫 줄에 놓인 """…""" 는 그 함수의 설명서(docstring)가 되고 help() 로 볼 수 있어 (이 파일의 count_label_clash 처럼)
+#   · 들여쓴 자리에 쓰면 들여쓰기 공백도 글자에 들어가. 빼고 싶으면 textwrap.dedent
+#   예) """x""" == "x"  → True
 print("""
   오늘 새로 배운 명령 - 여덟 개입니다
     plt.hist(값, bins=17, density=True)   분포. bins 가 결론을 바꿉니다

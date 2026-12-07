@@ -93,6 +93,11 @@
 #   as 뒤에는 별명을 적어. numpy 는 np, pandas 는 pd 라고 부를게 ㅎㅎ
 #   · pd.어쩌고 라고 쓰면 'pandas 상자 안의 어쩌고' 라는 뜻이야
 #   예) pd.Series([1, 2, 3]).sum()  → 6
+# ★자세한 설명: import 는 모듈을 한 번 실행해 메모리에 올리고 이름(os, np, pd)에 묶어 둬. 이 파일은 pandas 3.x 기준으로 동작을 설명해
+#   pandas 는 안에서 numpy 배열을 써서 표를 저장하기 때문에, pandas 를 쓰면 numpy 도 같이 설치돼 있어
+#   · 버전은 pd.__version__ 으로 확인해. pandas 2 와 3 은 글자 열 dtype(object ↔ str) 같은 기본 동작이 달라서, 인터넷 예제와 출력이 다르면 버전부터 봐
+#   · import 순서(기본 → 외부)는 실행 결과와는 상관없는 읽기 편의용 관례야
+#   예) type(pd.__version__).__name__  → 'str'
 import os  # 파일 경로를 다루는 파이썬 기본 모듈
 import numpy as np  # 02·03 파일에서 쓴 도구. 여기서는 [0]·[2-1]·11-2번에만 씁니다
 import pandas as pd  # 표를 다루는 라이브러리. 보통 pd 라고 줄여 씁니다
@@ -108,6 +113,11 @@ import pandas as pd  # 표를 다루는 라이브러리. 보통 pd 라고 줄여
 #   · precision=2 는 소수 둘째 자리까지 보여 주기
 #   · suppress=True 는 1e-05 같은 지수 표기를 되도록 안 쓰기
 #   · 값 자체는 안 바뀌어. 화면에 입는 옷만 바꾸는 거야 히히
+# ★자세한 설명: np.set_printoptions 는 NumPy 의 전역 출력 설정을 바꾸고 None 을 돌려줘. 이후 모든 배열 출력에 적용돼
+#   precision 은 소수 몇 자리까지 '보여 줄지'(기본 8), suppress 는 아주 작은 값을 지수 대신 0. 처럼 고정 소수점으로 찍을지야
+#   · 배열 값 자체는 그대로라서 계산 결과는 안 바뀌어. 저장할 때 자르고 싶으면 np.round 를 써
+#   · pandas 표는 pd.set_option("display.precision", 2) 처럼 pandas 쪽 설정을 따로 써야 해
+#   예) np.array2string(np.array([3.14159]), precision=2)  → '[3.14]'
 np.set_printoptions(precision=2, suppress=True)
 # 02·03 파일에서 쓴 NumPy 출력 설정입니다(배열을 소수 둘째 자리까지 보이게).
 # 주의: NumPy 배열에만 걸리고 Pandas 표에는 영향이 없습니다.
@@ -130,6 +140,11 @@ def dp(name):
     #   괄호 안 후보를 c 에 하나씩 넣고, 진짜 있으면 return c 로 바로 끝내.
     #   · os.path.join = 폴더와 파일 이름을 알맞은 구분 기호로 이어 붙이기
     #   · for 가 다 돌 때까지 못 찾으면 맨 아래 return 이 실행돼
+    # ★자세한 설명: 튜플에 든 후보 경로(str) 3개를 차례로 c 에 넣고, os.path.exists(c) 가 True 인 첫 경로를 return 해서 함수가 바로 끝나
+    #   앞 후보가 우선이라, '현재 터미널 폴더의 data' 가 '이 파일 옆 data' 보다 먼저 쓰여
+    #   · exists 는 폴더여도 True 야. 같은 이름의 폴더가 있으면 그걸 파일로 착각할 수 있으니 엄밀히는 os.path.isfile 이 더 정확해
+    #   · 윈도우는 경로 대소문자를 구분하지 않지만 리눅스는 구분해서, 다른 컴퓨터에서 못 찾을 수 있어
+    #   예) os.path.isfile(".")  → False
     for c in (
         os.path.join("data", name),
         os.path.join(here, "data", name),
@@ -144,6 +159,11 @@ def dp(name):
 #   긴 파일 이름을 매번 안 치고 COMP, SMALL 처럼 짧게 부르려는 거야~
 #   · 대문자 이름은 '중간에 안 바꿀 값' 이라는 약속이야 (파이썬이 막아 주진 않아)
 #   · 여기선 경로 글자만 만든 거고, 파일은 아직 안 읽었어!
+# ★자세한 설명: 경로 찾기 함수를 네 번 불러서 돌려받은 경로 글자(str)를 각각 COMP·SMALL·DIGI·SEMI 에 담아. 이 시점엔 파일을 열지 않아
+#   대문자 이름은 PEP 8 의 '상수' 관례일 뿐, 파이썬이 재대입을 막아 주지는 않아
+#   · 경로 찾기 함수가 파일을 못 찾았으면 여기서 에러가 안 나고, 나중에 read_csv 할 때 FileNotFoundError 가 나. 에러가 난 줄과 원인 줄이 다를 수 있어
+#   · 경로를 직접 쓸 땐 r"..." 이나 / 를 써. 윈도우 \ 가 \n(줄바꿈) 같은 이스케이프로 읽혀서 글자 수까지 바뀌거든
+#   예) len("C:\new")  → 5
 COMP = dp("12_metro_compressor.csv")  # 200행 7열 · 빈 칸 1개 · 주 데이터
 SMALL = dp("12_metro_small.csv")  # 30행 7열 · 빈 칸 1개 · 눈으로 보는 작은 표
 DIGI = dp("12_metro_digital.csv")  # 120행 4열 · 빈 칸 0개 · 0/1 신호
@@ -158,6 +178,11 @@ OUT_SHOW = "outputs/04_Pandas"
 # ★쉬운 설명: 결과를 저장할 폴더를 만들어 두는 줄이야.
 #   os.makedirs 는 중간 폴더(outputs)가 없으면 그것까지 같이 만들어 줘~
 #   · exist_ok=True = "이미 있어도 화내지 마" ㅎㅎ
+# ★자세한 설명: os.makedirs(OUT, exist_ok=True) 는 OUT 경로의 폴더를 위에서부터 차례로 만들고 None 을 돌려줘. 이미 있으면 아무 일도 안 해
+#   OUT 은 __file__ 기준 절대경로라서, 터미널이 어느 폴더에 있든 늘 이 파일 옆 outputs/04_Pandas 에 만들어져
+#   · 같은 이름의 '파일'이 이미 있으면 exist_ok 여도 FileExistsError
+#   · 권한이 없는 곳(예: C:\Program Files)에 만들면 PermissionError
+#   예) os.path.isabs(os.path.abspath("x"))  → True
 os.makedirs(
     OUT, exist_ok=True
 )  # exist_ok=True 가 없으면 두 번째 실행부터 FileExistsError 가 납니다
@@ -177,6 +202,11 @@ print("[0] 03단원 방법으로 오늘 파일을 열면")
 #   점(.)으로 이어진 건 왼쪽부터 차례로 읽으면 돼~
 #   · open(...) = 파일 열기, readline() = 한 줄 읽기, strip() = 앞뒤 공백·줄바꿈 떼기
 #   예) "가,나,다\n".strip().split(",")  → ['가', '나', '다']
+# ★자세한 설명: open(...).readline() 은 줄바꿈까지 포함한 첫 줄(str)을 주고, .strip() 이 앞뒤 공백·\n 을 뗀 새 str 을 돌려줘
+#   encoding="utf-8-sig" 라서 BOM 이 있으면 떼고 읽어. len(first.split(",")) 는 쉼표로 자른 조각 수 = 열 수야
+#   · with 없이 연 파일은 자동으로 닫히길 기다리는 거라, 반복문 안에서 이렇게 많이 열면 '파일이 열려 있음' 문제가 생길 수 있어
+#   · 칸 안에 쉼표가 들어간 csv(따옴표로 감싼 칸)는 split(",") 로 세면 열 수가 틀려
+#   예) len("a,b,c".split(","))  → 3
 first = open(COMP, encoding="utf-8-sig").readline().strip()
 print("    파일 첫 줄:", first)
 print("    쉼표로 끊은 칸 수:", len(first.split(",")))
@@ -189,6 +219,11 @@ print("    쉼표로 끊은 칸 수:", len(first.split(",")))
 #   · delimiter="," = 쉼표에서 칸 나누기
 #   · skip_header=1 = 맨 윗줄(열 이름)은 건너뛰기
 #   · nan = "숫자가 아니야" 라는 빈칸 표시. 0 이랑은 달라~
+# ★자세한 설명: genfromtxt 는 모든 칸을 float 로 바꾸려 해서, 날짜·'가동' 같은 글자 칸은 변환 실패로 nan 이 돼. 결과는 (200, 7) float64 배열이야
+#   글자 정보가 그냥 사라져도 에러가 안 나서, 열마다 원래 무엇이었는지 따로 확인해야 해
+#   · dtype=None 을 주면 열마다 자료형을 추측한 '구조화 배열'을 돌려주지만 다루기 번거로워. 이런 표는 pandas.read_csv 가 맞는 도구야
+#   · grid[:2] 는 앞 2행을 담은 뷰야
+#   예) np.genfromtxt(["가,1"], delimiter=",").tolist()  → [nan, 1.0]
 grid = np.genfromtxt(COMP, delimiter=",", skip_header=1, encoding="utf-8-sig")
 print("    genfromtxt shape:", grid.shape, "/ dtype", grid.dtype)
 print("    앞 2줄")
@@ -197,6 +232,12 @@ print(grid[:2])
 #   np.isnan 은 칸마다 True/False 를 주고, sum 은 True 를 1로 쳐서 더해 히히
 #   · sum() = 전부 합치기, sum(axis=0) = 세로 방향으로 더해 열마다 하나씩
 #   예) int(np.isnan(np.array([1.0, np.nan, np.nan])).sum())  → 2
+# ★자세한 설명: np.isnan(grid) 는 (200, 7) bool 배열을 만들고, .sum() 은 전체 True 개수(np.int64), .sum(axis=0) 은 열별 개수 (7,) 배열을 돌려줘
+#   grid[:, [0, 6]] 은 번호 목록으로 0·6번 열만 고른 '복사본' (200, 2) 이고, grid[:, 1:6] 은 1~5번 열의 '뷰'야
+#   · int(...) 는 np.int64 를 파이썬 int 로 바꿔서 출력을 깔끔하게 해. NumPy 2 에서는 안 바꾸면 np.int64(…) 처럼 보일 때가 있어
+#   · 목록 인덱싱 [0, 6] 과 슬라이스 0:6 은 완전히 달라. 앞은 두 열, 뒤는 여섯 열이야
+#   예) np.zeros((2, 7))[:, [0, 6]].shape  → (2, 2)
+#   예) repr(np.int64(3))  → 'np.int64(3)'
 print("    nan 개수:", int(np.isnan(grid).sum()), "/ 열별", np.isnan(grid).sum(axis=0))
 print(
     "    글자 열에서 온 nan:",
@@ -224,6 +265,12 @@ print(
 #   grid[:, 4] 는 '모든 줄의 4번 칸'. 번호는 0부터 세!
 #   · "%.4f" % 값 = 값을 소수 넷째 자리까지 글자로 만들기
 #   예) float(np.nanmean(np.array([2.0, np.nan, 4.0])))  → 3.0
+# ★자세한 설명: np.nanmean 은 nan 을 빼고 남은 값의 합 ÷ 남은 개수를 float 로 돌려줘. 그냥 .mean() 은 nan 이 하나라도 있으면 nan 이야
+#   "%.4f" % 값 은 소수 넷째 자리로 반올림한 '보여주기용 글자'를 만들 뿐, 값은 안 바뀌어
+#   · pandas 의 .mean() 은 반대로 기본이 nan 을 건너뛰어(skipna=True). 같은 '평균'인데 NumPy 와 기본 동작이 달라
+#   · nan 개수가 많으면 평균이 소수 값으로만 계산되니, 몇 개로 나눴는지도 같이 보고해 줘
+#   예) float(pd.Series([2.0, np.nan, 4.0]).mean())  → 3.0
+#   예) float(np.array([2.0, np.nan, 4.0]).mean())  → nan
 print("    np.nanmean(grid[:, 4]) : %.4f" % np.nanmean(grid[:, 4]))
 print("    그냥 mean 하면         :", grid[:, 4].mean())
 
@@ -280,6 +327,11 @@ print("[1] 같은 파일을 pd.read_csv 로")
 #   첫 줄은 열 이름이 되고, 글자 칸은 글자 그대로 남아. 착하지? ㅎㅎ
 #   · 괄호 안의 encoding= 처럼 '이름=값' 으로 주는 설정을 키워드 인자라고 해
 #   · pd.read.csv 처럼 점으로 쓰면 에러! 밑줄 read_csv 야
+# ★자세한 설명: pd.read_csv 는 파일을 읽어 열마다 자료형을 추측(숫자면 int64/float64, 글자면 str)한 DataFrame 을 돌려줘. 첫 줄은 기본(header=0)으로 열 이름이 돼
+#   빈 칸은 NaN 으로 채우고, 숫자 열에 빈 칸이 있으면 int 대신 float64 가 돼 (NaN 이 소수라서)
+#   · 파일이 없으면 FileNotFoundError, 인코딩이 안 맞으면 UnicodeDecodeError. 한글 csv 가 엑셀(cp949)로 저장됐으면 encoding="cp949" 를 써
+#   · 열 수가 줄마다 다르면 ParserError (Error tokenizing data) 가 나
+#   예) pd.read_csv(__import__("io").StringIO("a,b\n1,\n3,4"))["b"].dtype.name  → 'float64'
 df = pd.read_csv(COMP, encoding="utf-8-sig")
 # 이 한 줄을 왼쪽부터 읽으면
 #   pd.read_csv(...)      "이 CSV 파일을 읽어서 표로 만들어 줘"
@@ -296,6 +348,11 @@ print("    앞 3줄")
 #   숫자를 안 넣으면 5줄이야. 원본 표는 그대로고~
 #   · 괄호를 빼고 df.head 라고만 쓰면 표 대신 낯선 설명이 찍혀
 #   예) pd.DataFrame({"a": [1, 2, 3, 4]}).head(2)["a"].tolist()  → [1, 2]
+# ★자세한 설명: head(n) 은 위에서 n 줄을 담은 새 DataFrame 을 돌려줘 (기본 n=5). 원래 줄 번호(index)를 그대로 달고 나와
+#   df["오일온도"] 는 열 이름으로 Series 를 꺼내고, .mean() 은 NaN 을 빼고(skipna=True) 평균 낸 float 를 돌려줘
+#   · 없는 열 이름이면 KeyError. 열 이름 앞뒤 공백·BOM 때문에 이름이 안 맞는 경우가 흔해
+#   · head(-3) 처럼 음수를 주면 '뒤에서 3줄 빼고 전부'가 돼
+#   예) pd.Series([1, 2, 3, 4]).head(-1).tolist()  → [1, 2, 3]
 print(df.head(3))
 print("    오일온도 평균: %.4f" % df["오일온도"].mean())
 print("    가동상태는 글자 그대로 남았나:", df["가동상태"].head(2).tolist())
@@ -366,6 +423,11 @@ print("[2] 표 전체는 DataFrame, 열 하나는 Series")
 #   · shape = (줄 수, 칸 수), ndim = 차원 수(표는 2, 열 하나는 1)
 #   예) pd.DataFrame({"a": [1, 2], "b": [3, 4], "c": [5, 6]}).shape  → (2, 3)
 #   예) pd.Series([1, 2, 3]).ndim  → 1
+# ★자세한 설명: DataFrame 은 2차원(ndim 2), 그 열 하나인 Series 는 1차원(ndim 1)이야. shape 은 각각 (행, 열), (행,) 튜플이야
+#   df["오일온도"] 로 꺼낸 Series 는 df 와 같은 index 를 공유해서, 나중에 다른 열과 줄 맞춰 계산할 수 있어
+#   · pandas 3 은 Copy-on-Write 가 기본이라, oil 을 고쳐도 df 는 안 바뀌어. df 를 고치려면 df.loc[...] = 값 처럼 df 에 직접 써야 해
+#   · shape 은 속성이라 괄호를 붙이면 TypeError ('tuple' object is not callable)
+#   예) pd.DataFrame({"a": [1, 2]})["a"].shape  → (2,)
 print("    df      종류:", type(df).__name__, "/ shape", df.shape, "/ ndim", df.ndim)
 oil = df["오일온도"]
 print(
@@ -380,6 +442,11 @@ print(
 #   · index[:5] = 이름표 앞에서 5개 (슬라이싱)
 #   예) pd.Series([7, 8, 9], name="온도").name  → '온도'
 #   예) pd.Series([7, 8, 9]).index[:2].tolist()  → [0, 1]
+# ★자세한 설명: Series 는 값 배열 + index(줄 이름표) + name(열 이름) 세 가지로 이뤄져 있어. oil.name 은 str, oil.index 는 RangeIndex 객체야
+#   read_csv 가 따로 지정 안 하면 index 는 0부터 1씩 느는 RangeIndex 가 돼. index[:5] 는 그 앞 5개를 담은 새 Index 야
+#   · 계산할 때 pandas 는 '위치'가 아니라 'index 이름표'끼리 짝을 맞춰. 그래서 index 가 다른 두 Series 를 더하면 NaN 이 생길 수 있어
+#   · .tolist() 는 Index 를 파이썬 list 로 바꿔 짧게 찍히게 해
+#   예) (pd.Series([1, 2], index=[0, 1]) + pd.Series([10, 20], index=[1, 2])).tolist()  → [nan, 12.0, nan]
 print("    오일온도 앞 3개")
 print(oil.head(3))
 print("    이름(name)   :", oil.name)
@@ -457,6 +524,12 @@ print("[3] 대괄호 한 겹과 두 겹")
 #   · df["오일온도"] 는 Series, df[["오일온도"]] 는 DataFrame
 #   예) pd.DataFrame({"a": [1, 2, 3]})["a"].shape  → (3,)
 #   예) pd.DataFrame({"a": [1, 2, 3]})[["a"]].shape  → (3, 1)
+# ★자세한 설명: df[이름] 처럼 글자 하나를 주면 Series, df[[이름]] 처럼 '리스트'를 주면 그 열들만 담은 DataFrame 을 돌려줘
+#   리스트 안의 순서대로 열이 나오니까 df[["b", "a"]] 처럼 열 순서를 바꿀 때도 써
+#   · 리스트 안에 없는 이름이 하나라도 있으면 KeyError (not in index)
+#   · Series 는 .to_frame() 으로 한 열짜리 DataFrame 으로 바꿀 수도 있어
+#   예) pd.DataFrame({"a": [1], "b": [2]})[["b", "a"]].columns.tolist()  → ['b', 'a']
+#   예) pd.Series([1, 2], name="a").to_frame().shape  → (2, 1)
 oil1 = df[["오일온도"]]
 print(
     "    df['오일온도']   ->",
@@ -557,6 +630,11 @@ print("    열 이름 하나를 repr 로")
 #   열 이름이 하나의 긴 글자로 뭉친 걸 눈으로 확인하는 거야~
 #   · columns[0] = 첫 번째 열 이름 (0번부터!)
 #   예) repr("a;b")  → "'a;b'"
+# ★자세한 설명: semi.columns 는 열 이름을 담은 Index 이고 [0] 은 첫 이름(str), to_numpy() 는 표 값을 NumPy 배열로 바꿔 [0, 0] 으로 첫 칸을 꺼내
+#   세미콜론 파일을 쉼표로 읽으면 한 줄 전체가 칸 하나로 들어가서, 열 이름도 '측정시각;압축압력;...' 같은 긴 글자 하나가 돼
+#   · repr 은 따옴표·이스케이프까지 보여서 공백·탭·BOM 같은 숨은 글자를 확인할 때 좋아
+#   · semi.columns.tolist() 로 전체 이름 목록을 리스트로 볼 수도 있어
+#   예) pd.read_csv(__import__("io").StringIO("a;b\n1;2")).columns.tolist()  → ['a;b']
 print("     ", repr(semi.columns[0]))
 print("    첫 줄 첫 칸을 repr 로")
 print("     ", repr(semi.to_numpy()[0, 0]))
@@ -570,6 +648,12 @@ print("     ", repr(semi.to_numpy()[0, 0]))
 #   없는 열을 일부러 불러 보고, 에러 내용만 찍은 뒤 계속 가는 거지 히히
 #   · as e = 잡은 에러를 e 라는 이름으로 받기
 #   · type(e).__name__ = 에러 종류 이름 (여기선 KeyError)
+# ★자세한 설명: semi["압축압력"] 은 그 이름의 열이 없어서 KeyError 를 던지고, except KeyError as e 가 받아 e 에 담아. 다른 종류의 에러는 그대로 위로 올라가
+#   KeyError 를 print 하면 메시지가 '압축압력' 처럼 따옴표에 싸여 나와. KeyError 는 str(e) 가 repr(키) 라서 그래
+#   · 있는지 미리 확인하려면 "압축압력" in semi.columns 로 True/False 를 봐
+#   · 없을 때 기본값을 받고 싶으면 semi.get("압축압력") 을 쓰면 None 이 돌아와
+#   예) str(KeyError("압축압력"))  → "'압축압력'"
+#   예) pd.DataFrame({"a": [1]}).get("b") is None  → True
 try:
     semi["압축압력"]
 except KeyError as e:
@@ -587,6 +671,11 @@ print("[4-1] sep=';' 를 주면")
 #   이걸 주면 1칸으로 뭉쳤던 표가 7칸으로 돌아와!
 #   · sep 을 안 주면 쉼표가 기본값이야
 #   예) "a;b;c".split(";")  → ['a', 'b', 'c']
+# ★자세한 설명: sep=";" 는 read_csv 에 칸을 나눌 구분 글자를 알려 줘. 기본값은 "," 이고 delimiter 는 sep 의 다른 이름이야
+#   쉼표 파일에 sep=";" 를 주면 반대로 한 줄 전체가 칸 하나가 돼서 shape 이 (200, 1) 처럼 나와
+#   · 탭 구분 파일은 sep="\t" 를 써
+#   · sep=None, engine="python" 을 주면 구분자를 추측해 주지만, 느리고 틀릴 수 있어서 알면 직접 적는 게 좋아
+#   예) pd.read_csv(__import__("io").StringIO("a;b\n1;2"), sep=";").shape  → (1, 2)
 semi7 = pd.read_csv(SEMI, encoding="utf-8-sig", sep=";")
 print("    sep=';' shape:", semi7.shape)
 print("    열 이름:", list(semi7.columns))
@@ -599,6 +688,12 @@ print(
 #   · 값뿐 아니라 모양과 열의 자료형도 같아야 True
 #   예) pd.Series([1, 2]).equals(pd.Series([1, 2]))  → True
 #   예) pd.Series([1, 2]).equals(pd.Series([1.0, 2.0]))  → False
+# ★자세한 설명: a.equals(b) 는 모양·열 이름·index·dtype·값이 모두 같을 때만 파이썬 bool True 를 돌려줘. 같은 자리 NaN 끼리는 같다고 봐
+#   == 는 칸마다 비교한 bool 표를 돌려주고, NaN == NaN 은 False 라서 '전부 같나' 확인에는 equals 가 맞아
+#   · 값이 같아도 int64 와 float64 처럼 dtype 이 다르면 False. 그럴 땐 pd.testing.assert_frame_equal(a, b, check_dtype=False) 로 확인해
+#   · 열 순서가 다르면 False 야
+#   예) pd.Series([1.0, np.nan]).equals(pd.Series([1.0, np.nan]))  → True
+#   예) (pd.Series([np.nan]) == pd.Series([np.nan])).tolist()  → [False]
 print("    쉼표로 읽은 df 와 값까지 같나:", semi7.equals(df))
 # 용어: sep = separator(구분자). "칸을 이 글자로 나눠라" 라는 read_csv 의 손잡이
 #       (괄호 안에 sep=";" 처럼 넣는 설정)입니다. 안 주면 쉼표가 기본값이고,
@@ -673,6 +768,11 @@ print("[5] header 손잡이 - 첫 줄을 이름으로 볼까 값으로 볼까")
 # ★쉬운 설명: header=None 은 "이 파일엔 제목 줄이 없어" 라는 말이야~
 #   그래서 진짜 제목 줄까지 데이터로 들어오고, 열 이름은 0,1,2... 가 돼!
 #   · None 은 파이썬의 '없음'. 따옴표를 붙여 "None" 이라 쓰면 안 돼
+# ★자세한 설명: header=None 이면 첫 줄도 데이터로 읽고, 열 이름은 0, 1, 2 … 정수(RangeIndex)로 붙여
+#   진짜 제목 줄(글자)이 데이터에 섞이니까, 숫자 열이어야 할 칸들도 글자 열(str)로 읽혀서 계산이 안 돼
+#   · header=None 은 열 이름 줄이 정말 없는 파일(센서 원시 로그 등)에 써. 그때 names= 로 이름을 같이 주면 좋아
+#   · "None" 처럼 따옴표를 붙이면 글자가 돼서 header 에 맞지 않는 값이라 에러가 나
+#   예) pd.read_csv(__import__("io").StringIO("a,b\n1,2"), header=None).shape  → (2, 2)
 raw = pd.read_csv(SMALL, encoding="utf-8-sig", header=None)
 print("    header=None shape:", raw.shape, " <- 30 이 아니라 31 입니다")
 print("    열 이름:", list(raw.columns))
@@ -689,6 +789,11 @@ print("[5-1] names= 로 열 이름을 갈아 끼우면")
 # ★쉬운 설명: names= 로 열 이름을 내 맘대로 갈아 끼우는 거야 히히
 #   header=0 을 같이 줘서 원래 제목 줄은 데이터에 안 섞이게 해!
 #   · 목록의 순서가 곧 열의 순서야. 이름 개수는 열 수(7)와 똑같이~
+# ★자세한 설명: names= 는 열 이름 목록을 직접 주고, header=0 은 '0번 줄이 원래 제목이니 그 줄은 데이터에서 빼고 이름은 names 로 바꿔' 라는 뜻이야
+#   header=0 없이 names 만 주면 원래 제목 줄이 데이터 첫 줄로 들어가 버려
+#   · names 개수가 열 수보다 적으면 남는 왼쪽 열들이 index 로 들어가는 등 의도와 다르게 읽혀. 개수를 꼭 맞춰 줘
+#   · 이미 읽은 표의 이름만 바꾸려면 df.rename(columns={...}) 나 df.columns = [...] 를 써
+#   예) pd.read_csv(__import__("io").StringIO("a,b\n1,2"), header=0, names=["x", "y"]).columns.tolist()  → ['x', 'y']
 named = pd.read_csv(
     SMALL,
     encoding="utf-8-sig",
@@ -770,6 +875,11 @@ print("[6] 필요한 것만, 필요한 만큼 - index_col · usecols · nrows")
 #   측정시각이 왼쪽 이름표 자리로 이사 가니까 열은 7개에서 6개가 돼!
 #   · 이사 간 뒤에 bytime["측정시각"] 으로 부르면 KeyError
 #   · 날짜를 보고 싶으면 bytime.index 로 불러
+# ★자세한 설명: index_col="측정시각" 은 그 열을 줄 이름표(index)로 옮겨서, 데이터 열에서는 빠지고 bytime.index 로만 보여. 그래서 열이 6개야
+#   bytime.index.name 은 '측정시각' 이 되고, bytime.loc["2020-..."] 처럼 이름표로 줄을 찾을 수 있어
+#   · 다시 열로 되돌리려면 bytime.reset_index() 를 써
+#   · index_col=0 처럼 번호로도 줄 수 있어. 이 경우 0번 열이 index 가 돼
+#   예) pd.read_csv(__import__("io").StringIO("t,v\nA,1"), index_col="t").loc["A", "v"].item()  → 1
 bytime = pd.read_csv(COMP, encoding="utf-8-sig", index_col="측정시각")
 print("    index_col 지정 shape:", bytime.shape, " <- 7 이 아니라 6 입니다")
 print("    인덱스 이름:", bytime.index.name)
@@ -782,6 +892,11 @@ print("[6-1] usecols 와 nrows")
 # ★쉬운 설명: usecols 는 필요한 열만 골라 읽기야~ 목록으로 이름을 줘!
 #   바로 아래의 nrows=5 는 "위에서 5줄만" 이야. 열은 usecols, 줄은 nrows!
 #   · 열 이름에 오타가 있으면 ValueError 가 나
+# ★자세한 설명: usecols 는 읽을 열 이름(또는 번호) 목록을 받아 그 열만 메모리에 올리고, nrows 는 위에서부터 읽을 데이터 줄 수야. 둘 다 큰 파일을 빠르게 볼 때 유용해
+#   usecols 는 결과 열 순서를 '목록 순서'가 아니라 '파일 순서'로 둬. 순서를 바꾸려면 읽은 뒤 df[[...]] 로 다시 골라
+#   · 목록에 없는 이름이 있으면 ValueError (Usecols do not match columns)
+#   · nrows 는 제목 줄을 빼고 센 데이터 줄 수야
+#   예) pd.read_csv(__import__("io").StringIO("a,b\n1,2"), usecols=["b", "a"]).columns.tolist()  → ['a', 'b']
 picked = pd.read_csv(
     COMP, encoding="utf-8-sig", usecols=["측정시각", "오일온도", "가동상태"]
 )
@@ -860,12 +975,22 @@ print("[7] na_values 와 dtype - 읽는 순간에 정하는 두 가지")
 #   {"가동상태": ["정지"]} 는 가동상태 열의 '정지' 만 빈칸으로 바꾸라는 뜻!
 #   · { 열이름: [값 목록] } 모양의 사전(dict)이야
 #   · 원본 파일은 그대로고, 읽어 온 표에서만 빈칸이 돼 ㅎㅎ
+# ★자세한 설명: na_values 는 '이 글자도 결측(NaN)으로 읽어' 라는 목록이야. dict 로 주면 열마다 따로, 리스트로 주면 모든 열에 적용돼
+#   기본으로도 "", "NA", "NaN", "null" 같은 글자는 NaN 으로 읽혀. na_values 는 거기에 '추가'하는 거야
+#   · "정지" 가 NaN 이 되면 isna() 로 셀 수 있지만, 원래 뜻(정지 상태)은 사라져. 분석 목적에 맞을 때만 써
+#   · 기본 목록을 끄려면 keep_default_na=False 를 줘
+#   예) pd.read_csv(__import__("io").StringIO("a\nNA\n1")).isna().sum().item()  → 1
 stopped = pd.read_csv(SMALL, encoding="utf-8-sig", na_values={"가동상태": ["정지"]})
 print("    na_values 로 '정지' 를 빈 칸 처리한 뒤 열별 빈 칸")
 # ★쉬운 설명: 빈칸 세기 단짝 isna().sum() 이야! 꼭 친해지자~
 #   isna 가 칸마다 True/False 를 만들고, sum 이 True 를 세어 줘.
 #   · sum() 한 번 = 열마다 개수, sum() 두 번 = 표 전체 개수
 #   예) int(pd.Series([1, None, None]).isna().sum())  → 2
+# ★자세한 설명: isna() 는 같은 모양의 bool 표를 만들고, .sum() 은 열마다 True 개수를 담은 Series, .sum().sum() 은 그걸 다시 더한 숫자 하나야
+#   .to_string() 은 Series 를 줄임(...) 없이 전부 글자로 만들어서 print 에 넣어
+#   · isnull() 은 isna() 와 같은 함수야. 반대로 값이 있는지는 notna()
+#   · 빈 글자 "" 이나 공백 " " 은 NaN 이 아니라서 isna() 에 안 잡혀 (read_csv 는 빈 칸을 NaN 으로 바꿔 주지만, 공백 한 칸은 글자로 남아)
+#   예) int(pd.Series(["", None]).isna().sum())  → 1
 print(stopped.isna().sum().to_string())
 print("    na_values 뒤 표 전체 빈 칸:", int(stopped.isna().sum().sum()), "개")
 print(
@@ -890,6 +1015,12 @@ print("[7-1] dtype 으로 숫자 열을 글자로 읽으면")
 #   · 글자끼리 + 하면 더하기가 아니라 이어 붙이기야
 #   예) "9.3" + "8.55"  → '9.38.55'
 #   예) float("9.3") + 1  → 10.3
+# ★자세한 설명: dtype={"압축압력": "str"} 은 그 열을 숫자로 추측하지 말고 글자(str)로 읽으라는 지시야. 나머지 열은 원래대로 추측해
+#   글자 열에 .mean() 을 하면 숫자로 더할 수 없어서 TypeError 가 나
+#   · 글자로 읽힌 숫자를 되돌리려면 pd.to_numeric(열) 이나 astype(float) 를 써. 숫자로 못 바꾸는 글자가 있으면 ValueError, errors="coerce" 를 주면 그 칸만 NaN
+#   · 사번·우편번호처럼 앞의 0 을 지켜야 하는 값은 일부러 str 로 읽어
+#   예) pd.to_numeric(pd.Series(["1", "x"]), errors="coerce").tolist()  → [1.0, nan]
+#   예) pd.read_csv(__import__("io").StringIO("z\n007"), dtype={"z": "str"})["z"][0]  → '007'
 astext = pd.read_csv(SMALL, encoding="utf-8-sig", dtype={"압축압력": "str"})
 print("    dtypes")
 print(astext.dtypes.to_string())
@@ -988,6 +1119,11 @@ print("[8] 구조를 보는 네 가지 - shape · columns · index · dtypes")
 #   shape[0] 이 행 수, shape[1] 이 열 수! len(df) 는 행 수만 알려 줘.
 #   · shape 뒤엔 괄호 () 를 붙이면 안 돼. 이미 갖고 있는 정보거든
 #   예) len(pd.DataFrame({"a": [1, 2, 3]}))  → 3
+# ★자세한 설명: df.shape 은 (행 수, 열 수) 튜플, len(df) 는 행 수(int), df.columns 는 열 이름 Index, df.index 는 줄 이름표(RangeIndex)야
+#   list(df.columns) 나 df.columns.tolist() 로 바꾸면 파이썬 리스트라 짧게 찍혀
+#   · len(df.columns) 는 df.shape[1] 과 같아
+#   · df.index[-3:] 은 '위치' 기준으로 마지막 3개야. index 이름표가 숫자여도 슬라이스는 위치로 동작해
+#   예) pd.DataFrame({"a": [1, 2, 3]}).index[-2:].tolist()  → [1, 2]
 print("    shape   :", df.shape, " 행", df.shape[0], "· 열", df.shape[1])
 print("    len(df) :", len(df), " <- 행 수만 줍니다")
 print("    columns :", list(df.columns))
@@ -1000,6 +1136,11 @@ print(df.dtypes.to_string())
 #   열별 자료형 → 글자로 바꾸기 → 같은 것끼리 세기 → 사전으로 만들기 순서야.
 #   · astype("str") = 자료형 바꾸기
 #   예) pd.Series(["가", "나", "가"]).value_counts().to_dict()  → {"가": 2, "나": 1}
+# ★자세한 설명: df.dtypes 는 '열 이름 → dtype' Series 이고, astype("str") 로 dtype 객체를 글자로 바꾼 뒤 value_counts() 로 개수를 세고 to_dict() 로 dict 로 만들어
+#   df.dtypes["오일온도"] 처럼 열 이름으로 하나만 꺼낼 수도 있어. 이건 float64 같은 dtype 객체야
+#   · 글자 열의 dtype 은 pandas 3 에서 'str', pandas 2 에서는 'object' 로 나와. 버전에 따라 결과 dict 가 달라
+#   · 메서드 체인은 왼쪽부터 실행돼서, 중간 결과가 궁금하면 한 단계씩 끊어서 print 해 봐
+#   예) pd.DataFrame({"a": [1.5], "b": ["x"]}).dtypes.astype("str").tolist()  → ['float64', 'str']
 print("    dtype 별 열 수:", df.dtypes.astype("str").value_counts().to_dict())
 # 위 줄을 한 겹씩 - df.dtypes 는 "열 이름: 자료형" 짝이고, .astype("str") 은 자료형 이름을
 #   글자로 바꾸고(02 파일의 astype), .value_counts() 는 같은 글자가 몇 번 나왔는지 세고,
@@ -1075,6 +1216,11 @@ print("[9] info() - 네 가지를 한 화면에, 그리고 분모를 알려 준�
 # ★쉬운 설명: info() 는 표의 건강검진표야~ 크기, 열 이름, 값 개수, 자료형!
 #   Non-Null Count 가 전체 줄 수보다 작으면 그 열에 빈칸이 있는 거야!
 #   · 알아서 화면에 찍으니까 print 없이 그냥 불러 히히
+# ★자세한 설명: df.info() 는 index 범위, 열별 Non-Null 개수, dtype, 메모리 사용량을 화면에 바로 찍고 None 을 돌려줘
+#   그래서 print(df.info()) 라고 쓰면 정보 아래에 None 이 한 줄 더 찍혀
+#   · 결과를 글자로 받고 싶으면 buf= 에 io.StringIO() 를 넘겨서 읽어
+#   · 메모리 정확히 보려면 memory_usage="deep" 을 줘. 글자 열은 기본 계산보다 더 커
+#   예) pd.DataFrame({"a": [1]}).info(buf=__import__("io").StringIO()) is None  → True
 df.info()
 
 print()
@@ -1084,6 +1230,11 @@ print("[9-1] Non-Null Count 를 숫자로 다시")
 #   · int() 는 결과를 평범한 파이썬 정수로 바꿔 주는 거야
 #   예) int(pd.Series([1.0, None, 3.0]).count())  → 2
 #   예) len(pd.Series([1.0, None, 3.0]))  → 3
+# ★자세한 설명: Series.count() 는 NaN 이 아닌 값의 개수(np.int64), len() 은 NaN 포함 전체 길이(int)야. 둘의 차이가 그 열의 결측 개수야
+#   df.count() 처럼 DataFrame 에 쓰면 열마다 개수를 담은 Series 가 나와. info() 의 Non-Null Count 와 같은 숫자야
+#   · 같은 결측 개수는 df["오일온도"].isna().sum() 으로도 구할 수 있어
+#   · int() 를 안 씌우면 NumPy 2 에서 np.int64(…) 로 찍힐 수 있어
+#   예) pd.DataFrame({"a": [1, None], "b": [1, 2]}).count().tolist()  → [1, 2]
 print("    오일온도 값 있는 칸:", int(df["오일온도"].count()), "/ 행 수", len(df))
 print("    차이:", len(df) - int(df["오일온도"].count()), "칸이 빈 칸")
 print("    표 전체 빈 칸:", int(df.isna().sum().sum()), "개")
@@ -1193,6 +1344,11 @@ print("    뒤 3줄")
 #   · 파일 끝에 이상한 줄이 붙었는지 볼 때 좋아
 #   예) pd.Series([10, 20, 30, 40]).tail(2).tolist()  → [30, 40]
 #   예) pd.Series([10, 20, 30, 40]).tail(2).index.tolist()  → [2, 3]
+# ★자세한 설명: tail(n) 은 아래에서 n 줄을 담은 새 DataFrame 을 돌려줘 (기본 5). 원래 index 를 그대로 달고 나와서 몇 번째 줄인지 알 수 있어
+#   head·tail 은 '보기'용이라 전체를 대표하지 않아. 아래 [10-1] 처럼 일부만 보고 결측을 세면 틀린 결론이 나
+#   · 섞어서 뽑아 보려면 df.sample(n, random_state=0) 을 써. random_state 를 주면 매번 같은 줄이 나와
+#   · tail(-n) 은 '앞 n 줄 빼고 전부'야
+#   예) pd.Series([1, 2, 3, 4]).tail(-1).tolist()  → [2, 3, 4]
 print(small.tail(3))
 
 print()
@@ -1304,6 +1460,11 @@ print("[실습 ①] 세미콜론 파일을 제대로 읽고 뼈대 보기")
 #   세미콜론으로 나누고, 세 열만 읽고, 측정시각은 이름표로!
 #   · 괄호 안에서는 줄을 바꿔 써도 한 문장이야
 #   · index_col 로 쓸 열은 usecols 목록에도 꼭 넣어야 해
+# ★자세한 설명: read_csv 는 sep 으로 칸을 나누고, usecols 로 열을 고른 뒤, index_col 로 그중 하나를 index 로 옮겨. 그래서 결과는 데이터 열 2개짜리 표야
+#   index_col 은 usecols 로 '남긴 열' 중에서 찾기 때문에, usecols 에 없는 이름을 주면 에러가 나
+#   · 키워드 인자라 sep·usecols·index_col 의 적는 순서는 상관없어
+#   · 괄호 안이라 줄바꿈해도 한 문장으로 이어져. 괄호 짝이 안 맞으면 SyntaxError
+#   예) pd.read_csv(__import__("io").StringIO("t;v;w\nA;1;2"), sep=";", usecols=["t", "v"], index_col="t").shape  → (1, 1)
 fixed = pd.read_csv(
     SEMI,
     encoding="utf-8-sig",
@@ -1457,6 +1618,11 @@ print("[11] describe() - 한 줄로 여덟 가지")
 #   개수, 평균, 표준편차, 최소, 25%, 50%, 75%, 최대 이렇게 여덟 줄!
 #   · round(2) = 소수 둘째 자리 반올림, to_string() = 안 줄이고 다 보여 주기
 #   예) float(pd.Series([1, 2, 3]).describe()["mean"])  → 2.0
+# ★자세한 설명: describe() 는 숫자 열마다 count·mean·std·min·25%·50%·75%·max 8가지를 계산해 DataFrame 으로 돌려줘. 기본은 글자 열을 빼
+#   std 는 pandas 기본 ddof=1, 분위수는 선형 보간(linear) 방식이야. count 는 NaN 을 뺀 개수라 열마다 다를 수 있어
+#   · .round(2) 는 반올림한 새 표를 돌려주고 원본은 그대로야
+#   · percentiles=[0.1, 0.9] 처럼 주면 다른 분위수를 볼 수 있어. pandas 3 에선 적은 것만 나오니 50% 도 원하면 같이 적어 줘
+#   예) pd.Series([1, 2, 3, 4]).describe(percentiles=[0.1]).index.tolist()  → ['count', 'mean', 'std', 'min', '10%', 'max']
 print(df.describe().round(2).to_string())
 # .round(2) 는 소수 둘째 자리로 반올림한 새 표를 돌려줍니다. 안 붙이면 63.181910 처럼
 #   여섯 자리까지 나와 화면이 빽빽해집니다. df 자체는 바뀌지 않습니다.
@@ -1473,6 +1639,11 @@ print("      min   : %.1f" % df["오일온도"].min())
 #   · "25%%" 처럼 두 번 쓴 건 % 글자를 진짜로 찍으려는 거야
 #   예) float(pd.Series([1, 2, 3, 4, 5]).quantile(0.25))  → 2.0
 #   예) float(pd.Series([1, 2, 9]).median())  → 2.0
+# ★자세한 설명: quantile(q) 는 NaN 을 뺀 값을 정렬해서 q 위치 값을 선형 보간으로 구해 float 로 돌려줘. median() 은 quantile(0.5) 와 같아
+#   여러 개를 한 번에 원하면 quantile([0.25, 0.75]) 처럼 목록을 주면 Series 로 돌려줘
+#   · % 포맷 안에서 % 글자를 찍으려면 %% 로 두 번 써야 해. 한 번만 쓰면 ValueError (unsupported format character)
+#   · 보간 방식은 interpolation= 으로 바꿀 수 있어 (lower, higher, nearest 등)
+#   예) pd.Series([1, 2, 3, 4]).quantile([0.25, 0.75]).tolist()  → [1.75, 3.25]
 print("      25%%   : %.1f" % df["오일온도"].quantile(0.25))
 print("      50%%   : %.1f" % df["오일온도"].median())
 print("      75%%   : %.1f" % df["오일온도"].quantile(0.75))
@@ -1493,6 +1664,11 @@ print("[11-2] 03단원이 예고한 그 자리 - 표준편차의 분모")
 #   · 같은 데이터인데 답이 살짝 다르면 이걸 의심해 ㅎㅎ
 #   예) float(pd.Series([1, 3]).std(ddof=0))  → 1.0
 #   예) float(np.std(np.array([1, 3])))  → 1.0
+# ★자세한 설명: pandas 의 std() 는 분모가 N-1 (ddof=1, 표본 표준편차), NumPy 의 np.std·np.nanstd 는 N (ddof=0) 이 기본이야
+#   to_numpy() 는 Series 값을 NumPy 배열로 꺼내. NaN 이 있으면 그대로 nan 으로 들어가서 np.nanstd 로 계산해야 해
+#   · 데이터가 많을수록 둘의 차이는 작아져. N=200 이면 약 0.25% 차이야
+#   · 보고서에 표준편차를 쓸 땐 어느 쪽(ddof)인지 같이 적는 게 좋아
+#   예) float(pd.Series([1, 3]).std())  → 1.4142135623730951
 print("    pandas std()        : %.4f  (분모 N-1)" % df["오일온도"].std())
 print("    pandas std(ddof=0)  : %.4f  (분모 N)" % df["오일온도"].std(ddof=0))
 print("    NumPy np.nanstd     : %.4f  (분모 N)" % np.nanstd(df["오일온도"].to_numpy()))
@@ -1597,6 +1773,11 @@ print(
 #   [c for c in 목록 if 조건] 은 "하나씩 보면서 조건에 맞는 것만 모아" 야~
 #   · not in = "그 안에 없으면"
 #   예) [c for c in ["a", "b", "c"] if c not in ["b"]]  → ['a', 'c']
+# ★자세한 설명: df.describe().columns 는 요약에 들어간 열 이름 Index 이고, not in 은 그 안에 없는지 확인해. 컴프리헨션이 없는 이름만 리스트로 모아
+#   주의: df.describe() 가 for 를 도는 동안 열 수만큼(7번) 다시 계산돼. 큰 표라면 한 번 변수에 담아 두고 써
+#   · 집합 연산 set(df.columns) - set(...) 도 같은 답이지만, 순서가 사라져
+#   · 같은 결과를 df.select_dtypes(exclude="number").columns 로도 얻을 수 있어
+#   예) pd.DataFrame({"a": [1], "b": ["x"]}).select_dtypes(exclude="number").columns.tolist()  → ['b']
 print("    빠진 열:", [c for c in df.columns if c not in df.describe().columns])
 # "빠진 열" 줄을 왼쪽부터 읽으면
 #   for c in df.columns                 열 이름 7개를 하나씩 c 로 꺼내서
@@ -1612,6 +1793,11 @@ print("[12-1] include='all' 로 다시")
 #   글자 열에는 unique(종류 수), top(최다 값), freq(그 횟수)가 나와.
 #   · 해당 없는 칸은 NaN 이야. 고장 아니니까 놀라지 마 히히
 #   예) int(pd.Series(["가", "가", "나"]).describe()["freq"])  → 2
+# ★자세한 설명: include="all" 이면 숫자·글자 열을 모두 요약해서, 행 목록이 count·unique·top·freq·mean·std·… 를 합친 모양이 돼
+#   해당 없는 칸(글자 열의 mean, 숫자 열의 top 등)은 NaN 으로 채워져. 고장이 아니야
+#   · top 은 가장 많이 나온 값, freq 는 그 횟수야. 동점이면 어느 값이 top 이 될지 보장되지 않아
+#   · 글자 열만 보려면 include="str" (pandas 3) 이나 include="object" (pandas 2, pandas 3 에선 경고가 나) 처럼 dtype 을 골라 줘
+#   예) pd.Series(["가", "가", "나"]).describe().index.tolist()  → ['count', 'unique', 'top', 'freq']
 print(df.describe(include="all").to_string())
 # 용어: include = "포함해라". include="all" 은 글자 열까지 모든 열을 보여 달라는
 #       뜻입니다.
@@ -1705,6 +1891,11 @@ amp = df["모터전류"]
 #   · % (a, b, c) 는 글자 속 %.4f 같은 자리에 순서대로 끼워 넣기
 #   예) float(pd.Series([0, 0, 0, 4, 6]).mean())  → 2.0
 #   예) float(pd.Series([0, 0, 0, 4, 6]).median())  → 0.0
+# ★자세한 설명: amp.mean() 은 합 ÷ 개수라서 큰 값 몇 개에 끌려가고, amp.median() 은 정렬 가운데 값이라 덩어리가 많은 쪽을 따라가
+#   % 뒤 튜플의 값 개수가 서식 자리(%.4f 등) 수와 정확히 같아야 해. 다르면 TypeError
+#   · median 이 0 이면 mean / median 에서 0 으로 나눠. 결과가 np.float64 끼리의 나눗셈이라 에러 대신 inf 가 나와
+#   · 평균과 중앙값이 크게 다르면 히스토그램(분포)을 그려 보는 게 다음 순서야
+#   예) float(pd.Series([3.0]).iloc[0] / pd.Series([0.0]).iloc[0])  → inf
 print(
     "    mean %.4f / median %.2f / 배수 %.1f"
     % (amp.mean(), amp.median(), amp.mean() / amp.median())
@@ -1721,6 +1912,11 @@ print("    가동상태:", df["가동상태"].value_counts().to_dict())
 #   안쪽 == 이 줄마다 True/False 를 만들고, True 인 줄만 남아.
 #   · = 는 이름에 담기, == 는 같은지 비교. 헷갈리기 쉬워!
 #   예) pd.Series([5, 0, 6])[pd.Series(["on", "off", "on"]) == "on"].tolist()  → [5, 6]
+# ★자세한 설명: df["가동상태"] == "가동" 은 행마다 비교한 bool Series 를 만들고, amp[bool Series] 는 True 인 행만 담은 새 Series 를 돌려줘
+#   pandas 는 bool Series 의 index 와 amp 의 index 를 '이름표'로 맞춰서 골라. 둘 다 같은 df 에서 나와서 줄이 정확히 맞아
+#   · 길이나 index 가 다른 bool Series 로 고르면 IndexingError 가 날 수 있어
+#   · 가동상태가 NaN 인 줄은 == 결과가 False 라서 run·stop 어디에도 안 들어가. 그래서 len(run)+len(stop) 이 전체보다 작을 수 있어
+#   예) (pd.Series(["가동", None]) == "가동").tolist()  → [True, False]
 run = amp[df["가동상태"] == "가동"]
 stop = amp[df["가동상태"] == "정지"]
 print("    가동 %d줄 평균 %.4f" % (len(run), run.mean()))
@@ -1735,6 +1931,11 @@ print(
 #   (amp < 0.1) 은 True/False 줄이고, sum 하면 True 개수가 나와 ㅎㅎ
 #   · 괄호가 중요해. 비교를 먼저 하고 나서 sum!
 #   예) int((pd.Series([0.04, 3.8, 0.03]) < 0.1).sum())  → 2
+# ★자세한 설명: amp < 0.1 은 bool Series, .sum() 은 True 개수(np.int64)야. int() 로 감싸 파이썬 정수로 찍어
+#   비교 연산(<)이 .sum() 보다 나중이라서, amp < 0.1 .sum() 처럼 괄호 없이 쓰면 0.1.sum() 을 먼저 하려다 에러가 나
+#   · 비율이 필요하면 .sum() 대신 .mean() 을 써
+#   · NaN 은 비교 결과가 False 라서 어느 쪽에도 안 세져
+#   예) float((pd.Series([0.04, 3.8, 0.03, 1.2]) < 0.1).mean())  → 0.5
 print(
     "    전류가 0.1 미만인 줄:",
     int((amp < 0.1).sum()),
@@ -1826,6 +2027,11 @@ print("    가동상태 value_counts()")
 #   · 아래의 normalize=True 를 주면 개수 대신 비율(합이 1)
 #   예) pd.Series(["a", "b", "a", "a"]).value_counts().to_dict()  → {"a": 3, "b": 1}
 #   예) pd.Series(["a", "b", "a", "a"]).value_counts(normalize=True).to_dict()  → {"a": 0.75, "b": 0.25}
+# ★자세한 설명: value_counts() 는 값을 이름표(index)로, 개수를 값으로 갖는 Series 를 많이 나온 순으로 돌려줘. 기본으로 NaN 은 세지 않아(dropna=True)
+#   normalize=True 면 개수를 'NaN 을 뺀 전체 개수'로 나눈 비율(float)을 돌려줘
+#   · NaN 도 세고 싶으면 dropna=False 를 줘
+#   · 결과 이름표가 값이니까 vc["가동"] 처럼 값으로 바로 꺼낼 수 있어
+#   예) pd.Series(["a", None, "a"]).value_counts(dropna=False).tolist()  → [2, 1]
 print(df["가동상태"].value_counts().to_string())
 print("    비율로 (normalize=True)")
 print(df["가동상태"].value_counts(normalize=True).to_string())
@@ -1839,6 +2045,12 @@ print("    unique() 를 그냥 찍으면")
 #   · unique 는 처음 나온 순서대로 알려 줘
 #   예) pd.Series(["나", "가", "나"]).unique().tolist()  → ['나', '가']
 #   예) pd.Series(["나", "가", "나"]).nunique()  → 2
+# ★자세한 설명: unique() 는 처음 나온 순서대로 중복을 뺀 값 배열을 돌려줘. pandas 3 의 글자 열이면 StringArray 같은 배열이라 .tolist() 로 바꾸면 깔끔해
+#   nunique() 는 그 종류 수(int)를 돌려주고, 기본으로 NaN 은 종류에서 빼 (dropna=True)
+#   · unique() 는 NaN 도 결과에 넣지만 nunique() 는 안 세. 그래서 len(unique()) 와 nunique() 가 다를 수 있어
+#   · 측정시각의 nunique() 가 행 수와 같으면 '시각이 겹치는 줄이 없다' 는 뜻이야. 중복 확인에 자주 써
+#   예) pd.Series([1, None, 1]).nunique()  → 1
+#   예) len(pd.Series([1, None, 1]).unique())  → 2
 print(df["가동상태"].unique())
 print("    .tolist() 를 붙이면:", df["가동상태"].unique().tolist())
 print("    nunique():", df["가동상태"].nunique())
@@ -1937,6 +2149,11 @@ print("[15-2] 같은 열을 세어 보면")
 #   digi[c] 는 따옴표가 없어. c 에 담긴 이름의 열을 꺼내는 거야~
 #   · digi["c"] 라고 쓰면 이름이 진짜 'c' 인 열을 찾다가 KeyError
 #   · "%s" 는 글자 자리, "%d" 는 정수 자리, "%.3f" 는 소수 셋째 자리
+# ★자세한 설명: for 가 목록의 열 이름(str)을 c 에 하나씩 넣고, digi[c] 로 그 열을 Series 로 꺼내 value_counts·nunique·std 를 계산해
+#   % 뒤 튜플의 네 값이 %-6s, %s, %d, %.3f 자리에 순서대로 들어가. dict 도 %s 에 넣으면 str() 로 바뀌어 찍혀
+#   · 0/1 열의 std 는 '1 의 비율' p 로 정해져. pandas 기본 ddof=1 이라 √(p(1-p)) 보다 아주 조금 커
+#   · 열 목록을 손으로 쓰는 대신 digi.columns 로 돌리면 새 열도 자동으로 포함돼
+#   예) "%s" % {"a": 1}  → "{'a': 1}"
 for c in ["압축기", "타워", "저압스위치"]:
     print(
         "    %-6s %s / 종류 %d개 / std %.3f"
@@ -1947,6 +2164,11 @@ print(
     #   1 을 다 더하면 1 의 개수고, 그걸 전체 개수로 나누니까 ㅎㅎ
     #   · 100 을 곱하면 퍼센트, "%%" 는 % 글자 찍기
     #   예) float(pd.Series([1, 1, 0, 1]).mean())  → 0.75
+    # ★자세한 설명: 0/1 열의 mean() 은 (1의 개수) ÷ (전체 개수) 라서 1 의 비율과 정확히 같아. describe() 의 mean 줄도 같은 계산이야
+    #   이 블록은 print( 바로 안쪽이라, % 로 완성한 글자 하나가 print 의 인자로 들어가
+    #   · 값이 True/False 인 bool 열이어도 mean() 은 같은 비율을 줘
+    #   · NaN 이 섞이면 mean() 은 NaN 을 빼고 나누니까 '값이 있는 것 중 비율'이 돼
+    #   예) float(pd.Series([True, False, True, True]).mean())  → 0.75
     "    압축기가 1 인 비율: %.3f = %.1f%%  <- describe 의 mean 과 같은 숫자"
     % (digi["압축기"].mean(), digi["압축기"].mean() * 100)
 )
@@ -2058,6 +2280,11 @@ print("    max():", df["측정시각"].max())
 #   except 가 TypeError 를 받아서 이유만 보여 주고 넘어가~
 #   · 글자끼리 크고 작음 비교(min, max)는 되는데 빼기는 안 돼
 #   예) max("2020-02-27", "2020-10-01")  → '2020-10-01'
+# ★자세한 설명: read_csv 가 측정시각을 글자(str) 열로 읽었기 때문에, max()·min() 은 글자 사전 순으로 비교해 글자를 돌려주고, 글자끼리 빼기는 TypeError 가 나
+#   except TypeError as e 가 그 에러를 받아 종류와 메시지만 찍고 다음으로 넘어가
+#   · 이미 읽은 글자 열은 pd.to_datetime(df["측정시각"]) 로 날짜(datetime64)로 바꿀 수 있어
+#   · 글자 비교가 '맞아 보이는' 건 YYYY-MM-DD 처럼 자리 수가 고정됐을 때뿐이야 (바로 아래 [16-2] 에서 확인)
+#   예) (pd.to_datetime(pd.Series(["2020-02-27", "2020-03-01"])).diff().iloc[1]).days  → 3
 try:
     df["측정시각"].max() - df["측정시각"].min()
 except TypeError as e:
@@ -2069,6 +2296,11 @@ print("[16-1] parse_dates 로 읽으면")
 #   날짜가 되면 빼기를 해서 기간을 구할 수 있어! 히히
 #   · 열이 하나여도 목록 [ ] 으로 감싸서 줘
 #   예) (pd.Timestamp("2020-03-01") - pd.Timestamp("2020-02-27")).days  → 3
+# ★자세한 설명: parse_dates=["측정시각"] 은 읽으면서 그 열을 datetime64 dtype 으로 바꿔 줘. 그러면 min·max 는 Timestamp, 빼기 결과는 Timedelta 가 돼
+#   Timedelta 는 .days, .total_seconds() 같은 속성으로 숫자를 꺼낼 수 있어
+#   · 날짜 모양이 섞여 있거나 이상한 값이 있으면 변환이 안 돼 글자 열로 남을 수 있어. dtypes 로 꼭 확인해 줘
+#   · 날짜 형식이 확실하면 읽은 뒤 pd.to_datetime(열, format="%Y-%m-%d %H:%M:%S") 처럼 format 을 주는 게 빠르고 정확해
+#   예) (pd.Timestamp("2020-03-01") - pd.Timestamp("2020-02-27")).total_seconds()  → 259200.0
 timed = pd.read_csv(COMP, encoding="utf-8-sig", parse_dates=["측정시각"])
 print("    dtype:", timed.dtypes["측정시각"])
 print("    min():", timed["측정시각"].min())
@@ -2090,6 +2322,11 @@ print("[16-2] 글자 min/max 가 맞게 나온 건 운이었다")
 #   · 날짜를 2020-02-07 처럼 0 을 채워 쓰면 순서가 안 꼬여
 #   예) sorted(["2", "10", "1"])  → ['1', '10', '2']
 #   예) sorted([2, 10, 1])  → [1, 2, 10]
+# ★자세한 설명: sorted 는 새 list 를 돌려주고, 글자끼리는 앞 글자부터 유니코드 번호를 비교해. 그래서 "2020-2-27" 의 "2" 가 "2020-10-01" 의 "1" 보다 커서 뒤로 가
+#   자리 수가 같으면(0 을 채운 YYYY-MM-DD) 글자 순서와 날짜 순서가 우연히 같아져
+#   · 숫자처럼 정렬하고 싶으면 key=int 나 날짜 변환을 써
+#   · pandas 의 sort_values 도 글자 열은 같은 사전 순 규칙이야
+#   예) sorted(["2", "10", "1"], key=int)  → ['1', '2', '10']
 print("    자리수가 고정된 날짜:", sorted(["2020-02-27", "2020-10-01", "2020-03-05"]))
 print("    자리수가 안 맞으면 :", sorted(["2020-2-27", "2020-10-01", "2020-3-05"]))
 # sorted 는 목록을 작은 순으로 줄 세우는 파이썬 기본 함수입니다.
@@ -2169,6 +2406,11 @@ print("[17] 열마다 한 줄인 요약표를 만들어 저장")
 #   네 내용 모두 원래 열 이름을 이름표로 갖고 있어서 줄이 착착 맞아.
 #   · 괄호 ( { 두 개를 열었으니 } ) 로 닫는 것 잊지 마
 #   예) pd.DataFrame({"a": [1, 2], "b": [3, 4]}).shape  → (2, 2)
+# ★자세한 설명: pd.DataFrame(dict) 은 키를 열 이름으로, 값(Series)을 열 내용으로 만들어. 값이 Series 면 index(여기선 원래 열 이름)를 기준으로 줄을 맞춰 합쳐
+#   네 Series 의 index 가 모두 df 의 열 이름 7개라서, 결과는 열 이름이 줄 이름표인 (7, 4) 표가 돼
+#   · index 가 서로 다른 Series 를 섞으면 합집합으로 줄이 늘어나고 빈 곳은 NaN 이 돼. 리스트로 넣으면 순서대로 붙고 길이가 다르면 ValueError
+#   · df.nunique() 는 열마다 종류 수, df.count() 는 열마다 값 있는 칸 수야
+#   예) pd.DataFrame({"x": pd.Series([1], index=["a"]), "y": pd.Series([2], index=["b"])}).shape  → (2, 2)
 scan = pd.DataFrame(
     {
         "dtype": df.dtypes.astype("str"),
@@ -2183,6 +2425,11 @@ scan = pd.DataFrame(
 #   빈칸 수를 전체 줄 수로 나누고 100 을 곱해서 퍼센트로 만들어.
 #   · 열 전체가 한 번에 계산돼. for 문이 필요 없어 ㅎㅎ
 #   예) (pd.Series([0, 1]) / 200 * 100).round(1).tolist()  → [0.0, 0.5]
+# ★자세한 설명: scan["빈칸"] / len(df) * 100 은 Series 전체에 한 번에 계산되고(벡터 연산), .round(1) 로 소수 첫째 자리로 반올림한 새 Series 를 만들어
+#   scan["새이름"] = Series 로 대입하면 index 를 맞춰 새 열을 끝에 추가해. 같은 이름이 있으면 덮어써
+#   · 대입하는 Series 의 index 가 표와 다르면 맞는 이름표만 들어가고 나머지는 NaN 이 돼
+#   · 열 이름에 % 같은 기호가 있으면 scan.빈칸비율% 처럼 점으로는 못 불러. 대괄호로만 불러
+#   예) (lambda d: (d.__setitem__("b", d["a"] * 2), d["b"].tolist())[1])(pd.DataFrame({"a": [1, 2]}))  → [2, 4]
 scan["빈칸비율%"] = (scan["빈칸"] / len(df) * 100).round(1)
 # 없는 열 이름에 = 로 값을 넣으면 새 열이 생깁니다. 02 파일의 브로드캐스팅처럼
 #   7개 값에 한꺼번에 나눗셈이 됩니다.
@@ -2194,6 +2441,11 @@ print("[17-1] index=False 를 주느냐 마느냐")
 # ★쉬운 설명: to_csv 는 표를 파일로 저장해! read_csv 의 반대야~
 #   요약표는 줄 이름표가 중요한 정보라서 '열이름' 이라는 머리를 달아 저장해.
 #   · 같은 이름의 파일이 있으면 묻지 않고 덮어써. 조심!
+# ★자세한 설명: to_csv(경로) 는 표를 글자 csv 로 써서 저장하고 None 을 돌려줘. 기본으로 index 도 맨 왼쪽 열로 같이 저장해(index=True)
+#   index_label="열이름" 은 그 index 열의 제목을 정해 줘. 안 주면 index.name 을 쓰고, 그것도 없으면 빈 제목이 돼
+#   · encoding="utf-8-sig" 로 저장하면 엑셀로 열어도 한글이 안 깨져 (BOM 을 붙여 줘서)
+#   · 저장할 폴더가 없으면 OSError(Cannot save file into a non-existent directory) 가 나. 그래서 위에서 makedirs 를 해 둔 거야
+#   예) pd.DataFrame({"a": [1]}).to_csv().splitlines()[0]  → ',a'
 scan.to_csv(
     os.path.join(OUT, "구조요약_인덱스포함.csv"),
     encoding="utf-8-sig",
@@ -2203,6 +2455,11 @@ small.to_csv(os.path.join(OUT, "작은표_그냥저장.csv"), encoding="utf-8-si
 # ★쉬운 설명: index=False 는 "왼쪽 줄 번호는 저장하지 마" 라는 뜻이야~
 #   바로 위의 '그냥 저장' 파일이랑 비교하려고 두 벌을 만드는 거야 히히
 #   · False 는 첫 글자만 대문자! false 라고 쓰면 NameError
+# ★자세한 설명: index=False 는 줄 이름표(0, 1, 2 …)를 파일에 쓰지 말라는 뜻이야. 이름표가 단순한 줄 번호일 때 주로 이렇게 저장해
+#   안 주고 저장한 뒤 다시 read_csv 하면, 저장된 번호 열이 'Unnamed: 0' 이라는 쓸모없는 열로 늘어나
+#   · 이미 늘어난 경우 read_csv(..., index_col=0) 으로 읽으면 그 열을 다시 index 로 돌릴 수 있어
+#   · 파이썬의 참/거짓은 True·False 만 돼. 소문자나 "False"(글자)는 다른 뜻이야
+#   예) pd.DataFrame({"a": [1]}).to_csv(index=False).splitlines()[0]  → 'a'
 small.to_csv(
     os.path.join(OUT, "작은표_index없이.csv"), encoding="utf-8-sig", index=False
 )
@@ -2232,6 +2489,11 @@ print(
 #   줄 번호 0~29 의 평균이라 숫자는 나오지만 아무 뜻이 없어~
 #   · 컴퓨터는 뜻이 없어도 계산해 줘. 판단은 우리 몫!
 #   예) float(pd.Series(range(30)).mean())  → 14.5
+# ★자세한 설명: back1["Unnamed: 0"] 는 저장된 줄 번호 0~29 가 정수 열로 읽힌 Series 라서, mean() 은 (0+29)/2 = 14.5 를 정상적으로 계산해
+#   pandas 는 열의 '의미'를 모르고 dtype 만 보고 계산해. 그래서 숫자 열이면 뜻이 없어도 평균이 나와
+#   · 이런 열은 df.drop(columns="Unnamed: 0") 로 지우거나, 처음부터 index=False 로 저장해서 막아
+#   · describe() 에도 이 열이 숫자로 끼어들어 요약을 어지럽혀
+#   예) pd.DataFrame({"Unnamed: 0": [0], "a": [1]}).drop(columns="Unnamed: 0").columns.tolist()  → ['a']
 print("    늘어난 열의 평균:", back1["Unnamed: 0"].mean(), " <- 뜻이 없는 숫자입니다")
 print(
     "    요약표 첫 줄:",
@@ -2414,6 +2676,11 @@ print(
 #   30줄 표와 200줄 표를 나란히 찍어서 비교해!
 #   · value_counts 결과는 '값 이름' 이 이름표라서 이름으로 꺼낼 수 있어
 #   예) float(pd.Series(["정지", "정지", "가동", "정지"]).value_counts(normalize=True)["정지"])  → 0.75
+# ★자세한 설명: value_counts(normalize=True) 는 값 → 비율 Series 라서 ["정지"] 로 그 값의 비율(float)을 바로 꺼낼 수 있어. 100 을 곱해 퍼센트로 찍어
+#   표 크기(30행, 200행)가 달라도 비율이라 나란히 비교할 수 있어
+#   · 그 값이 한 번도 안 나오면 이름표가 없어서 KeyError. .get("정지", 0) 으로 꺼내면 안전해
+#   · 작은 표(30행)의 비율은 큰 표보다 흔들리기 쉬워서, 차이가 있어도 우연일 수 있어
+#   예) pd.Series(["가동"]).value_counts(normalize=True).get("정지", 0)  → 0
 print(
     "       정지 비율: %.1f%% / 200행 표의 정지 비율: %.1f%%"
     % (
@@ -2450,6 +2717,11 @@ print(sheet.to_string())
 #   index_label 로 이름표 열에 '열이름' 을 붙여 줬어.
 #   · 다시 읽으면 그 열까지 세어서 칸이 하나 늘어난 (7, 5) 가 돼
 #   · os.path.join(OUT, 파일이름) = 저장 폴더 안의 경로 만들기
+# ★자세한 설명: to_csv 가 sheet 를 저장할 때 index(열 이름 7개)도 '열이름' 이라는 제목의 첫 열로 같이 써. 그래서 다시 읽으면 열이 하나 늘어
+#   다시 읽을 때 index_col="열이름" 을 주면 원래 모양 그대로 돌아와
+#   · OUT_SHOW 는 화면에 보여 주려고 짧게 만든 경로 글자라, 실제 저장 경로(OUT)와 다를 수 있어. 파일은 OUT 쪽에 있어
+#   · 같은 이름 파일이 있으면 묻지 않고 덮어써
+#   예) pd.read_csv(__import__("io").StringIO("열이름,a\nx,1"), index_col="열이름").shape  → (1, 1)
 sheet.to_csv(
     os.path.join(OUT, "작은표_구조요약.csv"), encoding="utf-8-sig", index_label="열이름"
 )

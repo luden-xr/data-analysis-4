@@ -92,6 +92,11 @@ def dp(name):
     #   __file__ 은 지금 실행 중인 파이썬 파일 이름이야.
     #   · abspath = 전체 주소로 바꾸기, dirname = 거기서 폴더 부분만 쏙
     #   · 아래 for 는 후보 경로를 하나씩 보고, 있으면 바로 return! 히히
+    # ★자세한 설명: abspath 가 상대 경로를 '지금 작업 폴더' 기준 절대 경로(str)로 바꾸고, dirname 이 마지막 구분자 앞까지 잘라 폴더 경로 str 을 돌려줘.
+    #   os.path.join 은 운영체제에 맞는 구분자(윈도우 \, 맥·리눅스 /)로 경로 조각을 이어 붙여 줘.
+    #   · 후보 순서가 곧 우선순위야. 첫 후보 "data/이름" 은 터미널을 어디서 열었는지(cwd)에 따라 결과가 달라져.
+    #   · 파이썬 대화창(REPL)이나 주피터에서는 __file__ 이 없어서 NameError 가 나.
+    #   예) os.path.dirname("C:/a/b/c.py")  → 'C:/a/b'
     here = os.path.dirname(os.path.abspath(__file__))
     for c in (
         os.path.join("data", name),
@@ -150,6 +155,10 @@ RULES = {  # 로그 표에서 '빈 칸으로 읽을 값' 규칙 (7·8번 섹션)
 #   01 파일의 csv.reader 보다 훨씬 편해. 숫자는 알아서 숫자로 바꿔 줘~
 #   · pd 는 pandas 의 별명이야
 #   · 빈 칸은 자동으로 NaN 이 돼
+# ★자세한 설명: read_csv 는 파일을 줄마다 쉼표로 나누고, 첫 줄을 열 이름으로 삼은 뒤 열마다 자료형을 추론해서 DataFrame 을 돌려줘.
+#   숫자만 있는 열은 int64, 빈 칸이 섞인 숫자 열은 float64, 글자 열은 str 자료형이 돼.
+#   · 빈 칸뿐 아니라 "NA", "NaN", "null" 같은 글자도 기본 목록(na_values)에 있어서 NaN 으로 읽혀.
+#   · 경로가 틀리면 FileNotFoundError, 인코딩이 안 맞으면 UnicodeDecodeError 가 나.
 df = pd.read_csv(PROC, encoding="utf-8-sig")  # 공정 표
 log = pd.read_csv(LOG, encoding="utf-8-sig")  # 로그 표
 # encoding="utf-8-sig" = 파일 맨 앞의 BOM 을 떼고 읽으라는 뜻입니다. 이 두 CSV 에는 BOM 이 있습니다.
@@ -169,6 +178,10 @@ log = pd.read_csv(LOG, encoding="utf-8-sig")  # 로그 표
 #   [담을 것 for 하나 in 묶음 if 조건] 모양으로 읽어!
 #   · not in = "그 안에 없으면"
 #   예) [c for c in ["a", "b", "c"] if c not in ["b"]]  → ['a', 'c']
+# ★자세한 설명: 리스트 컴프리헨션은 df.columns(Index 객체)를 앞에서부터 돌며 조건이 True 인 c 만 새 list 에 담는 for 문을 한 줄로 줄인 거야.
+#   결과는 파이썬 list 라서 원래 열 순서가 그대로 유지돼.
+#   · 같은 일을 df.columns.difference(META) 로도 할 수 있지만, 그건 이름을 정렬해 버려서 순서가 바뀌어.
+#   예) pd.Index(["b", "a", "c"]).difference(["c"]).tolist()  → ['a', 'b']
 FEATURES = [c for c in df.columns if c not in META]  # 22 - 3 = 19열
 # 이 줄을 왼쪽부터 읽으면
 #   df.columns              열 이름 22개가 든 묶음 (columns = 열들)
@@ -186,6 +199,10 @@ print("    공정 표:", df.shape, "  로그 표:", log.shape)  # (250, 22) / (1
 #   첫 sum 은 열마다, 둘째 sum 은 그 결과를 하나로 합쳐 줘~
 #   · 괄호 () 를 빼먹으면 계산이 안 되고 함수 자체가 나와. 조심!
 #   예) int(pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().sum())  → 3
+# ★자세한 설명: isna() 는 같은 모양의 bool DataFrame 을 만들고, 첫 sum() 은 세로(axis=0)로 더해 열 이름이 붙은 Series 를, 둘째 sum() 은 그걸 다 더해 numpy 정수 하나를 돌려줘.
+#   int( ) 로 감싸는 건 np.int64 를 평범한 파이썬 int 로 바꿔 출력을 깔끔하게 하려는 거야.
+#   · isnull() 은 isna() 와 완전히 같은 함수(별명)야.
+#   예) type(pd.DataFrame({"a": [None]}).isna().sum().sum()).__name__  → 'int64'
 print(
     "    공정 표 빈 칸:",
     int(df.isna().sum().sum()),
@@ -212,6 +229,10 @@ print()
 #   많이 나온 것부터 줄 세워 줘~ to_dict() 는 사전 {값: 개수} 로 바꾸기!
 #   · 빈 칸은 기본으로 안 세. 자주 놓치는 부분이야
 #   예) pd.Series(["a", "b", "a", None]).value_counts().to_dict()  → {'a': 2, 'b': 1}
+# ★자세한 설명: value_counts() 는 값별 개수를 세서 index=값, 값=개수인 Series 를 만들고, 기본(sort=True)으로 개수 내림차순 정렬해.
+#   normalize=True 를 주면 개수 대신 비율이, dropna=False 를 주면 NaN 개수도 같이 나와.
+#   · to_dict() 의 키는 원래 값의 자료형 그대로라서 0/1 열이면 키도 숫자야.
+#   예) pd.Series(["a", "b", "a"]).value_counts(normalize=True).round(2).to_dict()  → {'a': 0.67, 'b': 0.33}
 print("    사출기별 줄 수:", df["사출기"].value_counts().to_dict())
 # value_counts = 값마다 몇 번 나왔는지 셉니다. to_dict 는 그 결과를 사전으로 바꿉니다.
 print("    불량여부 값별 줄 수:", df[TARGET].value_counts().to_dict())
@@ -279,6 +300,11 @@ print("[2] 0 은 빈 칸으로 안 잡힙니다")
 #   · head(4) = 앞 4줄만, to_string(index=False) = 왼쪽 행 번호 빼고 글자로
 #   · 한 겹으로 log["a", "b"] 라고 쓰면 KeyError 가 나. 흔한 실수!
 #   예) pd.DataFrame({"a": [1], "b": [2], "c": [3]})[["a", "c"]].shape  → (1, 2)
+# ★자세한 설명: df[리스트] 는 리스트 순서대로 열을 골라 새 DataFrame 을 돌려주고, df["이름"] 처럼 하나만 주면 Series 를 돌려줘.
+#   head(n) 은 앞 n 줄(기본 5), to_string() 은 표 전체를 생략(...) 없이 글자(str)로 바꿔.
+#   · 리스트 안에 없는 열 이름이 하나라도 있으면 KeyError 가 나.
+#   예) type(pd.DataFrame({"a": [1]})[["a"]]).__name__  → 'DataFrame'
+#   예) type(pd.DataFrame({"a": [1]})["a"]).__name__  → 'Series'
 print(log[["측정시각", "사출압력", TARGET]].head(4).to_string(index=False))
 print()
 print(
@@ -302,6 +328,10 @@ print()
 #   · == 0 은 "0 이랑 같니?" 를 칸마다 물어봐. = 하나는 '저장'이니까 헷갈리지 마~
 #   예) round(float(pd.Series([2, 0, 4]).mean()), 4)  → 2.0
 #   예) float(pd.Series([2, None, 4]).mean())  → 3.0
+# ★자세한 설명: mean() 은 NaN 을 빼고 (합 ÷ 값 있는 칸 수)를 계산해 float 하나를, count() 는 NaN 이 아닌 칸 수(int)를 돌려줘.
+#   0 은 '진짜 값'이라 평균의 분자·분모 둘 다에 들어가고, NaN 은 둘 다에서 빠져.
+#   · 0 이 '측정 실패 표시'라면 평균이 아래로 끌려가니, 먼저 NaN 으로 바꿔야 해.
+#   예) int(pd.Series([2, 0, None]).count())  → 2
 print(
     "    사출압력 평균 (0 을 값으로 두고):",
     round(log["사출압력"].mean(), 4),
@@ -372,6 +402,11 @@ print("[3] NaN 을 == 로 비교하면")
 #   · 그래서 == 로는 빈 칸을 영영 못 찾아. pd.isna 를 써~
 #   예) float("nan") == float("nan")  → False
 #   예) pd.isna(float("nan"))  → True
+# ★자세한 설명: float("nan") 은 IEEE 754 규칙의 '숫자가 아님' 값을 만들어. 이 규칙에서 NaN 과의 == 는 항상 False, != 는 항상 True 야.
+#   그래서 빈 칸 검사는 값 비교가 아니라 pd.isna 같은 전용 함수로 해야 해.
+#   · pd.isna 는 None, NaN, NaT, pd.NA 를 모두 빈 칸으로 봐 줘서 제일 너그러워.
+#   · np.isnan 은 글자나 None 을 넣으면 TypeError 가 나.
+#   예) [pd.isna(x) for x in [None, float("nan"), pd.NaT, 0]]  → [True, True, True, False]
 print("    float('nan') == float('nan') 은", float("nan") == float("nan"))
 print("    float('nan') != float('nan') 은", float("nan") != float("nan"))
 print()
@@ -380,6 +415,10 @@ print()
 #   None 을 넣으면 숫자 열에서는 NaN 으로 바뀌어~
 #   · dtype = 담긴 값의 종류. 빈 칸이 끼면 정수도 float64(소수)가 돼
 #   예) str(pd.Series([10, None, 20]).dtype)  → 'float64'
+# ★자세한 설명: pd.Series(리스트) 는 값을 보고 자료형을 하나로 정하는데, 정수 사이에 None 이 끼면 None 을 NaN 으로 바꾸면서 열 전체를 float64 로 올려.
+#   index 를 안 주면 0, 1, 2 ... 번호표(RangeIndex)가 자동으로 붙어.
+#   · to_string() 은 화면 표시용 글자, tolist() 는 파이썬 list 로 꺼내기야.
+#   예) pd.Series([10, None, 20]).tolist()  → [10.0, nan, 20.0]
 s = pd.Series([10, None, 20])  # 가운데 칸을 비운 작은 열 하나
 print("    s =")
 print(s.to_string())
@@ -400,6 +439,10 @@ print()
 #   시간 열의 빈 칸은 NaN 대신 NaT 로 보여. 이름만 다르고 빈 칸이야~
 #   · 시간으로 바꿔야 뺄셈 같은 계산을 할 수 있어
 #   예) int(pd.to_datetime(pd.Series(["2024-05-09", None])).isna().sum())  → 1
+# ★자세한 설명: pd.to_datetime 은 글자를 해석해 datetime64 자료형 Series 로 바꾸고, 값이 없는 칸(None)은 NaT(Not a Time)로 채워.
+#   format="%Y-%m-%d %H:%M:%S" 처럼 형식을 알려 주면 추론을 안 해서 빠르고 정확해.
+#   · 해석이 안 되는 글자가 있으면 기본은 에러(ValueError 계열)고, errors="coerce" 를 주면 NaT 로 바꿔 줘.
+#   예) pd.to_datetime(pd.Series(["oops"]), errors="coerce").isna().tolist()  → [True]
 times = pd.to_datetime(pd.Series(["2024-05-09 13:00:00", None]))  # 날짜 열의 빈 칸
 print("    날짜 열에서는 NaN 대신 NaT 로 찍힙니다")
 print(times.to_string())
@@ -480,6 +523,12 @@ print("    s 는 10, 빈 칸, 20 세 칸입니다")
 #   예) float(pd.Series([10, None, 20]).mean())  → 15.0
 #   예) int(pd.Series([10, None, 20]).count())  → 2
 #   예) len(pd.Series([10, None, 20]))  → 3
+# ★자세한 설명: Series 의 mean·sum 은 기본이 skipna=True 라서 NaN 을 빼고 계산해. 그래서 mean 의 분모는 len 이 아니라 count 야.
+#   skipna=False 면 NaN 이 하나라도 있으면 결과가 nan 이 돼.
+#   · sum() 은 전부 NaN 이어도 0.0 을 돌려줘(mean 은 nan). 이 차이가 자주 헷갈려.
+#   · numpy 배열의 mean() 은 NaN 을 안 빼서 nan 이 나와. numpy 에선 np.nanmean 을 써.
+#   예) float(pd.Series([None, None], dtype=float).sum())  → 0.0
+#   예) float(np.array([10, np.nan, 20]).mean())  → nan
 print("    s.mean()             ->", s.mean(), "  <- (10+20)/2 입니다. /3 이 아닙니다")
 print("    s.mean(skipna=False) ->", s.mean(skipna=False))
 print("    s.sum()              ->", s.sum())
@@ -574,6 +623,11 @@ s = pd.Series([10, None, 20, None])
 #   · mask 라는 이름은 그냥 관례야. 다른 이름이어도 돼
 #   예) int(pd.Series([1, None, 3, None]).isna().sum())  → 2
 #   예) float(pd.Series([1, None, 3, None]).isna().mean())  → 0.5
+# ★자세한 설명: s.isna() 는 원래 Series 와 같은 index·길이의 bool Series 를 돌려줘. 값은 안 들고 '비었나' 만 들고 있어.
+#   bool 은 파이썬에서 int 의 하위 자료형이라 True + True 는 2 야.
+#   · mask 는 만든 순간의 스냅샷이라, 나중에 s 가 바뀌어도 자동으로 따라 바뀌지 않아.
+#   · pandas 에는 .mask() 라는 메서드도 따로 있어. 변수 이름 mask 랑 헷갈리지 마.
+#   예) isinstance(True, int)  → True
 mask = s.isna()  # 참거짓 목록. 원래 열과 길이가 같습니다
 print("    mask = s.isna()")
 print(mask.to_string())
@@ -595,6 +649,11 @@ print("    참거짓 목록으로 줄을 골라낼 수 있습니다 - 교재 12�
 #   .index 는 남은 줄의 번호표, .tolist() 는 파이썬 리스트로 바꾸기~
 #   · notna() 는 isna() 의 반대야
 #   예) pd.Series([5, None, 7]).loc[lambda s: s.notna()].index.tolist()  → [0, 2]
+# ★자세한 설명: s[bool Series] 는 index 를 맞춰 True 인 자리의 값만 남긴 새 Series 를 돌려주고, 원래 index 번호는 그대로 유지돼(0, 1, 2 로 다시 안 매겨).
+#   .index 는 Index 객체, .tolist() 하면 파이썬 list 가 돼.
+#   · 번호를 새로 매기려면 .reset_index(drop=True) 를 붙여.
+#   · 다른 Series 에서 만든 조건을 넣으면 index 가 안 맞아 IndexingError 가 날 수 있어. 같은 s 에서 만든 조건이 안전해.
+#   예) pd.Series([5, None, 7])[pd.Series([5, None, 7]).notna()].reset_index(drop=True).index.tolist()  → [0, 1]
 print("    빈 칸인 줄만:", s[s.isna()].index.tolist())
 print("    값이 있는 줄만:", s[s.notna()].tolist())
 # s[s.isna()] 를 왼쪽부터 읽으면 - 1번 섹션에서 본 불리언 인덱싱입니다
@@ -649,6 +708,9 @@ print("[6] info() 의 Non-Null Count 와 describe() 의 count")
 #   Non-Null Count = 비어 있지 않은 칸 수야.
 #   · print 로 감싸면 끝에 None 이 덤으로 찍혀. 그냥 부르면 돼!
 #   · 전체 줄 수 - Non-Null Count = 빈 칸 수
+# ★자세한 설명: info() 는 행 수, 열마다 Non-Null 개수·dtype, 메모리 사용량을 화면에 직접 쓰고 None 을 돌려줘.
+#   그래서 결과를 변수에 담으면 None 이 담겨. 글자로 받고 싶으면 buf= 인자에 io.StringIO() 를 넘겨.
+#   · 열이 아주 많으면 개수가 생략될 수 있어. show_counts=True 를 주면 항상 보여 줘.
 df.info()  # print 로 감싸지 않습니다. 스스로 화면에 찍는 함수입니다
 print()
 print("    최대사출속도 describe()")
@@ -657,6 +719,11 @@ print("    최대사출속도 describe()")
 #   · count 는 전체 줄 수가 아니라 값 있는 칸 수라는 거 기억해
 #   예) float(pd.Series([1, None, 3]).describe()["count"])  → 2.0
 #   예) float(pd.Series([1, 2, 9]).describe()["50%"])  → 2.0
+# ★자세한 설명: 숫자 Series 의 describe() 는 count·mean·std·min·25%·50%·75%·max 여덟 값을 담은 float Series 를 돌려줘. 전부 NaN 을 빼고 계산해.
+#   글자 열에 쓰면 count·unique·top(최빈값)·freq(그 개수) 네 줄로 바뀌어.
+#   · std 는 표본 표준편차(분모 n-1)라서 numpy np.std 기본값(분모 n)과 달라.
+#   예) pd.Series(["x", "y", "x"]).describe()["top"]  → 'x'
+#   예) float(np.std([1, 2, 3]))  → 0.816496580927726
 print(df["최대사출속도"].describe().to_string())
 print()
 print("    사출기 describe() - 글자 열에도 걸립니다")
@@ -776,6 +843,12 @@ print("    그런데 숫자로 적혀 있는 것들")
 #   True 를 sum() 하면 해당하는 칸 수가 나와!
 #   · eq 는 equal(같다)의 줄임말
 #   예) int(pd.Series([0, 5, 0]).eq(0).sum())  → 2
+# ★자세한 설명: eq(0) 은 == 0 과 같은 bool Series 를 돌려주는 메서드 버전이야. ne(!=), lt(<), le(<=), gt(>), ge(>=) 도 있어.
+#   메서드라서 점으로 이어 쓰기(체이닝)가 편하고 괄호가 줄어들어.
+#   · NaN 은 eq(0) 에서 False 라서 빈 칸이 0 으로 세어질 걱정은 없어.
+#   · 실수(float)는 계산 오차가 있어서 eq 로 '딱 같은지' 비교하면 틀릴 수 있어.
+#   예) pd.Series([0, None, 3]).eq(0).tolist()  → [True, False, False]
+#   예) 0.1 + 0.2 == 0.3  → False
 print("    사출압력 == 0     :", int(log["사출압력"].eq(0).sum()), "개")
 print("    스크루속도 == -999:", int(log["스크루속도"].eq(-999).sum()), "개")
 print("    배럴온도 == 999   :", int(log["배럴온도"].eq(999).sum()), "개")
@@ -865,6 +938,10 @@ print("    RULES =", RULES)
 #   RULES 같은 사전을 주면 열마다 다른 규칙을 적용해~
 #   · parse_dates=["열이름"] 은 그 열을 시간으로 읽으라는 뜻
 #   · 원본 파일은 안 바뀌어. 읽을 때만 바꿔 읽는 거야
+# ★자세한 설명: na_values 에 사전 {열이름: [값들]} 을 주면 읽는 순간 그 열에서만 해당 값을 NaN 으로 바꿔 넣어. 다른 열의 같은 값은 그대로야.
+#   리스트를 주면 모든 열에 적용되고, 기본 NA 목록("", "NA" 등)도 keep_default_na=True(기본)라 계속 같이 적용돼.
+#   · parse_dates=["측정시각"] 으로 지정한 열은 str 이 아니라 datetime64 자료형으로 읽혀.
+#   · 파일 자체는 안 바뀌어. 다시 그냥 read_csv 하면 999 가 그대로 나와.
 clean = pd.read_csv(
     LOG, encoding="utf-8-sig", na_values=RULES, parse_dates=["측정시각"]
 )
@@ -881,6 +958,12 @@ print("    평균이 어떻게 바뀌었나 - 규칙 적용 전 -> 후")
 #   · 6s 의 s 는 글자(string)라는 뜻이야
 #   예) f"{3.14159:8.2f}"  → '    3.14'
 #   예) f"{'ab':6s}|"  → 'ab    |'
+# ★자세한 설명: f"{값:8.2f}" 의 콜론 뒤는 형식 지정자야. 8 은 최소 폭, .2 는 소수 자리, f 는 고정소수점, s 는 글자(str)를 뜻해.
+#   숫자는 기본 오른쪽 정렬, 글자는 왼쪽 정렬이야. <, >, ^ 로 바꿀 수 있어.
+#   · 한글은 화면에서 두 칸을 먹지만 파이썬은 한 글자로 세서, 한글 섞인 열은 줄이 살짝 어긋날 수 있어.
+#   · 숫자에 s 를 쓰거나 글자에 f 를 쓰면 ValueError 가 나.
+#   예) f"{'ab':>6s}|"  → '    ab|'
+#   예) f"{1234.5:,.1f}"  → '1,234.5'
 for col in ("배럴온도", "스크루속도", "사출압력"):
     print(f"      {col:6s} {log[col].mean():8.2f} -> {clean[col].mean():8.2f}")
 # 세 열을 한 줄씩 나란히 찍으려고 for 문을 썼습니다. 바뀌는 건 열 이름뿐입니다.
@@ -943,6 +1026,11 @@ print("    사출기가 빈 줄")
 #   쉼표 앞은 '어느 줄', 뒤는 '어느 열'이야~
 #   · loc 은 소괄호가 아니라 대괄호 [] 를 써. 자주 헷갈려!
 #   예) pd.DataFrame({"a": [1, None], "b": [3, 4]}).loc[lambda d: d["a"].isna(), "b"].tolist()  → [4]
+# ★자세한 설명: loc[행, 열] 은 이름(라벨) 기준 고르기야. 행 자리에 bool Series 를 주면 True 인 줄만, 열 자리에 리스트를 주면 그 열들만 남긴 DataFrame 을 돌려줘.
+#   열 자리에 이름 하나(str)만 주면 Series 가 나와.
+#   · 열 이름에 오타가 있으면 KeyError.
+#   · 값을 넣을 때도 df.loc[조건, 열] = 값 처럼 loc 한 번에 써야 원본에 들어가.
+#   예) type(pd.DataFrame({"a": [1], "b": [2]}).loc[:, "a"]).__name__  → 'Series'
 print(
     log.loc[log["사출기"].isna(), ["측정시각", "사출기", "배럴온도"]].to_string(
         index=False
@@ -1060,6 +1148,12 @@ print()
 #   · .str 없이 text.strip() 하면 에러가 나
 #   예) pd.Series(["  a ", "   "]).str.strip().tolist()  → ['a', '']
 #   예) int(pd.Series(["a", ""]).replace("", pd.NA).isna().sum())  → 1
+# ★자세한 설명: .str.strip() 은 칸마다 앞뒤 공백(스페이스·탭·줄바꿈)을 지운 새 Series 를 만들고, replace("", pd.NA) 는 값이 정확히 "" 인 칸만 빈 칸으로 바꿔.
+#   replace 는 '칸 전체가 같은 값' 일 때만 바꿔. 글자 일부를 바꾸려면 .str.replace 를 써야 해.
+#   · 원래 빈 칸에 .str.strip() 을 해도 에러 없이 빈 칸으로 남아.
+#   · 숫자 열에 .str 을 쓰면 AttributeError 가 나.
+#   예) pd.Series(["ab"]).replace("a", "x").tolist()  → ['ab']
+#   예) pd.Series(["ab"]).str.replace("a", "x").tolist()  → ['xb']
 text = text.str.strip().replace("", pd.NA)  # 공백 떼고 -> 빈 글자만 빈 칸으로
 print("    strip 하고 빈 글자를 빈 칸으로 바꾼 뒤")
 print(text.to_string())
@@ -1072,6 +1166,10 @@ reg = pd.Series([1, None, 3])  # 보통 정수형으로 넣으면
 #   · 보통은 빈 칸이 끼면 1 이 1.0 으로 바뀌어
 #   예) str(pd.Series([1, None], dtype="Int64").dtype)  → 'Int64'
 #   예) str(pd.Series([1, None]).dtype)  → 'float64'
+# ★자세한 설명: "Int64" 는 pandas 의 nullable 정수 자료형이라 값과 '빈 칸 표시' 를 따로 들고 있어서, 정수를 float 으로 안 바꾸고도 빈 칸을 담아. 빈 칸은 <NA> 로 보여.
+#   소문자 "int64" 는 numpy 자료형이라 빈 칸을 못 담아서, None 이 섞이면 에러가 나.
+#   · <NA> 는 비교 결과도 <NA> 라서 if 문에 그대로 넣으면 TypeError 가 나.
+#   예) pd.Series([1, None], dtype="Int64").tolist()  → [1, <NA>]
 nul = pd.Series([1, None, 3], dtype="Int64")  # 빈 칸을 담을 수 있는 정수형으로 넣으면
 print("    같은 값을 두 가지 자료형으로")
 print("    reg.dtype:", reg.dtype, " / nul.dtype:", nul.dtype)
@@ -1181,6 +1279,10 @@ count = df.isna().sum()  # 열마다 빈 칸 개수 (22개 숫자)
 #   count 가 열 22개짜리 묶음이라 한 번에 전부 나눠져~
 #   · for 를 안 써도 되는 게 판다스의 매력이야 히히
 #   예) (pd.Series([1, 2]) / 4 * 100).tolist()  → [25.0, 50.0]
+# ★자세한 설명: Series / 숫자 는 브로드캐스팅이라 22개 칸 모두에 같은 나눗셈을 해서, 같은 index(열 이름)를 가진 새 float Series 를 돌려줘.
+#   파이썬 3 의 / 는 항상 실수 나눗셈이라 정수끼리 나눠도 float64 야.
+#   · 분모가 0 이면 에러 대신 inf 나 nan 이 나와. 조용히 넘어가니 조심!
+#   예) (pd.Series([1, 0]) / 0).tolist()  → [inf, nan]
 ratio = count / len(df) * 100  # 그 개수를 전체 줄 수로 나눠 퍼센트로
 # 분모를 250 이라고 손으로 적지 않고 len(df) 로 썼습니다. 데이터 줄 수가 바뀌면 분모도 따라 바뀝니다.
 
@@ -1213,6 +1315,10 @@ print(
 #   · size 는 함수가 아니라서 () 를 안 붙여
 #   · len(df) 는 행 수만 세니까 둘을 섞지 마!
 #   예) pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]}).size  → 6
+# ★자세한 설명: size 는 속성(attribute)이라 () 없이 행 수 × 열 수를 int 로 바로 돌려줘. shape 는 (행, 열) 튜플이야.
+#   그래서 빈 칸 수 ÷ size 는 '칸 기준' 비율이고, ÷ len(df) 은 '행 기준' 비율이야.
+#   · size 는 NaN 칸도 포함해서 세. NaN 을 뺀 개수는 count() 야.
+#   예) pd.DataFrame({"a": [1, None]}).shape  → (2, 1)
 print(
     "    (2) 표 전체 칸이 얼마나 비었나?    ",
     int(df.isna().sum().sum()),
@@ -1240,6 +1346,10 @@ print(
 #   빈 칸이 한 개라도 있는 줄을 세는 거야~
 #   · axis=1 은 옆으로 훑어서 줄마다 답 하나!
 #   예) pd.DataFrame({"a": [1, None], "b": [3, 4]}).isna().any(axis=1).tolist()  → [False, True]
+# ★자세한 설명: any(axis=1) 은 줄마다 열들을 훑어 True 가 하나라도 있으면 True 인 bool Series(길이 = 행 수)를 돌려줘. axis=0(기본)이면 열마다 하나씩이야.
+#   짝꿍 all(axis=1) 은 '전부 True' 일 때만 True 야.
+#   · 결과를 sum() 하면 '줄 수' 가 나와. 칸 수(isna().sum().sum())와 헷갈리지 마.
+#   예) pd.DataFrame({"a": [True, False], "b": [False, False]}).any().tolist()  → [True, False]
 print(
     "    (4) 빈 칸이 하나라도 있는 줄?      ",
     int(df.isna().any(axis=1).sum()),
@@ -1256,6 +1366,11 @@ print("    뒤 절반 미리 보기 - 지우면 이만큼 남습니다")
 #   · df 원본은 그대로야. 안심해
 #   예) pd.DataFrame({"a": [1, None], "b": [3, 4]}).dropna().shape  → (1, 2)
 #   예) pd.DataFrame({"a": [1, None], "b": [3, 4]}).dropna(axis=1).shape  → (2, 1)
+# ★자세한 설명: dropna() 는 기본(axis=0, how="any")으로 NaN 이 한 칸이라도 있는 행을 뺀 새 DataFrame 을 돌려줘. axis=1 이면 같은 규칙을 열에 적용해.
+#   how="all" 은 전부 NaN 인 것만, thresh=n 은 값이 n 개 미만인 것을 빼.
+#   · inplace=True 는 원본을 바꾸고 None 을 돌려줘서, df = df.dropna(inplace=True) 로 쓰면 df 가 None 이 돼.
+#   · 남은 행의 index 는 띄엄띄엄 그대로야.
+#   예) pd.DataFrame({"a": [None, 1]}).dropna().index.tolist()  → [1]
 print("    df.dropna() 하면      :", df.dropna().shape, " (줄을 버린 경우)")
 print("    df.dropna(axis=1) 하면:", df.dropna(axis=1).shape, " (칸을 버린 경우)")
 
@@ -1340,6 +1455,10 @@ print()
 #   axis 를 안 쓰면 세로(열마다)로 더해~
 #   · per_row 는 뒤에서 계속 쓰니까 이름을 기억해 둬
 #   예) pd.DataFrame({"a": [None, 1], "b": [None, None]}).isna().sum(axis=1).tolist()  → [2, 1]
+# ★자세한 설명: isna().sum(axis=1) 은 bool 표를 가로로 더해서, 행 index 를 그대로 가진 정수 Series(줄마다 빈 칸 개수)를 돌려줘.
+#   axis=0 은 "index", axis=1 은 "columns" 라고 글자로 써도 같아.
+#   · 헷갈리면 결과 길이를 봐. 열 개수만큼이면 axis=0, 행 개수만큼이면 axis=1.
+#   예) pd.DataFrame({"a": [None, 1], "b": [None, None]}).isna().sum(axis="columns").tolist()  → [2, 1]
 per_row = df.isna().sum(axis=1)  # 줄마다 빈 칸이 몇 개인지
 print("    axis=1 - 줄마다 하나씩. 결과 개수 = 줄 수 250")
 print(per_row.head().to_string())
@@ -1371,6 +1490,10 @@ print()
 #   빈 칸이 5개 이상인 줄만 모은 작은 표가 many!
 #   · >= 는 '이상', > 는 '초과'. 헷갈리면 경계값을 넣어 봐
 #   예) pd.Series([3, 5, 7]).loc[lambda s: s >= 5].tolist()  → [5, 7]
+# ★자세한 설명: df.loc[bool Series] 는 bool 의 index 와 df 의 index 를 맞춰서 True 인 행만 남긴 새 DataFrame 을 돌려줘. 열은 전부 그대로야.
+#   per_row 가 df 에서 나왔으니 index 가 똑같아서 안전하게 맞아.
+#   · 그 뒤 many["사출기"].value_counts() 처럼 고른 표에 바로 다른 계산을 이어 붙일 수 있어.
+#   예) pd.DataFrame({"v": [1, 9]}).loc[pd.Series([False, True])].index.tolist()  → [1]
 many = df.loc[per_row >= 5]  # 5칸 이상 빈 줄만. 5 는 이 파일에서 정한 기준입니다
 print("    빈 칸 5개 이상인 줄:", many.shape)
 print("    그 줄들의 사출기 분포:", many["사출기"].value_counts().to_dict())
@@ -1383,6 +1506,12 @@ print("    결측률 상위 3개 - kind='stable' 주고:")
 #   · head(3) 으로 위에서 3개만!
 #   예) pd.Series([1, 3, 2]).sort_values(ascending=False).tolist()  → [3, 2, 1]
 #   예) pd.Series([5, 9, 9], index=["x", "y", "z"]).sort_values(ascending=False, kind="stable").index.tolist()  → ['y', 'z', 'x']
+# ★자세한 설명: sort_values 는 값 기준으로 정렬한 새 Series 를 돌려주고, kind 로 정렬 방식을 골라. 기본 quicksort 는 동점끼리 순서를 보장 안 하고, "stable" 은 원래 순서를 지켜.
+#   NaN 은 기본으로 맨 뒤에 가(na_position="last").
+#   · 정렬해도 index 는 값을 따라 움직여. 원래 위치가 index 에 남아 있는 거야.
+#   · 원본은 안 바뀌니 결과를 변수에 다시 담아야 해.
+#   예) pd.Series([2, None, 1]).sort_values().tolist()  → [1.0, 2.0, nan]
+#   예) pd.Series([3, 1]).sort_values().index.tolist()  → [1, 0]
 print(ratio.sort_values(ascending=False, kind="stable").head(3).to_string())
 
 # +-------------------------------------------------------------------------+
@@ -1476,6 +1605,11 @@ print(
 #   · 비교식을 같이 쓸 땐 (a > 1) & (b > 1) 처럼 괄호 필수
 #   예) (np.array([True, True, False]) ^ np.array([True, False, False])).tolist()  → [False, True, False]
 #   예) (np.array([True, False]) & np.array([True, True])).tolist()  → [True, False]
+# ★자세한 설명: bool Series 끼리의 &, |, ^ 는 같은 index 끼리 짝지어 칸마다 논리 연산을 해서 새 bool Series 를 돌려줘. ^(XOR)는 두 값이 서로 다를 때만 True 야.
+#   and/or 는 Series 전체를 True/False 하나로 바꾸려 해서 ValueError(The truth value of a Series is ambiguous)가 나.
+#   · & | ^ 는 > 나 == 보다 먼저 계산돼서 비교식은 꼭 괄호로 감싸야 해.
+#   · a ^ b 는 a != b 와 같은 결과야.
+#   예) (pd.Series([True, False]) != pd.Series([True, True])).tolist()  → [False, True]
 print(
     "            한쪽만 빈 줄:",
     int((df["최대사출압"].isna() ^ df["전환압력"].isna()).sum()),
@@ -1526,6 +1660,11 @@ print(
 #   조건이 True 면 조용히 지나가고, False 면 AssertionError 로 멈춰.
 #   · 셋(2칸·1칸·0칸)을 더하면 전체 줄 수가 돼야 한다는 검산!
 #   · 화면에 아무것도 안 나오면 통과한 거야 ㅎㅎ
+# ★자세한 설명: assert 조건 은 조건이 False 면 AssertionError 를 던져 멈추고, True 면 아무 일도 안 해. assert 조건, "메시지" 로 쓰면 에러에 메시지가 붙어.
+#   (per_twin == 2).sum() 같은 결과는 numpy 정수라서 int( ) 로 감싸 len(df) 와 비교했어.
+#   · python -O 옵션으로 실행하면 assert 가 통째로 무시돼. 꼭 막아야 하는 검사는 if + raise 로 써.
+#   · assert (조건, "메시지") 처럼 괄호로 묶으면 튜플이라 항상 참이 돼서 검사가 안 돼.
+#   예) bool((False, "메시지"))  → True
 assert int(
     (per_twin == 2).sum() + (per_twin == 1).sum() + (per_twin == 0).sum()
 ) == len(df)
@@ -1542,6 +1681,10 @@ print("    둘 다 빈 109줄의 불량률:", round(df.loc[both, TARGET].mean() 
 #   · 1 이 불량이라서 평균이 곧 '1 의 비율'이 되는 거야
 #   예) (~np.array([True, False])).tolist()  → [False, True]
 #   예) float(pd.Series([0, 1, 0, 1]).mean())  → 0.5
+# ★자세한 설명: ~ 는 bool Series 를 칸마다 뒤집어. df.loc[~both, TARGET] 은 both 가 False 인 줄의 TARGET 열(Series)을 꺼내고, mean() 이 1 의 비율(float)을 돌려줘.
+#   0/1 열의 평균 × 100 = 퍼센트, round(…, 1) 은 소수 첫째 자리야.
+#   · ~ 는 bool 에만 써야 해. 정수 Series 에 쓰면 비트 반전이라 1 이 -2 가 돼.
+#   예) (~pd.Series([1, 0])).tolist()  → [-2, -1]
 print("    나머지 141줄의 불량률  :", round(df.loc[~both, TARGET].mean() * 100, 1), "%")
 
 # +-------------------------------------------------------------------------+
@@ -1646,6 +1789,11 @@ print("    사출기별 평균 빈 칸 수 (한 줄당 22칸 중)")
 #   per_row 를 사출기별로 나눠 평균을 내~
 #   · 순서는 "무엇을.groupby(기준).계산()"
 #   예) pd.Series([1, 3, 10]).groupby(pd.Series(["A", "A", "B"])).mean().tolist()  → [2.0, 10.0]
+# ★자세한 설명: per_row.groupby(df["사출기"]) 는 같은 index 끼리 짝지어 사출기 값별로 묶고, mean() 이 묶음마다 평균 하나씩 담긴 Series(index = 그룹 이름)를 돌려줘.
+#   묶는 기준은 열 이름뿐 아니라 이렇게 index 가 같은 다른 Series 를 줘도 돼.
+#   · 기준 값이 NaN 인 줄은 기본(dropna=True)으로 어느 그룹에도 안 들어가. dropna=False 를 주면 NaN 그룹이 생겨.
+#   · 그룹 이름은 기본(sort=True)으로 정렬돼서 나와.
+#   예) pd.Series([1, 2, 3]).groupby(pd.Series(["A", None, "A"])).mean().to_dict()  → {'A': 2.0}
 print(per_row.groupby(df["사출기"]).mean().round(2).to_string())
 print()
 print("    불량여부별 평균 빈 칸 수")
@@ -1739,6 +1887,11 @@ print("[14] 열별 요약표를 만들어 저장합니다")
 #   count 와 ratio 의 행 이름표가 같아서 줄이 착착 맞아.
 #   · 바로 아래 .copy() 는 "따로 복사본 줘" 라는 뜻
 #   예) pd.DataFrame({"n": [1, 2], "r": [10, 20]}).shape  → (2, 2)
+# ★자세한 설명: 사전의 값이 Series 면, pd.DataFrame 은 Series 들의 index 를 합쳐 줄을 맞춘 뒤 열로 붙여. 키가 열 이름이 돼.
+#   한쪽에만 있는 index 의 다른 칸은 NaN 으로 채워져.
+#   · 값이 리스트면 index 맞추기 없이 순서대로 붙고, 길이가 다르면 ValueError 가 나.
+#   · 바로 아래 loc[...].copy() 는 고른 결과를 독립된 새 표로 만들어, 뒤에서 열을 추가해도 원본 summary 와 엮이지 않게 해.
+#   예) pd.DataFrame({"x": pd.Series([1], index=["a"]), "y": pd.Series([2], index=["b"])}).shape  → (2, 2)
 summary = pd.DataFrame({"결측개수": count, "결측률_%": ratio})  # 22행 2열
 summary = summary.loc[summary["결측개수"] > 0].copy()  # 빈 칸 있는 12행만
 print("    22행에서", len(summary), "행으로 좁혔습니다")
@@ -1750,6 +1903,10 @@ print()
 #   · 그래서 순서가 중요해. 정답 열 검사가 맨 위!
 #   · col in [...] 은 "목록 안에 있니?" 야
 #   예) (lambda rate: "대체" if rate < 5 else "확인" if rate < 40 else "제거")(40)  → '제거'
+# ★자세한 설명: def 는 함수 객체를 만들어 이름 direction 에 묶어 두기만 하고, 본문은 direction(...) 으로 호출될 때마다 실행돼. return 을 만나면 그 값을 돌려주고 바로 끝나.
+#   그래서 if 뒤에 elif 를 안 써도, 앞에서 return 하면 아래 if 는 실행되지 않아.
+#   · 함수 첫 줄의 """...""" 는 docstring 이라 help(direction) 으로 볼 수 있어.
+#   · 맨 끝 return "제거 포함 검토" 가 없으면, 어느 if 에도 안 걸린 경우 None 이 돌아와.
 def direction(col, rate):
     """결측률과 열의 역할을 보고 '사람이 확인할 방향' 을 한 줄로 돌려줍니다
 
@@ -1774,6 +1931,11 @@ report = summary.sort_values("결측률_%", ascending=False, kind="stable").copy
 #   · for c, r 처럼 변수 두 개로 받는 게 포인트
 #   · 결과 리스트를 report["새이름"] 에 넣으면 새 열 완성
 #   예) [i for i, r in pd.DataFrame({"v": [1, 2]}, index=["x", "y"]).iterrows()]  → ['x', 'y']
+# ★자세한 설명: iterrows() 는 행마다 (index 값, 그 행을 담은 Series) 튜플을 하나씩 내주는 반복자야. 행 Series 의 index 는 열 이름이라 r["결측률_%"] 로 꺼내.
+#   행을 Series 하나로 만들면서 자료형이 하나로 합쳐져, 정수 열이 float 으로 바뀔 수 있어.
+#   · 느려서 큰 표에는 비추. 보통 열 단위 연산이나 .map 이 훨씬 빨라.
+#   · r 을 고쳐도 원본 표는 안 바뀌어.
+#   예) str(next(pd.DataFrame({"a": [1], "b": [2.5]}).iterrows())[1].dtype)  → 'float64'
 report["검토방향"] = [direction(c, r["결측률_%"]) for c, r in report.iterrows()]
 # 위 줄을 조각내 읽으면
 #   report.iterrows()   표를 한 줄씩 (행 이름표, 그 행) 짝으로 꺼내 줍니다
@@ -1793,6 +1955,10 @@ path = os.path.join(OUT, "결측요약.csv")
 #   · index_label="열" 은 행 이름표 칸에 붙일 제목
 #   · utf-8-sig 로 저장해야 엑셀에서 한글이 안 깨져
 #   예) pd.DataFrame({"a": [1.26], "b": [1.26]}).round({"a": 1}).values.tolist()  → [[1.3, 1.26]]
+# ★자세한 설명: round({"열": 1}) 은 사전에 적은 열만 반올림한 새 DataFrame 을, to_csv 는 그걸 파일로 쓰고 None 을 돌려줘.
+#   기본 index=True 라서 행 이름표도 첫 열로 저장되고, index_label 이 그 첫 열의 제목이 돼.
+#   · 같은 이름 파일이 있으면 묻지 않고 덮어써. 엑셀에서 그 파일을 열어 둔 채면 PermissionError 가 나.
+#   예) pd.DataFrame({"a": [1.26], "b": [1.26]}).round(1).values.tolist()  → [[1.3, 1.3]]
 report.round({"결측률_%": 1}).to_csv(path, encoding="utf-8-sig", index_label="열")
 print("    저장:", os.path.basename(path))
 print("    저장 폴더:", OUT_SHOW)
@@ -2056,6 +2222,11 @@ print("[16-4] thresh - 유효값의 최소 개수입니다. 빈 칸 개수가 �
 #   빈 칸 개수가 아니라 채워진 칸 개수인 거 조심~
 #   · 22열에서 thresh=20 이면 빈 칸 2개까지 통과
 #   예) pd.DataFrame({"a": [1, None], "b": [2, None], "c": [3, 4]}).dropna(thresh=2).shape  → (1, 3)
+# ★자세한 설명: dropna(thresh=n) 은 줄마다 NaN 이 아닌 칸 수를 세서 n 이상인 줄만 남긴 새 DataFrame 을 돌려줘.
+#   '남길 조건(값 개수)' 이라 빈 칸 기준인 how 와 방향이 반대야.
+#   · 빈 칸 k 개 이하를 남기려면 thresh = 열 수 - k 로 바꿔 적어.
+#   · how 와 thresh 는 같이 못 써. 같이 주면 TypeError 가 나.
+#   예) pd.DataFrame({"a": [1, None], "b": [None, None]}).dropna(thresh=1).index.tolist()  → [0]
 print("    thresh=20 :", df.dropna(thresh=20).shape)
 print("    검산) 빈 칸이 2개 이하인 행 :", int((per_row <= 2).sum()), "행")
 print("    thresh=2  :", df.dropna(thresh=2).shape, " <- 거꾸로 읽으면 이렇게 됩니다")
@@ -2073,6 +2244,10 @@ print("    정답 열의 빈 칸:", int(df[TARGET].isna().sum()), "개")
 #   다른 열이 비어 있어도 신경 안 써!
 #   · subset 은 [TARGET] 처럼 리스트로 적는 게 좋아
 #   예) pd.DataFrame({"y": [0, None], "x": [None, 1]}).dropna(subset=["y"]).shape  → (1, 2)
+# ★자세한 설명: subset=[열들] 을 주면 그 열들의 NaN 만 보고 행을 지울지 정해. 결과 표에는 여전히 모든 열이 들어 있어.
+#   how="all", subset=FEATURES 는 '입력 열이 전부 빈 줄' 만 지운다는 뜻이야.
+#   · subset 에 없는 열 이름을 쓰면 KeyError.
+#   예) pd.DataFrame({"x": [None, None], "y": [None, 1]}).dropna(how="all", subset=["x", "y"]).shape  → (1, 2)
 print(
     "    subset=[정답]  :",
     df.dropna(subset=[TARGET]).shape,
@@ -2169,6 +2344,11 @@ for v in (0, 1):
     #   == 0 으로 "빈 칸 없는 줄"을 True 로 만들고 sum() 으로 세~
     #   · 아래 label 은 한 줄 if: 참이면 앞 값, 아니면 뒤 값
     #   예) "정상" if 1 == 0 else "불량"  → '불량'
+    # ★자세한 설명: part.isna().sum(axis=1) 은 행마다 빈 칸 수, == 0 으로 bool Series, 마지막 sum() 으로 True 개수를 얻고 int( ) 로 파이썬 int 로 바꿔.
+    #   A if 조건 else B 는 '조건부 표현식' 이라 값 하나를 돌려줘서 변수에 바로 담을 수 있어.
+    #   · 조건부 표현식은 값 하나짜리 조건에만 써. Series 를 넣으면 ValueError(ambiguous). 칸마다 고르려면 np.where 를 써.
+    #   · f-string 의 {len(part):3d} 는 3칸 폭 정수, {값:.1f} 는 소수 첫째 자리야.
+    #   예) np.where(pd.Series([0, 1]) == 0, "정상", "불량").tolist()  → ['정상', '불량']
     clean_n = int((part.isna().sum(axis=1) == 0).sum())
     label = "정상" if v == 0 else "불량"
     print(
@@ -2196,6 +2376,10 @@ print("    결측률 상위 4개:")
 #   · {r:.3f} 는 소수 셋째 자리까지 보여 주기
 #   예) [k for k, v in pd.Series([0.1, 0.4], index=["a", "b"]).items()]  → ['a', 'b']
 #   예) f"{0.436:.3f}"  → '0.436'
+# ★자세한 설명: Series.items() 는 (index 값, 값) 튜플을 차례로 내주는 반복자야. 정렬 → 앞 4개 → items 순서라 결측률 큰 열부터 나와.
+#   DataFrame.items() 는 (열 이름, 열 Series) 짝을 내줘서 Series 쪽과 단위가 달라.
+#   · 아래 rate.ge(0.40) 은 rate >= 0.40 과 같은 bool Series 야.
+#   예) [k for k, v in pd.DataFrame({"a": [1], "b": [2]}).items()]  → ['a', 'b']
 for name, r in rate.sort_values(ascending=False).head(4).items():
     print(f"      {name:10s} {r:.3f}")
 print(
@@ -2217,6 +2401,10 @@ drop_cols = rate[rate >= 0.40].index.tolist()  # 40% '이상' 이므로 >= 를 �
 #   dropna 는 빈 칸 기준, drop 은 내가 이름을 콕 집어 빼는 거야~
 #   · columns= 를 빼먹으면 행 이름에서 찾다가 KeyError 가 나
 #   예) pd.DataFrame({"a": [1], "b": [2]}).drop(columns=["b"]).columns.tolist()  → ['a']
+# ★자세한 설명: drop(columns=목록) 은 그 열들을 뺀 새 DataFrame 을 돌려줘. drop(목록, axis=1) 과 같은 뜻이야.
+#   목록에 없는 열이 하나라도 있으면 KeyError. errors="ignore" 를 주면 조용히 넘어가.
+#   · .copy() 로 base 를 독립된 표로 만들어 두면, 이후에 base 를 고쳐도 df 쪽은 안전해.
+#   예) pd.DataFrame({"a": [1]}).drop(columns=["z"], errors="ignore").shape  → (1, 1)
 base = df.drop(columns=drop_cols).copy()  # 뒤에서 두 길을 비교할 공통 출발점
 print("    빼는 열:", drop_cols)
 print("    결과:", base.shape, " 남은 빈 칸:", int(base.isna().sum().sum()), "개")
@@ -2243,6 +2431,10 @@ ways = {
 #   · for k, v in ways.items() 로 방식마다 사전을 하나씩 생산
 #   · 긴 코드는 안쪽 { } 부터 읽으면 쉬워
 #   예) pd.DataFrame([{"n": k, "v": v} for k, v in {"a": 1, "b": 2}.items()]).shape  → (2, 2)
+# ★자세한 설명: pd.DataFrame(사전들의 리스트) 는 사전 하나를 한 행으로 만들고, 모든 사전의 키를 모아 열을 만들어. 열 순서는 처음 나온 키 순서야.
+#   어떤 사전에 키가 빠져 있으면 그 칸은 NaN 이 돼.
+#   · 행을 리스트에 모았다가 마지막에 한 번 표로 만드는 게, 반복문 안에서 표에 줄을 하나씩 붙이는 것보다 훨씬 빨라.
+#   예) pd.DataFrame([{"a": 1}, {"b": 2}]).isna().sum().tolist()  → [1, 1]
 table = pd.DataFrame(
     [
         {
@@ -2327,6 +2519,11 @@ print("    원본      :", ident.tolist())
 #   여기선 '미상' 이라는 글자를 넣어~
 #   · 원본 ident 는 그대로고 채운 새 열이 나와
 #   예) pd.Series(["a", None]).fillna("미상").tolist()  → ['a', '미상']
+# ★자세한 설명: fillna(값) 은 NaN 인 칸만 그 값으로 바꾼 새 Series 를 돌려줘. 값이 있는 칸은 손대지 않아.
+#   숫자 열에 글자를 채우면 자료형이 object 로 바뀌어 숫자 계산이 어려워져.
+#   · 원본에 반영하려면 결과를 다시 담아야 해(ident = ident.fillna(...)).
+#   · 채우면 어디가 비었었는지 사라지니, 미리 isna() 마스크를 남겨 둬.
+#   예) str(pd.Series([1.0, None]).fillna("미상").dtype)  → 'object'
 print("    fillna('미상'):", ident.fillna("미상").tolist())
 print("    확인해야 할 행:", int(mask.sum()), "건  <- 화면만 바뀌었고 여전히 모릅니다")
 # 비유: 빈 칸을 채우기 전에 '어느 칸이 비어 있었는지' 쪽지에 먼저 적어 둡니다.
@@ -2346,6 +2543,11 @@ print("    mode()  :", grade.mode().tolist(), " <- L 이 세 번, M·H 가 한 �
 #   · fillna(grade.mode()) 처럼 iloc[0] 을 빼면 번호가 맞는 칸만 채워져
 #   예) pd.Series(["L", "M", "L"]).mode().tolist()  → ['L']
 #   예) pd.Series(["B", "A"]).mode().iloc[0]  → 'A'
+# ★자세한 설명: mode() 는 가장 많이 나온 값(들)을 정렬된 Series 로 돌려줘. 동률이면 여러 개가 다 들어 있어서 iloc[0] 으로 하나를 골라.
+#   NaN 은 기본(dropna=True)으로 세지 않아.
+#   · iloc[0] 없이 fillna(Series) 를 넣으면 index 가 같은 칸끼리만 채워서, 0번 줄만 채워지는 버그가 생겨.
+#   · 값이 전부 NaN 이면 mode() 가 빈 Series 라서 iloc[0] 에서 IndexError.
+#   예) pd.Series([None, "a", None]).fillna(pd.Series(["Z"])).tolist()  → ['Z', 'a', nan]
 print("    채운 뒤 :", grade.fillna(grade.mode().iloc[0]).tolist())
 print(
     "    동률이면:",
@@ -2379,6 +2581,10 @@ print("    mean()   :", demo.mean(), "  <- (1+2+3+4+100)/5. 빈 칸은 분모에
 #   · 값이 짝수 개면 가운데 두 개의 평균이야
 #   예) float(pd.Series([1, 2, 100]).median())  → 2.0
 #   예) float(pd.Series([1, 2, 3, 4]).median())  → 2.5
+# ★자세한 설명: median() 은 NaN 을 빼고 값을 정렬한 뒤 가운데 값을 float 로 돌려줘. 개수가 짝수면 가운데 두 값의 평균이야.
+#   평균은 모든 값의 크기를 더하니 큰 값 하나에 끌려가지만, 중앙값은 순서만 봐서 잘 안 흔들려(robust).
+#   · fillna(demo.median()) 은 값 하나(스칼라)라서 모든 빈 칸에 같은 값이 들어가.
+#   예) float(pd.Series([1, 2, 100, None]).median())  → 2.0
 print("    median() :", demo.median(), "   <- 줄 세워 가운데. 100 은 '끝의 하나' 일 뿐")
 print("    평균으로 채우면  :", demo.fillna(demo.mean()).tolist())
 print("    중앙값으로 채우면:", demo.fillna(demo.median()).tolist())
@@ -2417,6 +2623,11 @@ print("[20-3] 분포는 그림 없이도 봅니다 - 교재 14단원의 pd.cut")
 #   · (1235, 1240] 은 1235 초과, 1240 이하라는 뜻
 #   예) list(range(0, 11, 5))  → [0, 5, 10]
 #   예) pd.cut(pd.Series([3, 5, 8]), bins=[0, 5, 10]).value_counts().sort_index().tolist()  → [2, 1]
+# ★자세한 설명: pd.cut 은 bins 칸막이로 만든 구간마다 값을 배정해서 Categorical 자료형 Series 를 돌려줘. 기본은 오른쪽만 닫힌 (a, b] 구간이야.
+#   right=False 를 주면 [a, b) 로 바뀌어. 칸막이 밖 값이나 NaN 은 구간 없이 NaN 이 돼.
+#   · 맨 왼쪽 경계값 자체(여기선 1230)는 (1230, 1235] 에 안 들어가. include_lowest=True 로 포함시킬 수 있어.
+#   · value_counts() 는 개수순 정렬이라 sort_index() 로 구간 순서대로 다시 세웠어.
+#   예) pd.cut(pd.Series([0, 5]), bins=[0, 5, 10]).isna().tolist()  → [True, False]
 spread = pd.cut(df["최대사출압"], bins=range(1230, 1271, 5)).value_counts().sort_index()
 # 위 줄은 왼쪽부터 - pd.cut 으로 구간을 붙이고 → .value_counts() 로 구간마다 개수를 세고
 #   → .sort_index() 로 작은 구간부터 다시 세웁니다.
@@ -2487,6 +2698,11 @@ print(
 #   std() 는 값들이 얼마나 퍼져 있는지 알려 줘.
 #   · 쉼표로 변수 두 개를 한 번에 저장!
 #   예) float(pd.Series([1, 2, 3]).std())  → 1.0
+# ★자세한 설명: std() 는 NaN 을 빼고 표본 표준편차(ddof=1, 분모 n-1)를 float 로 돌려줘. lo, hi = A, B 는 오른쪽 튜플을 풀어 두 변수에 담는 '언패킹' 이야.
+#   평균으로 빈 칸을 채우면 평균은 그대로인데 퍼짐(std)은 줄어서 울타리가 좁아져.
+#   · ddof=0 을 주면 분모가 n 인 모표준편차(numpy 기본)가 돼.
+#   · 왼쪽 변수 수와 오른쪽 값 수가 다르면 ValueError.
+#   예) float(pd.Series([1, 2, 3]).std(ddof=0))  → 0.816496580927726
 lo, hi = press.mean() - 2 * press.std(), press.mean() + 2 * press.std()
 flo, fhi = (
     mean_fill.mean() - 2 * mean_fill.std(),
@@ -2520,6 +2736,11 @@ print("[20-6] 관계도 흐려집니다 - 교재 14단원의 corr 로 확인")
 #   · 빈 칸이 있는 줄은 짝에서 빼고 계산해
 #   · 상관이 높아도 원인이라는 증거는 아니야!
 #   예) round(float(pd.Series([1, 2, 3]).corr(pd.Series([2, 4, 6]))), 3)  → 1.0
+# ★자세한 설명: Series.corr(other) 는 두 Series 를 index 로 짝짓고, 둘 다 값이 있는 쌍만으로 피어슨 상관계수(-1~1 사이 float)를 계산해.
+#   method="spearman" 을 주면 순위 기반 상관이라 극단값에 덜 민감해.
+#   · 빈 칸을 평균으로 채우면 '평균 위치의 점' 이 늘어나서 상관이 약해 보이기 쉬워.
+#   · 한쪽 값이 전부 같으면(퍼짐 0) nan 이 나와.
+#   예) float(pd.Series([1, 2, 3]).corr(pd.Series([5, 5, 5])))  → nan
 print(
     f"    최대사출압 vs 전환압력   관측값만 {df['최대사출압'].corr(df['전환압력']):.3f}"
 )
@@ -2607,6 +2828,11 @@ print("    원본          :", row.tolist())
 #   · 맨 앞 빈 칸은 앞이 없어서 ffill 로 안 채워져
 #   예) pd.Series([1.0, None, None]).ffill(limit=1).fillna(-1).tolist()  → [1.0, 1.0, -1.0]
 #   예) pd.Series([None, 2.0]).bfill().tolist()  → [2.0, 2.0]
+# ★자세한 설명: ffill() 은 위에서 아래로 가며 마지막으로 본 값을 기억했다가 NaN 칸에 넣고, bfill() 은 아래에서 위로 가며 채운 새 Series 를 돌려줘.
+#   limit=n 은 연속된 NaN 중 n 칸까지만 채운다는 뜻이야.
+#   · 예전 방식 fillna(method="ffill") 은 이제 안 써. ffill() 을 직접 불러.
+#   · 순서에 기대는 방법이라, 시간순 정렬이 안 돼 있으면 엉뚱한 값을 끌어와.
+#   예) pd.Series([None, 1.0, None]).ffill().tolist()  → [nan, 1.0, 1.0]
 print("    ffill()       :", row.ffill().tolist(), " <- 앞 값을 뒤로 끌어옵니다")
 print("    ffill(limit=1):", row.ffill(limit=1).tolist(), " <- 연속 한 칸까지만")
 print("    bfill()       :", row.bfill().tolist(), " <- 뒤 값을 앞으로 당깁니다")
@@ -2640,6 +2866,10 @@ known = clean.loc[clean["사출기"].notna()].copy()
 #   먼저 사출기끼리 모으고, 그 안에서 시간순~
 #   · 앞값 채우기 전에는 꼭 정렬! 순서가 틀리면 엉뚱한 값을 가져와
 #   예) pd.DataFrame({"g": ["B", "A", "A"], "t": [1, 3, 2]}).sort_values(["g", "t"])["t"].tolist()  → [2, 3, 1]
+# ★자세한 설명: sort_values([열1, 열2]) 는 열1 로 먼저 정렬하고, 열1 이 같은 줄끼리만 열2 로 정렬한 새 DataFrame 을 돌려줘. index 는 줄을 따라 움직여.
+#   ascending=[True, False] 처럼 열마다 방향을 따로 줄 수 있어.
+#   · 없는 열 이름이면 KeyError.
+#   예) pd.DataFrame({"g": ["A", "A"], "t": [1, 2]}).sort_values(["g", "t"], ascending=[True, False])["t"].tolist()  → [2, 1]
 known = known.sort_values(["사출기", "측정시각"])  # 설비로 묶고 그 안에서 시간순
 print("    확인된 행", len(known), "/ 미확인 행", len(unknown))
 print(unknown[["측정시각", "배럴온도", "사출압력"]].to_string(index=False))
@@ -2684,6 +2914,11 @@ cand = known.groupby("사출기")["배럴온도"].ffill(
 #   온도를 잰 줄의 시각만 남기는 거야~
 #   · 불리언 인덱싱과 달리 길이가 안 줄어들어
 #   예) pd.Series([1, 2, 3]).where(pd.Series([True, False, True])).fillna(0).tolist()  → [1.0, 0.0, 3.0]
+# ★자세한 설명: where(cond) 는 cond 가 True 인 칸은 원래 값, False 인 칸은 NaN(시간 열이면 NaT)으로 바꾼 같은 길이의 새 Series 를 돌려줘. 두 번째 인자로 대신 넣을 값을 줄 수도 있어.
+#   mask(cond) 는 정반대로 True 인 칸을 지워.
+#   · 바로 아래 groupby(사출기).ffill() 은 그룹 안에서만 앞 값을 끌어와서, 다른 사출기의 시각이 넘어오지 않아.
+#   예) pd.Series([1, 2]).where(pd.Series([True, False]), 0).tolist()  → [1, 0]
+#   예) pd.Series([1, 2]).mask(pd.Series([True, False]), 0).tolist()  → [0, 2]
 seen_at = known["측정시각"].where(
     known["배럴온도"].notna()
 )  # (나) 온도가 관측된 행의 시각만
@@ -2693,6 +2928,12 @@ last_seen = seen_at.groupby(known["사출기"]).ffill()  # (다) 직전에 온�
 #   · le 는 <= (작거나 같다) 라는 뜻
 #   · 글자 상태의 시각은 뺄셈이 안 돼. 그래서 parse_dates 를 줬지!
 #   예) (pd.Timestamp("2024-05-07 08:02") - pd.Timestamp("2024-05-07 08:00")) == pd.Timedelta("2min")  → True
+# ★자세한 설명: datetime64 Series 끼리 빼면 칸마다 timedelta64 자료형(Timedelta)이 나오고, NaT 가 끼면 결과도 NaT 야.
+#   gap.le(pd.Timedelta("2min")) 은 gap <= 2분 인 bool Series 고, NaT 비교는 False 라서 저절로 걸러져.
+#   · 여러 줄에 걸친 & 조건은 바깥 괄호로 묶어서 줄바꿈해도 한 식으로 읽혀.
+#   · 글자 상태의 시각끼리 빼면 TypeError.
+#   예) pd.Timedelta("2min").total_seconds()  → 120.0
+#   예) pd.Series(pd.to_timedelta(["1min", None])).le(pd.Timedelta("2min")).tolist()  → [True, False]
 gap = known["측정시각"] - last_seen  # (라) 실제로 벌어진 시간 차이
 can_fill = (
     known["배럴온도"].isna()  # 빈 칸이고
@@ -2814,6 +3055,11 @@ print("    이 표는 세 줄뿐입니다. 250행짜리 표에 그대로 붙일 
 #   그래서 표 옆에 바로 붙이거나 fillna 에 넣기 좋아~
 #   · agg 는 묶음 수만큼, transform 은 줄 수만큼. 이 차이가 핵심!
 #   예) pd.Series([1, 3, 10]).groupby(pd.Series(["A", "A", "B"])).transform("mean").tolist()  → [2.0, 2.0, 10.0]
+# ★자세한 설명: groupby(...)["열"].transform("mean") 은 그룹마다 평균을 구한 뒤, 각 줄에 자기 그룹 평균을 붙여 원래와 같은 index·길이의 Series 를 돌려줘.
+#   그래서 fillna(gmean) 처럼 index 끼리 맞춰 넣기 좋아.
+#   · agg("mean") 은 그룹 수만큼 짧은 Series(index = 그룹 이름)라 바로 fillna 에 못 넣어.
+#   · 그룹 안 값이 전부 NaN 이면 그 그룹의 transform 결과도 NaN 이라 채워지지 않아.
+#   예) pd.Series([1.0, None, 5.0]).fillna(pd.Series([1.0, None, 5.0]).groupby(pd.Series(["A", "A", "B"])).transform("mean")).tolist()  → [1.0, 1.0, 5.0]
 gmean = df.groupby("사출기")["스크루속도"].transform("mean")
 print("    transform 결과 모양:", gmean.shape, " <- 250 으로 맞춰 줍니다")
 print("    앞 세 행:", gmean.head(3).round(2).tolist(), " <- 전부 1호기라 같은 값")
@@ -2839,6 +3085,9 @@ can = (
 #   can 이 True 인 줄의 스크루속도만 그룹 평균으로 바꿔~
 #   · work[can]["열"] = 값 처럼 대괄호를 두 번 이어 쓰면 원본이 안 바뀔 수 있어
 #   · 오른쪽도 같은 can 으로 골라 줄을 맞춰 줘
+# ★자세한 설명: work.loc[can, "스크루속도"] = 값 은 work 원본의 해당 칸에 직접 값을 써넣는 대입이야. 오른쪽이 Series 면 index 를 맞춰서 넣어.
+#   그래서 오른쪽 gmean.loc[can] 과 왼쪽 자리의 index 가 같아야 제자리에 들어가.
+#   · work[can]["열"] = 값 같은 '체인 대입' 은 중간에 생긴 사본에 쓰는 거라, pandas 3 에서는 원본이 절대 안 바뀌고 경고만 떠.
 work.loc[can, "스크루속도"] = gmean.loc[can]
 print("    빈 칸이던 자리:")
 print(
@@ -2971,6 +3220,10 @@ filled = base.copy()  # 길 ② 채운다
 #   .columns.tolist() 로 이름만 리스트로 받아~
 #   · 0/1 정답 열도 숫자라서 따라와. 아래 줄에서 걸러 내!
 #   예) pd.DataFrame({"a": [1], "b": ["x"]}).select_dtypes("number").columns.tolist()  → ['a']
+# ★자세한 설명: select_dtypes("number") 는 int·float 계열 열만 남긴 새 DataFrame 을 돌려주고, .columns.tolist() 로 그 열 이름 list 를 얻어.
+#   include=, exclude= 로 "object", "datetime", "bool" 같은 종류를 고르거나 뺄 수 있어.
+#   · 자료형으로는 '역할' 을 모르니, 정답 열은 아래 줄처럼 META 로 따로 빼야 해.
+#   예) pd.DataFrame({"a": [1], "b": [True], "c": [1.5]}).select_dtypes("number").columns.tolist()  → ['a', 'c']
 nums = base.select_dtypes("number").columns.tolist()
 inputs = [c for c in nums if c not in META]
 # 자료형으로 먼저 고르고, 역할(정답·식별)로 다시 고르는 두 단계입니다. 1번 섹션의 FEATURES 와 같은 모양입니다.
@@ -2996,6 +3249,11 @@ hole_at = base[inputs].isna()  # 채우기 전에 위치 저장
 #   med 는 열마다 하나씩 17개 값이야~
 #   · filled[inputs] = 로 받아야 실제로 저장돼
 #   예) pd.DataFrame({"a": [1, None], "b": [None, 5]}).fillna(pd.Series({"a": 7, "b": 9})).values.tolist()  → [[1.0, 9.0], [7.0, 5.0]]
+# ★자세한 설명: DataFrame.fillna(Series) 는 Series 의 index(열 이름)와 표의 열 이름을 맞춰서, 열마다 해당 값으로 NaN 을 채운 새 표를 돌려줘.
+#   사전 {열: 값} 을 줘도 같은 방식으로 동작해.
+#   · med 에 없는 열은 안 채워지고 NaN 이 그대로 남아.
+#   · filled[inputs] = ... 는 열 여러 개를 한 번에 대입해서 filled 원본에 저장돼.
+#   예) pd.DataFrame({"a": [None], "b": [None]}).fillna({"a": 0}).isna().sum().tolist()  → [0, 1]
 filled[inputs] = base[inputs].fillna(med)
 
 print()
@@ -3016,6 +3274,11 @@ print("    정답 열 보존:", filled[TARGET].equals(base[TARGET]))
 #   · == 는 칸마다 답하고, equals 는 답이 딱 하나
 #   예) all(x > 0 for x in [1, 2, 3])  → True
 #   예) pd.Series([1, 2]).equals(pd.Series([1, 2]))  → True
+# ★자세한 설명: all(제너레이터) 는 앞에서부터 하나씩 꺼내 보다가 False 를 만나면 바로 멈추고 False 를 돌려줘. 빈 묶음이면 True 야.
+#   equals 는 모양·값·자료형을 비교하고, 같은 위치의 NaN 끼리는 같다고 봐줘. == 는 NaN 끼리 False.
+#   · equals 는 자료형이 다르면(int vs float) 값이 같아 보여도 False 를 줘.
+#   예) pd.Series([1, 2]).equals(pd.Series([1.0, 2.0]))  → False
+#   예) all([])  → True
 print(
     "    관측값 보존 :",
     all(
@@ -3121,6 +3384,11 @@ cut = int(len(order) * 0.8)  # 앞 80% 를 학습, 뒤 20% 를 평가
 #   · 콜론 위치를 바꿔 쓰면 앞뒤가 뒤바뀌어
 #   예) pd.Series([1, 2, 3, 4, 5]).iloc[:4].tolist()  → [1, 2, 3, 4]
 #   예) pd.Series([1, 2, 3, 4, 5]).iloc[4:].tolist()  → [5]
+# ★자세한 설명: iloc[:cut] 는 위치 0 부터 cut-1 까지, iloc[cut:] 는 cut 부터 끝까지를 잘라 새 DataFrame 으로 돌려줘. 리스트 슬라이스처럼 끝 번호는 안 들어가.
+#   loc 의 이름 슬라이스는 끝을 포함한다는 점이 iloc 과 달라.
+#   · train 에서 구한 중앙값을 test 에도 그대로 쓰는 건 test 정보를 미리 보지 않으려는 거야(데이터 누수 방지).
+#   예) pd.Series([10, 20, 30]).loc[0:1].tolist()  → [10, 20]
+#   예) pd.Series([10, 20, 30]).iloc[0:1].tolist()  → [10]
 train, test = order.iloc[:cut].copy(), order.iloc[cut:].copy()
 # 한 줄에 변수 두 개를 만듭니다. iloc 는 번호로 고르기(8번 섹션)라서 앞 200줄 / 뒤 50줄입니다.
 # .copy() 를 붙이는 이유는 14번 섹션 상자의 주의를 보세요.
@@ -3155,6 +3423,11 @@ print("    남은 결측은 '확인 대상' 으로 기록합니다. 0 은 관측
 #   · any() 는 하나라도 True 면 True
 #   · ValueError 는 '값이 이상해' 라는 에러 종류
 #   예) bool(pd.Series([False, True]).any())  → True
+# ★자세한 설명: raise ValueError("메시지") 는 그 자리에서 예외를 던지고, try/except 로 안 잡으면 프로그램이 멈추며 메시지가 찍혀.
+#   base[inputs].median() 은 열마다 중앙값 Series, .isna().any() 는 그중 NaN 이 하나라도 있는지 bool 하나야.
+#   · 전부 빈 열은 중앙값이 NaN 이라 그걸로 채우면 아무것도 안 채워져. 그래서 미리 막는 거야.
+#   · assert 와 달리 raise 는 python -O 로 실행해도 꺼지지 않아.
+#   예) float(pd.Series([None, None], dtype=float).median())  → nan
 if base[inputs].median().isna().any():
     raise ValueError("전부 결측인 입력 열이 있습니다. 대체 근거를 따로 확인하세요.")
 print(
@@ -3258,6 +3531,10 @@ print("[실습 ②] 결측률 기준 0.40 과 0.25 를 나란히")
 #   · {q:.2f} 는 0.4 를 0.40 으로 보여 줘
 #   · 여기까지 오느라 수고했어! 히히
 #   예) f"{0.4:.2f}"  → '0.40'
+# ★자세한 설명: for 는 튜플 (0.40, 0.25) 의 값을 차례로 q 에 담아 들여쓴 블록 전체를 두 번 돌려.
+#   rate[rate >= q].index.tolist() 는 기준 이상인 열 이름 list, df.drop(columns=pick) 은 그 열을 뺀 새 표야.
+#   · 반복 안 변수(pick, b, kept)는 매 바퀴 덮어써져서, 끝난 뒤엔 마지막 q(0.25) 의 값만 남아.
+#   예) [q for q in (0.40, 0.25)][-1]  → 0.25
 for q in (0.40, 0.25):
     pick = rate[rate >= q].index.tolist()  # 기준을 넘는 입력 열 이름
     b = df.drop(columns=pick)  # 그 열만 뺀 새 표 (원본 df 는 그대로)

@@ -103,6 +103,10 @@
 #   · as pd = "pandas 는 기니까 pd 라고 부를게" 하는 별명 붙이기
 #   · 아래에서 pd.read_csv, pd.merge 처럼 pd. 으로 시작하면 전부 판다스 도구야
 #   예) pd.Series([1, 2, 3]).tolist()  → [1, 2, 3]
+# ★자세한 설명: import 는 모듈 파일을 한 번 실행해서 메모리에 올리고, 그 모듈 객체를 이름(os, pd)에 묶어 줘.
+#   as pd 는 이름표만 바꾸는 거라 기능 차이는 없어. 같은 모듈을 또 import 해도 캐시(sys.modules)에서 꺼내서 다시 안 읽어
+#   · as pd 없이 import pandas 만 해 놓고 pd.read_csv 를 부르면 NameError: name 'pd' is not defined
+#   예) pd.__name__  → 'pandas'
 import os  # 파일 경로를 다루는 파이썬 기본 모듈
 import pandas as pd  # 표를 다루는 라이브러리. 04 파일에서 쓴 그것입니다
 # 이 파일에서는 numpy 를 불러오지 않습니다. 쓰는 도구가 전부 Pandas 안에 있습니다.
@@ -141,6 +145,11 @@ OUT_SHOW = "outputs/05_Pandas"
 #   · makedirs = 중간 폴더(outputs)까지 한 번에 만들어 줘
 #   · exist_ok=True = "이미 있으면 그냥 넘어가". 두 번째 실행에도 에러가 안 나!
 #   · 한 문장이 괄호 때문에 세 줄로 나뉜 것뿐이야. 놀라지 마 ㅎㅎ
+# ★자세한 설명: os.makedirs(경로) 는 경로의 폴더를 위에서부터 하나씩 확인하며 없는 것만 만들고, 돌려주는 값은 None 이야.
+#   exist_ok 의 기본값은 False 라서, 안 주면 이미 있는 폴더에 FileExistsError 가 나
+#   · os.mkdir 은 마지막 한 단계만 만들어서 중간 폴더가 없으면 FileNotFoundError
+#   · exist_ok=True 여도 그 이름으로 '파일'이 이미 있으면 FileExistsError 는 그대로 나
+#   예) os.makedirs(".", exist_ok=True) is None  → True
 os.makedirs(
     OUT, exist_ok=True
 )  # exist_ok=True 가 없으면 두 번째 실행에서 FileExistsError
@@ -166,6 +175,11 @@ print("    기관 단원 13_01 · 13_02 · 13_03 을 한 파일로 봅니다")
 #   · shot = 샷 기록, master = 설비 대장, small = 눈으로 볼 작은 표
 #   · 이 세 이름이 끝까지 계속 나오니까 지금 꼭 익혀 두자~
 #   · 파일 이름에 따옴표 없이 SHOT 이라고 쓴 건 위에서 경로를 담아 둔 변수라서야
+# ★자세한 설명: read_csv 는 파일을 줄마다 쉼표로 쪼갠 뒤, 열마다 자료형(int64·float64·str)을 추측해서 DataFrame 을 돌려줘.
+#   첫 줄은 기본(header=0)으로 열 이름이 되고, 줄 이름표는 0부터 붙는 RangeIndex 야
+#   · encoding="utf-8-sig" 는 맨 앞 BOM 을 떼 줘. 안 떼면 첫 열 이름 앞에 '﻿' 가 붙어서 shot["샷"] 이 KeyError
+#   · 경로가 틀리면 FileNotFoundError
+#   예) pd.read_csv(io.StringIO("a,b\n1,2")).shape  → (1, 2)
 shot = pd.read_csv(SHOT, encoding="utf-8-sig")
 master = pd.read_csv(MASTER, encoding="utf-8-sig")
 small = pd.read_csv(SMALL, encoding="utf-8-sig")
@@ -174,6 +188,11 @@ small = pd.read_csv(SMALL, encoding="utf-8-sig")
 #   · 첫 sum() 은 열마다 더하고, 둘째 sum() 은 그 합들을 또 더해
 #   예) pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().tolist()  → [1, 2]
 #   예) int(pd.DataFrame({"a": [1, None], "b": [None, None]}).isna().sum().sum())  → 3
+# ★자세한 설명: shape 는 메서드가 아니라 (줄 수, 열 수) 튜플 속성이라 괄호 없이 써. isna() 는 같은 모양의 bool 표를 돌려줘.
+#   sum() 은 기본 axis=0 이라 열마다 더한 Series 가 되고, 한 번 더 sum() 하면 numpy 정수(np.int64) 하나가 돼
+#   · int(...) 로 감싼 건 np.int64 를 파이썬 int 로 바꿔 깔끔하게 찍으려는 거야
+#   · shape() 처럼 괄호를 붙이면 TypeError: 'tuple' object is not callable
+#   예) type(pd.Series([None]).isna().sum()).__name__  → 'int64'
 print("    로그 shape    :", shot.shape, "/ 빈 칸", int(shot.isna().sum().sum()), "개")
 print(
     "    대장 shape    :", master.shape, "/ 빈 칸", int(master.isna().sum().sum()), "개"
@@ -196,12 +215,22 @@ print("[0-2] 두 표의 설비ID 를 맞춰 보면 - 어긋나는 게 있습니�
 #   · 설비 이름이 200줄에 반복돼 있어서 종류만 뽑아 보는 거야
 #   예) pd.Series(["B", "A", "B"]).unique().tolist()  → ['B', 'A']
 #   예) sorted(pd.Series(["B", "A", "B"]).unique().tolist())  → ['A', 'B']
+# ★자세한 설명: unique() 는 처음 나온 순서대로 중복을 뺀 배열을 돌려주고 정렬은 안 해. sorted() 는 그걸 받아 새 list 로 줄 세워.
+#   그래서 sorted(...) 결과는 항상 파이썬 list 야
+#   · 빈 칸(NaN)이 섞이면 unique 결과에 nan 도 들어가서, 글자와 섞인 채 sorted 하면 TypeError 가 날 수 있어
+#   · 종류 '개수'만 필요하면 nunique() 가 더 짧아 (NaN 은 기본으로 안 셈)
+#   예) pd.Series(["B", "A", None]).nunique()  → 2
 print("    로그의 설비ID:", sorted(shot["설비ID"].unique()))
 print("    대장의 설비ID:", sorted(master["설비ID"].unique()))
 # ★쉬운 설명: set 끼리 빼면 "앞에만 있는 것"이 남아~
 #   · set 은 중복 없는 묶음이야. 여기의 - 는 숫자 빼기가 아니라 빼내기!
 #   · 앞뒤 순서를 바꾸면 답이 달라지니까 조심해
 #   예) sorted(set(["A", "B", "C"]) - set(["B", "C", "D"]))  → ['A']
+# ★자세한 설명: set(Series) 는 값을 하나씩 꺼내 해시 표에 넣어서 중복을 없애고, 집합끼리의 - 는 차집합이야.
+#   결과 set 에는 순서가 없어서 sorted 로 정렬된 list 로 만든 거야
+#   · 양쪽 어느 한쪽에만 있는 것을 한 번에 보려면 대칭차집합 ^ 를 써
+#   · 판다스로는 shot.loc[~shot["설비ID"].isin(master["설비ID"])] 처럼 줄 단위로 같은 걸 찾을 수 있어
+#   예) sorted(set("ABC") ^ set("BCD"))  → ['A', 'D']
 print("    로그에만 있는 것:", sorted(set(shot["설비ID"]) - set(master["설비ID"])))
 print("    대장에만 있는 것:", sorted(set(master["설비ID"]) - set(shot["설비ID"])))
 # set(...) 은 중복을 뺀 묶음을 만드는 파이썬 기본 기능입니다.
@@ -297,6 +326,11 @@ print("[1] loc - 이름표로 고르기")
 #   · 함수처럼 생겼지만 ( ) 가 아니라 [ ] 를 써. 자주 하는 실수야~
 #   · 줄 하나를 꺼내면 열 이름이 왼쪽에 서는 Series 가 돼
 #   예) pd.DataFrame({"a": [10, 20], "b": [1, 2]}).loc[1].tolist()  → [20, 2]
+# ★자세한 설명: loc[라벨] 은 인덱스에서 그 라벨을 찾아 그 줄을 Series 로 돌려줘. 위치 번호가 아니라 이름표를 보는 거야.
+#   열마다 자료형이 다르면 결과 Series 의 dtype 은 object 가 돼 (숫자도 글자도 담아야 하니까)
+#   · 없는 라벨이면 KeyError
+#   · 지금은 라벨 0 이 첫 줄이라 iloc[0] 과 같아 보일 뿐, 정렬·필터 뒤엔 달라져
+#   예) str(pd.DataFrame({"a": [1], "b": ["x"]}).loc[0].dtype)  → 'object'
 one = small.loc[0]
 print(
     "    small.loc[0] 종류:",
@@ -315,6 +349,10 @@ print("[1-1] 줄 여러 개 - 목록으로 주기")
 #   · 바깥 [ ] 는 loc 의 문, 안쪽 [0, 2, 4] 는 파이썬 목록
 #   · 목록으로 주면 결과가 표(DataFrame)로 나와
 #   예) pd.DataFrame({"a": [10, 20, 30]}).loc[[0, 2], "a"].tolist()  → [10, 30]
+# ★자세한 설명: 리스트를 주면 라벨을 하나씩 찾아 적은 순서대로 줄을 모아 새 DataFrame 을 만들어.
+#   같은 라벨을 두 번 적으면 그 줄이 두 번 나와
+#   · 리스트 안에 없는 라벨이 하나라도 있으면 KeyError
+#   예) pd.DataFrame({"a": [10, 20, 30]}).loc[[2, 0, 2], "a"].tolist()  → [30, 10, 30]
 picked = small.loc[[0, 2, 4]]
 print("    small.loc[[0, 2, 4]] ->", type(picked).__name__, picked.shape)
 print(picked.to_string())
@@ -334,6 +372,11 @@ print("[1-3] 행과 열을 같이 - 사각형이 남습니다")
 #   · 쉼표 앞은 줄, 쉼표 뒤는 열이야
 #   · loc 의 콜론은 끝도 포함해. 0:2 면 세 줄!
 #   예) pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6], "c": [7, 8, 9]}).loc[0:1, "a":"b"].values.tolist()  → [[1, 4], [2, 5]]
+# ★자세한 설명: loc[a:b, c:d] 는 라벨 기준 슬라이스라 끝 라벨까지 포함해서 잘라. 결과는 DataFrame 이야.
+#   열 구간 "설비ID":"주조압력" 은 columns 에 적힌 순서대로 그 사이 열을 전부 가져와
+#   · 열 구간의 앞뒤 이름을 거꾸로 쓰면 에러 없이 열 0개짜리 표가 나와. 조용한 함정이야
+#   · 잘라낸 표를 고쳐 쓸 거면 .copy() 를 붙여서 따로 쓰는 표라고 분명히 해 둬
+#   예) pd.DataFrame({"a": [1], "b": [2], "c": [3]}).loc[:, "c":"a"].shape  → (1, 0)
 box = small.loc[0:2, "설비ID":"주조압력"]
 print("    small.loc[0:2, '설비ID':'주조압력'] ->", box.shape)
 print(box.to_string())
@@ -435,6 +478,11 @@ print("[2] iloc - 번호로 고르기")
 #   · -1 은 맨 뒤에서 첫 번째!
 #   예) int(pd.Series([10, 20, 30]).iloc[-1])  → 30
 #   예) pd.Series([10, 20, 30]).iloc[[0, 2]].tolist()  → [10, 30]
+# ★자세한 설명: iloc 은 라벨을 무시하고 0부터 센 위치만 봐. 정수 하나면 Series, 정수 목록이면 DataFrame 이 나와.
+#   iloc[0]["샷"] 은 줄 Series 를 꺼낸 다음 거기서 라벨로 한 번 더 꺼내는 두 단계 접근이야
+#   · 한 번에 하려면 small.loc[0, "샷"] 처럼 쉼표로 줄·열을 같이 줘. 값을 바꿀 땐 이 방식만 원본에 들어가
+#   · 범위 밖 번호를 하나만 주면 IndexError
+#   예) pd.Series([10, 20], index=[5, 6]).iloc[0].item()  → 10
 print(
     "    small.iloc[0] 의 샷 :",
     small.iloc[0]["샷"],
@@ -452,6 +500,10 @@ print("    small.iloc[0:2, 1:4]")
 #   · 0:2 → 0, 1 두 줄 / 1:4 → 1, 2, 3 세 열
 #   · 파이썬 리스트 자르기랑 똑같은 규칙이야 히히
 #   예) pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6], "c": [7, 8, 9]}).iloc[0:2, 1:3].values.tolist()  → [[4, 7], [5, 8]]
+# ★자세한 설명: iloc[a:b, c:d] 는 파이썬 슬라이스와 똑같이 끝 번호를 빼고 잘라. [0, 2, 4] 같은 번호 목록도 섞어 쓸 수 있어.
+#   결과는 항상 DataFrame 이야 (줄·열 둘 다 구간이나 목록이니까)
+#   · 슬라이스는 범위를 넘어도 에러 없이 있는 만큼만 줘. 하지만 목록 안 번호가 넘으면 IndexError
+#   예) len(pd.Series([1, 2, 3]).iloc[1:100])  → 2
 print(small.iloc[0:2, 1:4].to_string())
 print("    small.iloc[[0, 2, 4], [1, 6]]")
 print(small.iloc[[0, 2, 4], [1, 6]].to_string())
@@ -538,6 +590,10 @@ print("[3] loc 과 iloc 의 끝")
 #   · len(표) = 줄 수 세기
 #   예) len(pd.Series([1, 2, 3, 4]).loc[0:2])  → 3
 #   예) len(pd.Series([1, 2, 3, 4]).iloc[0:2])  → 2
+# ★자세한 설명: loc 슬라이스는 라벨 끝을 포함하고 iloc 슬라이스는 위치 끝을 빼서, 같은 0:5 가 6줄 대 5줄이 돼.
+#   loc[0:5, "샷"] 은 Series 를 돌려주고, tolist() 가 그걸 파이썬 list 로 바꿔
+#   · 인덱스가 0,1,2... 순서가 아니면 loc[0:5] 는 '라벨 0 이 있는 자리부터 라벨 5 가 있는 자리까지'라 줄 수가 완전히 달라져
+#   예) len(pd.Series([1, 2, 3], index=[10, 0, 5]).loc[0:5])  → 2
 print("    loc[0:5]  :", len(small.loc[0:5]), "줄")
 print("    iloc[0:5] :", len(small.iloc[0:5]), "줄")
 print("    loc[0:5]  의 샷:", small.loc[0:5, "샷"].tolist())
@@ -557,6 +613,11 @@ print("[3-2] 섞어 쓰면 어떻게 되나 - 넷 다 터집니다")
 #   · except Exception as e = 난 에러를 e 라는 이름으로 받아
 #   · type(e).__name__ = 에러의 종류 이름 (KeyError 같은 것)
 #   · 여기선 일부러 틀린 코드를 넣은 거야. 따라 칠 때 당황하지 마!
+# ★자세한 설명: try 안에서 예외가 나면 그 줄에서 바로 멈추고, 예외가 except 에 적은 종류(Exception 의 자식)면 except 블록으로 넘어가.
+#   e 는 예외 객체고, type(e).__name__ 은 그 클래스 이름 글자, print 에 e 를 넣으면 메시지가 찍혀
+#   · 여기 네 개는 차례로 ValueError(iloc 에 글자), KeyError(없는 라벨 두 번), IndexError(위치 범위 밖)가 나
+#   · 실제 코드에서 Exception 으로 다 잡으면 진짜 버그도 삼켜 버려. except KeyError 처럼 좁게 잡아
+#   예) KeyError(0).__class__.__mro__[1].__name__  → 'LookupError'
 try:
     small.iloc[0, "형체력"]
 except Exception as e:
@@ -634,6 +695,10 @@ print("[4] 고른 뒤에는 번호가 어떻게 되나")
 #   · = 하나는 담기, == 두 개는 "같니?" 비교야. 제일 많이 헷갈려!
 #   · 골라낸 줄들은 원래 이름표를 그대로 달고 와
 #   예) pd.Series(["양", "불", "불"])[pd.Series(["양", "불", "불"]) == "불"].index.tolist()  → [1, 2]
+# ★자세한 설명: small["품질등급"] == "불량" 은 줄마다 비교한 bool Series 를 만들고, small[그것] 은 True 줄만 남긴 새 DataFrame 을 돌려줘.
+#   남은 줄의 인덱스는 원래 라벨 그대로라 0,1,2 가 아니라 띄엄띄엄이야
+#   · 조건 Series 는 라벨로 짝을 맞춰서, 다른 표에서 만든 조건을 쓰면 엉뚱하게 골라지거나 에러가 나
+#   예) str((pd.Series(["양", "불"]) == "불").dtype)  → 'bool'
 bad = small[small["품질등급"] == "불량"]
 print("    불량 줄만 고르면 shape:", bad.shape)
 print("    그 표의 이름표:", bad.index.tolist())
@@ -649,6 +714,10 @@ print("    bad.loc[4]  의 샷:", bad.loc[4]["샷"], " 이름표가 4 인 줄 - 
 #   · try 로 감쌌으니 프로그램은 계속 달려가~
 #   예) int(pd.Series([7, 8], index=[4, 9]).iloc[0])  → 7
 #   예) int(pd.Series([7, 8], index=[4, 9]).loc[9])  → 8
+# ★자세한 설명: loc 은 인덱스 안에서 라벨 0 을 찾는데, 필터로 남은 라벨에 0 이 없으니 KeyError: 0 을 던져.
+#   iloc[0] 은 라벨과 상관없이 '지금 표의 첫 줄'이라 빈 표만 아니면 항상 돼
+#   · 빈 표에 iloc[0] 을 하면 IndexError
+#   예) pd.Series([7, 8], index=[4, 9]).index.tolist()  → [4, 9]
 try:
     bad.loc[0]
 except Exception as e:
@@ -674,6 +743,10 @@ print("[4-3] 번호를 다시 매기는 법 - reset_index")
 #   · drop=True 는 옛 이름표를 버려. 안 쓰면 'index' 열로 남아
 #   · 새 표를 돌려줄 뿐이라 bad 자체는 안 바뀌어
 #   예) pd.Series([7, 8], index=[4, 9]).reset_index(drop=True).index.tolist()  → [0, 1]
+# ★자세한 설명: reset_index 는 지금 인덱스를 열로 꺼내고(drop=False 가 기본) 0부터 새 RangeIndex 를 붙인 새 표를 돌려줘.
+#   drop=True 면 꺼낸 인덱스를 버려서 열 수가 그대로야
+#   · 원본은 안 바뀌니까 결과를 변수에 담아. inplace=True 는 판다스 3 에서 곧 없어질 예정이라 경고가 나
+#   예) pd.DataFrame({"v": [1]}, index=[5]).reset_index().columns.tolist()  → ['index', 'v']
 print(
     "    reset_index(drop=True) 뒤 이름표:", bad.reset_index(drop=True).index.tolist()
 )
@@ -688,6 +761,11 @@ print("[4-4] 반대 방향 - 내가 원하는 열을 이름표로 (set_index)")
 #   · 그러면 byid.loc["DIE-A-01"] 처럼 설비 이름으로 부를 수 있어!
 #   · 결과를 byid 에 담아야 해. small 은 그대로야
 #   예) pd.DataFrame({"k": ["x", "y", "x"], "v": [1, 2, 3]}).set_index("k").loc["x", "v"].tolist()  → [1, 3]
+# ★자세한 설명: set_index("열") 은 그 열을 인덱스로 옮기고 열 목록에서는 빼낸 새 DataFrame 을 돌려줘. 그래서 열 수가 하나 줄어.
+#   인덱스 값이 겹쳐도 에러가 안 나고, loc 으로 부르면 겹친 줄이 전부 나와
+#   · loc 결과가 한 줄이면 Series, 여러 줄이면 DataFrame 이라 모양이 바뀔 수 있어
+#   · 없는 열 이름이면 KeyError
+#   예) pd.DataFrame({"k": ["x"], "v": [1]}).set_index("k").columns.tolist()  → ['v']
 byid = small.set_index("설비ID")
 print(
     "    set_index 뒤 shape:", byid.shape, "/ 이름표 앞 4개:", byid.index[:4].tolist()
@@ -806,6 +884,10 @@ print("[실습 ①] 필요한 구간만 네 가지 방법으로 뽑기")
 #   · loc 이라 14 도 포함 → 5줄
 #   · 먼저 위의 [문제] 를 직접 풀어 보고 내려오면 훨씬 잘 남아 ㅎㅎ
 #   예) len(pd.Series(range(20)).loc[10:14])  → 5
+# ★자세한 설명: loc[줄 구간, 열 목록] 은 줄은 라벨 슬라이스로, 열은 리스트로 골라 DataFrame 을 돌려줘.
+#   열은 리스트에 적은 순서대로 서
+#   · 열 목록에 오타가 하나라도 있으면 KeyError
+#   예) pd.DataFrame({"a": [1], "b": [2]}).loc[0:0, ["b", "a"]].columns.tolist()  → ['b', 'a']
 answer = small.loc[10:14, ["설비ID", "형체력", "품질등급"]]  # ①
 print("    ①", len(answer), "줄 / 이름표", answer.index.tolist())
 print(answer.to_string())
@@ -839,6 +921,11 @@ print(answer.to_string())
 #   · [1, 6, 7] 은 열 번호 목록 (0부터 세기)
 #   · a.equals(b) = 두 표가 완전히 같으면 True
 #   예) pd.Series([1, 2]).equals(pd.Series([1, 2]))  → True
+# ★자세한 설명: iloc[10:15, [1, 6, 7]] 은 위치 기준이라 끝 15 는 빠지고, 열은 번호 목록 순서대로 골라.
+#   equals 는 모양·값·자료형·인덱스·열 이름이 모두 같을 때만 True 이고, 같은 자리의 NaN 끼리는 같다고 봐 줘
+#   · == 는 칸마다 비교한 표를 돌려주고 NaN == NaN 은 False 라서, 표 통째 비교엔 equals 가 맞아
+#   예) pd.Series([1, None]).equals(pd.Series([1, None]))  → True
+#   예) pd.Series([1, 2]).equals(pd.Series([1.0, 2.0]))  → False
 same = small.iloc[10:15, [1, 6, 7]]  # ②
 print("    ② iloc[10:15] 와 같나:", answer.equals(same), "/ 줄 수", len(same))
 
@@ -917,6 +1004,10 @@ print("[5] 조건은 참·거짓 목록을 만든다")
 #   · 아직 줄을 고른 게 아니야. 답안지만 만든 상태~
 #   · 이 답안지를 mask(마스크) 라고 불러
 #   예) (pd.Series([250, 310, 400]) > 300).tolist()  → [False, True, True]
+# ★자세한 설명: 열 > 숫자 는 줄마다 비교해서 같은 인덱스를 가진 bool 자료형 Series 를 돌려줘.
+#   for 문 없이 numpy 가 한 번에 계산해서 빨라
+#   · NaN 과의 비교는 늘 False 라서, 빈 칸 줄도 mask 에선 조용히 False 로 숨어
+#   예) (pd.Series([1.0, None]) > 0).dtype == bool  → True
 mask = shot["형체력"] > 300
 print("    mask 종류:", type(mask).__name__, "/ 길이", len(mask), "/ dtype", mask.dtype)
 print("    앞 5개:", mask.head(5).tolist())
@@ -925,6 +1016,10 @@ print("    앞 5개:", mask.head(5).tolist())
 #   · int(...) 는 보기 좋은 파이썬 정수로 바꿔주는 거야
 #   예) int(pd.Series([True, False, True]).sum())  → 2
 #   예) (~pd.Series([True, False])).tolist()  → [False, True]
+# ★자세한 설명: bool Series 의 sum() 은 True 를 1, False 를 0 으로 더해서 np.int64 를 돌려줘.
+#   ~ 는 bool Series 의 칸마다 not 을 해. 파이썬 not mask 는 ValueError (truth value is ambiguous)
+#   · True 의 '비율'이 필요하면 mean() 을 써
+#   예) float(pd.Series([True, False, True, True]).mean())  → 0.75
 print("    True 개수:", int(mask.sum()), "/ False 개수:", int((~mask).sum()))
 # 조건식 하나로 200개짜리 참·거짓 목록이 생겼습니다. 아직 줄을 고르지는 않았습니다.
 # mask.sum() 이 True 개수가 되는 건 True 는 1, False 는 0 으로 더해지기 때문입니다(02 파일).
@@ -946,6 +1041,10 @@ print("    형체력의 빈 칸:", int(shot["형체력"].isna().sum()), "개")
 #   · 빈 칸(NaN)은 어떤 크기 비교에도 False!
 #   예) (pd.Series([1.0, None]) > 0).tolist()  → [True, False]
 #   예) (pd.Series([1.0, None]) <= 0).tolist()  → [False, False]
+# ★자세한 설명: mask[다른 bool Series] 는 그 조건이 True 인 줄만 남기고, unique() 로 남은 값의 종류를 봐.
+#   NaN 은 >, <, ==, <=, >= 비교가 모두 False 고 != 만 True 야
+#   · 그래서 "> 300" 줄 수 + "<= 300" 줄 수 는 전체보다 빈 칸 수만큼 작아
+#   예) (pd.Series([None], dtype=float) != 1).tolist()  → [True]
 print("    빈 칸 줄에서 mask 값:", mask[shot["형체력"].isna()].unique().tolist())
 # "> 300" 과 "<= 300" 으로 나눠 센 줄 수를 더해 표의 줄 수(200)와 비교합니다.
 #   07 파일(결측치)은 여기서 보는 성질을 알고 있다고 보고 시작합니다.
@@ -1009,6 +1108,10 @@ print("[6] 마스크로 줄 고르기")
 #   · 마스크 길이는 표의 줄 수와 짝이 맞아야 해
 #   · 조건을 바로 써서 shot[shot["형체력"] > 300] 해도 같아
 #   예) pd.Series([250, 310, 400])[pd.Series([False, True, True])].tolist()  → [310, 400]
+# ★자세한 설명: 대괄호에 bool Series 를 주면 인덱스 라벨로 짝을 맞춘 뒤 True 줄만 남긴 새 DataFrame 을 돌려줘.
+#   shot[mask] 와 shot.loc[mask] 는 결과가 같고, loc 은 열까지 같이 고를 수 있어 (shot.loc[mask, "형체력"])
+#   · 길이가 다른 그냥 list 를 마스크로 주면 ValueError
+#   예) pd.DataFrame({"a": [1, 2], "b": [3, 4]}).loc[pd.Series([False, True]), "b"].tolist()  → [4]
 heavy = shot[mask]
 print("    shot[mask] shape      :", heavy.shape)
 print("    shot.loc[mask] shape  :", shot.loc[mask].shape)
@@ -1031,6 +1134,10 @@ print("[6-2] 반대로 고르기 - 물결표(~)")
 # ★쉬운 설명: ~ 를 붙이면 "조건에 안 맞는 줄"을 골라~
 #   · 주의! 빈 칸 줄은 원래 False 였으니까 뒤집으면 여기로 들어와
 #   예) (~(pd.Series([1.0, 5.0, None]) > 3)).tolist()  → [True, False, True]
+# ★자세한 설명: ~mask 는 칸마다 True/False 를 뒤집은 새 bool Series 라서, mask 줄과 ~mask 줄을 합치면 항상 전체 줄 수가 돼.
+#   · "형체력 <= 300" 과 ~(형체력 > 300) 은 빈 칸 줄에서 달라. 앞은 빈 칸을 빼고, 뒤는 넣어
+#   · ~ 는 bool 에만 써. 정수에 쓰면 비트 뒤집기라 ~1 이 -2 가 돼
+#   예) ~1  → -2
 rest = shot.loc[~mask]
 print("    shot.loc[~mask] shape:", rest.shape)
 print("    고른 것 + 반대 =", len(heavy) + len(rest), "/ 표의 줄 수", len(shot))
@@ -1043,6 +1150,11 @@ print("[6-3] 거른 결과는 새 표입니다 - copy 의 뜻")
 #   · part2["판정"] = "점검대상" 은 새 열을 만들고 모든 줄에 같은 값을 채워
 #   · 복사본에 뭘 해도 shot 은 안전해~
 #   예) pd.DataFrame({"a": [1, 2]}).assign(b="ok")["b"].tolist()  → ['ok', 'ok']
+# ★자세한 설명: pandas 3 은 Copy-on-Write 라서 shot.loc[mask] 결과도 처음엔 원본 데이터를 같이 보다가, 고치는 순간 따로 복사돼.
+#   그래서 part["형체력"] = 0.0 을 해도 shot 은 안 바뀌고 경고도 안 나. .copy() 는 처음부터 통째로 복사한 새 표야 (기본 deep=True)
+#   · df["새열"] = 값 하나 는 모든 줄에 그 값을 채운 열을 맨 오른쪽에 붙여
+#   · 판다스 2 이하에선 copy 없이 거른 표를 고치면 SettingWithCopyWarning 이 떴어. 옛 자료 볼 때 헷갈리지 마
+#   예) pd.__version__.split(".")[0]  → '3'
 part = shot.loc[mask]
 part2 = shot.loc[mask].copy()
 part2["판정"] = "점검대상"
@@ -1127,6 +1239,10 @@ print("[7] 조건 두 개를 엮는 법")
 #   · and 는 "통째로 참이야, 거짓이야?" 하나만 원하는데 답이 200개라 못 정해
 #   · str(e).split(". ")[0] = 에러 설명에서 첫 문장만 잘라내기
 #   예) "ab cd. ef".split(". ")[0]  → 'ab cd'
+# ★자세한 설명: and 는 양쪽을 bool(...) 로 바꿔 참/거짓 하나를 만들려는데, 판다스가 Series 의 bool() 을 일부러 막아서 ValueError 가 나.
+#   if 시리즈: 나 or, not 도 같은 이유로 같은 ValueError 야
+#   · str(e) 는 예외 메시지 글자고, split(". ") 은 ". " 기준으로 쪼갠 list 라 [0] 이 첫 문장이야
+#   예) "a. b. c".split(". ")  → ['a', 'b', 'c']
 try:
     shot[(shot["형체력"] > 350) and (shot["사이클타임"] > 30)]
 except Exception as e:
@@ -1144,6 +1260,11 @@ except Exception as e:
 #   · & 는 줄마다 "둘 다 True 니?" 를 확인해
 #   · 괄호를 빼면 & 가 > 보다 먼저 계산돼서 엉뚱해져
 #   예) ((pd.Series([1, 5, 9]) > 3) & (pd.Series([1, 5, 9]) < 8)).tolist()  → [False, True, False]
+# ★자세한 설명: & 는 bool Series 끼리 같은 인덱스 칸마다 AND 를 해서 새 bool Series 를 돌려줘 (| 는 OR).
+#   파이썬에선 & 가 >, == 보다 먼저 계산돼서 조건마다 괄호가 필요해
+#   · 괄호를 빼면 350 & shot["사이클타임"] 부터 계산하려다 TypeError 가 나
+#   · 빈 칸 줄은 비교가 False 라 & 결과도 False
+#   예) 5 > 3 & 1  → True
 both = (shot["형체력"] > 350) & (shot["사이클타임"] > 30)
 print("    ③ 괄호 + & 로 쓰면 ->", int(both.sum()), "줄")
 print()
@@ -1172,6 +1293,10 @@ print(
 #   · loc[both, "품질등급"] = 조건에 맞는 줄의 등급 열만
 #   · 많은 것부터 나와
 #   예) pd.Series(["a", "b", "a"]).value_counts().to_dict()  → {'a': 2, 'b': 1}
+# ★자세한 설명: value_counts() 는 값을 인덱스로, 개수를 값으로 갖는 Series(이름 'count')를 많은 순으로 돌려줘.
+#   to_dict() 는 그 Series 를 {인덱스: 값} 사전으로 바꿔
+#   · NaN 은 기본(dropna=True)으로 빼고 세
+#   예) pd.Series(["a"]).value_counts().name  → 'count'
 print("    등급 분포:", shot.loc[both, "품질등급"].value_counts().to_dict())
 
 # +-------------------------------------------------------------------------+
@@ -1244,6 +1369,11 @@ long_way = (shot["사이클타임"] >= 20) & (shot["사이클타임"] <= 21)
 #   · 양쪽 끝 값도 포함이야
 #   · inclusive="neither" 를 주면 끝 값은 빼
 #   예) pd.Series([19, 20, 21, 22]).between(20, 21).tolist()  → [False, True, True, False]
+# ★자세한 설명: between(left, right) 은 속으로 (s >= left) & (s <= right) 를 계산해서 bool Series 를 돌려줘.
+#   inclusive 기본값은 "both" 이고 "left", "right", "neither" 도 돼
+#   · left 가 right 보다 크면 에러 없이 전부 False 야
+#   예) pd.Series([1, 2, 3]).between(3, 1).tolist()  → [False, False, False]
+#   예) pd.Series([20, 21]).between(20, 21, inclusive="left").tolist()  → [True, False]
 mid = shot["사이클타임"].between(20, 21)
 print("    & 두 개로         :", int(long_way.sum()), "줄")
 print("    between(20, 21) 로:", int(mid.sum()), "줄")
@@ -1264,6 +1394,10 @@ print("[8-1] isin - 여러 값 중 하나면")
 #   · | 를 여러 번 쓰는 것보다 짧고 실수가 적어~
 #   · 괄호 안에는 목록을 줘야 해. 글자 하나만 주면 에러!
 #   예) pd.Series(["양", "불", "주"]).isin(["불", "주"]).tolist()  → [False, True, True]
+# ★자세한 설명: isin(목록) 은 칸마다 목록 안에 있는지 확인해서 bool Series 를 돌려줘. == 를 | 로 여러 번 이은 것과 결과가 같아.
+#   · 글자 하나("불량")를 그냥 주면 TypeError (only list-like objects are allowed)
+#   · 반대로 "목록에 없는 것"은 ~s.isin([...]) 로 써
+#   예) (~pd.Series(["a", "b"]).isin(["a"])).tolist()  → [False, True]
 pick3 = shot["품질등급"].isin(["불량", "주의"])
 print("    isin(['불량','주의']):", int(pick3.sum()), "줄")
 print(
@@ -1300,6 +1434,11 @@ print("    이름에 'B-' 가 든 설비:", int(shot["설비ID"].str.contains("B
 #   · 번호는 0부터라 [1] 이 둘째야
 #   예) pd.Series(["DIE-A-01"]).str.split("-").str[1].tolist()  → ['A']
 #   예) pd.Series(["DIE-A-01"]).str.replace("DIE-", "", regex=False).tolist()  → ['A-01']
+# ★자세한 설명: .str 은 글자 열 전용 도구 모음이라, 파이썬 문자열 메서드를 칸마다 돌려서 새 Series 를 돌려줘.
+#   str.split("-") 은 칸마다 list 가 든 Series 가 되고, .str[1] 은 각 list 의 1번 원소를 꺼내
+#   · 빈 칸(NaN)은 에러 없이 NaN 으로 남아
+#   · 숫자 열에 .str 을 쓰면 AttributeError (Can only use .str accessor with string values)
+#   예) pd.Series(["A-1"]).str.split("-", expand=True).shape  → (1, 2)
 print(
     "    가운데 글자만 떼어 세기:",
     shot["설비ID"].str.split("-").str[1].value_counts().to_dict(),
@@ -1372,6 +1511,11 @@ print("[9] query - 조건을 글자로 적기")
 #   · 따옴표 안에서는 열 이름을 그냥 형체력 이라고만 써도 돼
 #   · loc 으로 고른 거랑 결과가 같아
 #   예) pd.DataFrame({"a": [1, 5, 9]}).query("a > 3")["a"].tolist()  → [5, 9]
+# ★자세한 설명: query 는 조건 글자를 해석해서 열 이름을 실제 열로 바꿔 계산하고, True 줄만 남긴 새 DataFrame 을 돌려줘.
+#   글자 값은 안쪽 따옴표를 바깥과 다르게 써야 해 ("품질등급 == '불량'")
+#   · 파이썬 변수는 @ 를 붙여 불러: query("형체력 > @limit")
+#   · 없는 열 이름을 쓰면 UndefinedVariableError
+#   예) (lambda lim: pd.DataFrame({"a": [1, 5]}).query("a > @lim")["a"].tolist())(3)  → [5]
 asked = shot.query("형체력 > 300")
 print("    query('형체력 > 300')      :", asked.shape)
 print("    loc 으로 쓴 것과 같나      :", asked.equals(shot.loc[shot["형체력"] > 300]))
@@ -1484,6 +1628,10 @@ print("[10] sort_values - 줄 세우기")
 #   · ascending=False = 큰 것부터. 안 쓰면 작은 것부터야
 #   · 새 표를 돌려주니까 rank 처럼 꼭 담아 둬. shot 은 그대로!
 #   예) pd.Series([2, 9, 5]).sort_values(ascending=False).tolist()  → [9, 5, 2]
+# ★자세한 설명: sort_values("열") 은 그 열 값으로 순서를 정해 줄 전체를 재배치한 새 DataFrame 을 돌려줘. 인덱스 라벨도 줄에 붙어 같이 움직여.
+#   기본 정렬 방법은 kind="quicksort" 라 동점끼리의 순서는 보장 안 돼
+#   · 원본 shot 은 그대로라 결과를 rank 처럼 변수에 담아야 해
+#   예) pd.Series([2, 9, 5]).sort_values().index.tolist()  → [0, 2, 1]
 rank = shot.sort_values("형체력", ascending=False)
 print("    형체력 큰 순서 앞 5줄")
 print(rank[["샷", "설비ID", "사이클타임", "형체력", "품질등급"]].head(5).to_string())
@@ -1539,6 +1687,11 @@ print("[10-3] 열 두 개로 정렬 - 1차 기준, 2차 기준")
 #   · ascending 도 목록으로, 순서대로 짝을 지어
 #   · 여기선 등급은 오름차순, 형체력은 내림차순
 #   예) pd.DataFrame({"g": ["b", "a", "a"], "v": [1, 2, 3]}).sort_values(["g", "v"], ascending=[True, False])["v"].tolist()  → [3, 2, 1]
+# ★자세한 설명: 열 목록을 주면 첫 열로 정렬하고, 그 값이 같은 줄끼리만 다음 열로 다시 정렬해 (사전 순서 방식).
+#   ascending 은 열 목록과 길이가 같은 bool 목록이어야 해. bool 하나만 주면 모든 열에 똑같이 적용돼
+#   · 두 목록 길이가 다르면 ValueError
+#   · 글자는 유니코드 순서로 정렬돼서 한글은 가나다순이야
+#   예) sorted(["양호", "불량", "주의"])  → ['불량', '양호', '주의']
 two = shot.sort_values(["품질등급", "형체력"], ascending=[True, False])
 print("    품질등급 가나다순 -> 그 안에서 형체력 큰 순 (앞 6줄)")
 print(two[["샷", "설비ID", "형체력", "품질등급"]].head(6).to_string())
@@ -1625,6 +1778,10 @@ print("    뒤 3줄의 샷                     :", up["샷"].tail(3).tolist())
 #   · 작은 순이든 큰 순이든 기본은 맨 뒤로 가
 #   예) pd.Series([2.0, None, 1.0]).sort_values().fillna(-1).tolist()  → [1.0, 2.0, -1.0]
 #   예) pd.Series([2.0, None, 1.0]).sort_values(na_position="first").fillna(-1).tolist()  → [-1.0, 1.0, 2.0]
+# ★자세한 설명: NaN 은 크기 비교가 안 돼서, 정렬할 때 따로 모았다가 na_position 자리("last" 기본 / "first")에 붙여.
+#   ascending=False 로 뒤집어도 NaN 은 여전히 맨 뒤야
+#   · 그래서 정렬 뒤 tail() 로 최댓값을 보려 하면 NaN 이 나와. dropna 나 nlargest 를 같이 써
+#   예) pd.Series([2.0, None, 1.0]).sort_values(ascending=False).fillna(-1).tolist()  → [2.0, 1.0, -1.0]
 print(
     "    na_position='first' 로 주면 앞 3줄:",
     shot.sort_values("형체력", na_position="first")["형체력"].head(3).tolist(),
@@ -1649,6 +1806,10 @@ print("    진짜 최댓값      :", shot["형체력"].max())
 #   · subset 을 안 주면 아무 열이나 비어도 그 줄이 빠져. 조심!
 #   · tail(3) = 뒤에서 3줄
 #   예) pd.DataFrame({"a": [1.0, None, 3.0]}).dropna(subset=["a"])["a"].tolist()  → [1.0, 3.0]
+# ★자세한 설명: dropna(subset=[열...]) 은 그 열들 중 하나라도 NaN 인 줄을 뺀 새 DataFrame 을 돌려줘 (기본 how="any").
+#   how="all" 이면 고른 열이 전부 빈 줄만 빼
+#   · 원본은 안 바뀌어. 바꾸려면 다시 담아
+#   예) pd.DataFrame({"a": [None, 1], "b": [None, None]}).dropna(how="all").shape  → (1, 2)
 print(
     "    빈 칸을 빼고 세우면 뒤 3줄:",
     shot.dropna(subset=["형체력"]).sort_values("형체력")["형체력"].tail(3).tolist(),
@@ -1663,6 +1824,10 @@ tie = shot.sort_values("품질등급")
 #   · 안 쓰면 동점끼리의 순서는 약속이 없어
 #   · 결과를 파일로 남길 땐 붙이는 습관을 들이자~
 #   예) pd.Series([1, 0, 1, 0]).sort_values(kind="stable").index.tolist()  → [1, 3, 0, 2]
+# ★자세한 설명: kind 는 정렬 알고리즘을 고르는 인자야. 기본 "quicksort" 는 빠르지만 동점 순서를 안 지키고, "stable"(또는 "mergesort")은 지켜.
+#   · 열을 여러 개 주고 정렬하면 판다스가 kind 를 무시하고 늘 안정 정렬을 써
+#   · 동점 순서가 바뀌면 저장한 CSV 가 실행마다 달라져서 비교가 어려워
+#   예) pd.Series([1, 0, 1, 0]).sort_values(kind="mergesort").index.tolist()  → [1, 3, 0, 2]
 tie_stable = shot.sort_values("품질등급", kind="stable")
 print("    기본 정렬 앞 6줄의 샷    :", tie["샷"].head(6).tolist())
 print("    kind='stable' 앞 6줄의 샷:", tie_stable["샷"].head(6).tolist())
@@ -1744,6 +1909,10 @@ print("[12] 이름표로 정렬 · 상위 N개 바로 뽑기")
 #   · 뒤의 sort_index() 는 값이 아니라 이름표 순서로 다시 세우는 거야
 #   예) pd.Series([7, 5, 9]).sort_values(ascending=False).head(2).index.tolist()  → [2, 0]
 #   예) pd.Series([7, 5, 9]).sort_values(ascending=False).head(2).sort_index().index.tolist()  → [0, 2]
+# ★자세한 설명: 메서드 체이닝은 앞 메서드가 돌려준 새 객체에 다음 메서드를 부르는 거라, 중간 결과는 변수에 안 남아.
+#   sort_index() 는 값이 아니라 인덱스 라벨 순서로 줄을 다시 세운 새 객체를 돌려줘
+#   · 체인이 길면 바깥 괄호로 감싸 줄마다 .메서드 하나씩 쓰면 읽기 쉬워
+#   예) pd.Series([1, 2], index=["b", "a"]).sort_index().index.tolist()  → ['a', 'b']
 top_rows = shot.sort_values("형체력", ascending=False).head(5)
 print("    형체력 큰 5줄의 이름표      :", top_rows.index.tolist())
 print("    sort_index() 로 되돌리면    :", top_rows.sort_index().index.tolist())
@@ -1760,6 +1929,11 @@ print("[12-1] nlargest - 상위 N개를 한 줄로")
 #   · Series 에 쓸 땐 열 이름 없이 개수만!
 #   예) pd.Series([5, 9, 7]).nlargest(2).tolist()  → [9, 7]
 #   예) pd.Series([5, 9, 7]).nsmallest(2).tolist()  → [5, 7]
+# ★자세한 설명: nlargest(n, 열) 은 전체를 다 정렬하지 않고 큰 값 n개만 골라서, 큰 순으로 정렬된 n줄짜리 DataFrame 을 돌려줘.
+#   결과는 sort_values(열, ascending=False).head(n) 과 같고 인덱스는 원래 라벨 그대로야
+#   · NaN 은 맨 뒤로 밀려. n 이 빈 칸 아닌 값 수보다 크면 NaN 줄도 끼어 들어와
+#   · 글자 열에 쓰면 TypeError
+#   예) pd.Series([5.0, None, 9.0]).nlargest(5).tolist()  → [9.0, 5.0, nan]
 top5 = shot.nlargest(5, "형체력")
 low3 = shot.nsmallest(3, "사이클타임")
 print("    nlargest(5, '형체력') 의 샷:", top5["샷"].tolist())
@@ -1783,6 +1957,10 @@ print("    keep='first'(기본) 의 샷:", shot.nlargest(5, "형체력")["샷"].
 #   · all 은 N개보다 많이 나올 수 있어
 #   예) pd.Series([9, 7, 7]).nlargest(2, keep="last").index.tolist()  → [0, 2]
 #   예) pd.Series([9, 7, 7]).nlargest(2, keep="all").tolist()  → [9, 7, 7]
+# ★자세한 설명: keep 은 n번째 자리에 동점이 있을 때의 규칙이야. 기본 "first" 는 원래 순서에서 앞에 있는 줄을 남겨.
+#   "all" 은 n번째 값과 같은 줄을 다 남겨서 결과가 n 줄보다 길어질 수 있어
+#   · 정해진 세 값이 아닌 글자를 주면 ValueError
+#   예) len(pd.Series([9, 7, 7, 7]).nlargest(2, keep="all"))  → 4
 print(
     "    keep='last' 의 샷       :",
     shot.nlargest(5, "형체력", keep="last")["샷"].tolist(),
@@ -1891,6 +2069,10 @@ print("[실습 ②] 조건과 정렬로 불량 점검표 만들기")
 #   · 조건마다 괄호, 가운데 &
 #   · 바로 아랫줄 shot.loc[thick_bad] 가 그 줄들만 꺼내
 #   예) ((pd.Series(["불", "불", "양"]) == "불") & (pd.Series([20, 10, 30]) > 15)).tolist()  → [True, False, False]
+# ★자세한 설명: 두 비교식이 각각 bool Series 를 만들고, & 가 같은 인덱스끼리 AND 해서 하나로 합쳐. shot.loc[thick_bad] 는 그 True 줄만 남긴 DataFrame 이야.
+#   · 비스킷두께가 NaN 인 줄은 > 15 가 False 라 자동으로 빠져
+#   · 조건이 셋 이상이면 (A) & (B) & (C) 처럼 계속 이어 써
+#   예) ((pd.Series([1, 2]) > 0) & (pd.Series([1, 2]) > 1) & (pd.Series([1, 2]) < 3)).tolist()  → [False, True]
 thick_bad = (shot["품질등급"] == "불량") & (shot["비스킷두께"] > 15)  # ①
 report = shot.loc[thick_bad]
 print("    ①", len(report), "줄")
@@ -1963,6 +2145,11 @@ print(
 #   · index=False = 왼쪽 번호는 파일에 넣지 마
 #   · utf-8-sig = 엑셀에서도 한글 안 깨지게
 #   · os.path.join(OUT, "파일이름") = 폴더와 이름을 이어 경로 만들기
+# ★자세한 설명: to_csv(경로, ...) 는 표를 CSV 글자로 바꿔 파일에 쓰고 None 을 돌려줘. 같은 이름 파일이 있으면 묻지 않고 덮어써.
+#   index 기본값은 True 라서 안 끄면 인덱스가 이름 없는 첫 열로 저장되고, 다시 읽을 때 'Unnamed: 0' 열이 생겨
+#   · 경로를 안 주면 파일 대신 CSV 글자(str)를 돌려줘
+#   · 엑셀에서 그 파일을 열어 둔 채 저장하면 PermissionError
+#   예) pd.read_csv(io.StringIO(pd.DataFrame({"a": [1]}).to_csv())).columns.tolist()  → ['Unnamed: 0', 'a']
 ranked.to_csv(
     os.path.join(OUT, "불량_정렬표.csv"), index=False, encoding="utf-8-sig"
 )  # ⑤
@@ -2037,6 +2224,11 @@ print("    공통 열:", sorted(set(shot.columns) & set(master.columns)))
 #   · on="설비ID" 가 짝 맞추는 기준(키)
 #   · how 를 안 쓰면 짝 없는 줄은 버려져~
 #   예) pd.merge(pd.DataFrame({"k": ["a", "b", "a"]}), pd.DataFrame({"k": ["a"], "n": [1]}), on="k").values.tolist()  → [['a', 1], ['a', 1]]
+# ★자세한 설명: pd.merge(왼, 오, on="열") 은 키 값이 같은 줄을 모든 조합으로 짝지어 옆으로 이어 붙인 새 DataFrame 을 돌려줘. 인덱스는 0부터 새로 붙어.
+#   how 기본값은 "inner" 라 짝 없는 키의 줄은 양쪽 다 빠져
+#   · 키 열은 한 번만 들어가서 열 수 = 왼쪽 열 + 오른쪽 열 - 1
+#   · on 열이 한쪽에 없으면 KeyError. shot.merge(master, on=...) 처럼 메서드로 써도 똑같아
+#   예) pd.merge(pd.DataFrame({"k": [1], "a": [2]}), pd.DataFrame({"k": [1], "b": [3]}), on="k").shape  → (1, 3)
 joined = pd.merge(shot, master, on="설비ID")
 print("    pd.merge(shot, master, on='설비ID') ->", joined.shape)
 print(
@@ -2073,6 +2265,12 @@ print("[13-2] 붙였으니 드디어 계산이 됩니다")
 #   · 없는 이름에 = 로 담으면 새 열이 생겨
 #   · round(1) = 소수 첫째 자리까지
 #   예) (pd.Series([258, 320]) / pd.Series([280, 320]) * 100).round(1).tolist()  → [92.1, 100.0]
+# ★자세한 설명: 열 / 열 은 같은 인덱스 줄끼리 나누는 계산이라 결과는 float64 Series 고, 없는 열 이름에 대입하면 새 열이 맨 끝에 붙어.
+#   round(1) 은 소수 첫째 자리로 반올림한 새 Series 를 돌려줘
+#   · 한쪽이 NaN 이면 결과도 NaN, 0 으로 나누면 에러 없이 inf 야
+#   · round 는 딱 절반일 때 짝수 쪽으로 가서 0.125 가 0.12 가 돼
+#   예) (pd.Series([1.0]) / pd.Series([0.0])).tolist()  → [inf]
+#   예) pd.Series([0.125]).round(2).tolist()  → [0.12]
 joined["형체력비율"] = (joined["형체력"] / joined["정격형체력"] * 100).round(1)
 print(
     joined.loc[0:3, ["샷", "설비ID", "형체력", "정격형체력", "형체력비율"]].to_string()
@@ -2185,6 +2383,10 @@ print("    로그 줄 수:", len(shot), "/ 대장 줄 수:", len(master))
 #   · '%-6s' % how = 글자를 6칸에 왼쪽 맞춤해서 끼워 넣기
 #   예) len(pd.merge(pd.DataFrame({"k": [1, 2]}), pd.DataFrame({"k": [2, 3]}), on="k", how="outer"))  → 3
 #   예) "%-4s|" % "ab"  → 'ab  |'
+# ★자세한 설명: how 는 어느 쪽 키를 남길지 정해. inner=양쪽 공통 키, outer=양쪽 키 전부, left/right=그쪽 키 전부.
+#   짝이 없는 쪽의 열은 NaN 으로 채워지고, 그 때문에 정수 열이 float 으로 바뀔 수 있어
+#   · "%-6s" % how 는 옛날식 문자열 서식이야. - 는 왼쪽 맞춤, 6 은 최소 폭. f"{how:<6}" 와 같아
+#   예) f"{'ab':<4}|"  → 'ab  |'
 for how in ["inner", "left", "right", "outer"]:
     print("    how='%-6s' ->" % how, pd.merge(shot, master, on="설비ID", how=how).shape)
 # 같은 두 표인데 how 에 따라 줄 수가 다릅니다. 왜 그런지 아래 14-1 · 14-2 에서 셉니다.
@@ -2195,6 +2397,10 @@ print("[14-1] indicator=True - 어느 쪽에서 온 줄인지 표시해 줍니�
 #   · _merge 열이 생겨: both / left_only / right_only
 #   · merge 결과가 이상할 때 제일 먼저 켜 보자~
 #   예) pd.merge(pd.DataFrame({"k": [1, 2]}), pd.DataFrame({"k": [2]}), on="k", how="left", indicator=True)["_merge"].astype(str).tolist()  → ['left_only', 'both']
+# ★자세한 설명: indicator=True 면 결과 끝에 _merge 열이 붙고, 줄마다 'both', 'left_only', 'right_only' 중 하나가 들어가.
+#   _merge 는 category 자료형이라 value_counts 하면 한 줄도 없는 값도 0 으로 나와
+#   · indicator="출처" 처럼 글자를 주면 그 이름으로 열이 생겨
+#   예) str(pd.merge(pd.DataFrame({"k": [1]}), pd.DataFrame({"k": [1]}), on="k", indicator=True)["_merge"].dtype)  → 'category'
 checked = pd.merge(shot, master, on="설비ID", how="outer", indicator=True)
 print("    outer 로 붙이고 표시를 켜면:", checked.shape)
 print(checked["_merge"].value_counts().to_string())
@@ -2359,6 +2565,12 @@ print("[15-2] 왜 그런가 - 정수 칸에는 빈 칸을 넣을 자리가 없�
 #   · astype("Int64") (대문자 I) 로 바꾸면 정수로 돌아와
 #   예) str(pd.Series([1, 2, None]).dtype)  → 'float64'
 #   예) pd.Series([1.0, 2.0]).astype("Int64").tolist()  → [1, 2]
+# ★자세한 설명: numpy 의 int64 는 NaN 을 담을 수 없어서, 정수 열에 빈 칸이 생기면 판다스가 열 전체를 float64 로 올려.
+#   "Int64"(대문자 I)는 판다스 전용 '빈 칸 되는 정수형'이라 빈 칸을 <NA> 로 담고 나머지는 정수로 남겨
+#   · 1.5 처럼 소수점이 있는 값을 astype("Int64") 하면 TypeError
+#   · 글자 열은 빈 칸이 들어와도 글자형 그대로야 (판다스 3 에선 dtype 이름이 'str')
+#   예) str(pd.Series([1, None]).astype("Int64").dtype)  → 'Int64'
+#   예) str(pd.Series(["가", None]).dtype)  → 'str'
 print("    int64 열에 빈 칸을 넣으면:", pd.Series([1, 2, None]).dtype)
 print("    글자 열에 빈 칸을 넣으면:", pd.Series(["가", "나", None]).dtype)
 print("    값이 달라졌나 - 2024 == 2024.0 :", 2024 == 2024.0)
@@ -2448,6 +2660,11 @@ print(
 #   · iloc[[0]] = 첫 줄을 "표 모양"으로 꺼내기
 #   · assign = 값을 바꾼 새 표 만들기, concat = 아래에 이어 붙이기
 #   예) pd.concat([pd.DataFrame({"a": [1, 2]}), pd.DataFrame({"a": [1, 2]}).iloc[[0]]], ignore_index=True)["a"].tolist()  → [1, 2, 1]
+# ★자세한 설명: iloc[[0]] 은 1줄짜리 DataFrame, assign(열=값) 은 그 열을 바꾸거나 더한 새 DataFrame 이고, pd.concat 은 표 목록을 위아래로 쌓아.
+#   ignore_index=True 면 쌓은 뒤 인덱스를 0부터 새로 매겨
+#   · iloc[0] (한 겹)이면 Series 라서 concat 결과 모양이 이상해져
+#   · assign 의 한글 열 이름은 따옴표 없이 키워드로 써 (라인="A")
+#   예) pd.DataFrame({"a": [1]}).assign(a=5, b=2).values.tolist()  → [[5, 2]]
 dup = pd.concat(
     [master, master.iloc[[0]].assign(라인="A", 담당반="4반")], ignore_index=True
 )
@@ -2472,6 +2689,11 @@ print("[16-1] 그 대장으로 붙이면 - 줄이 늘어납니다")
 #   · 에러가 안 나서 더 무서운 함정이야
 #   · 붙인 뒤엔 len() 으로 줄 수를 꼭 세자~
 #   예) len(pd.merge(pd.DataFrame({"k": ["a", "a"]}), pd.DataFrame({"k": ["a", "a"]}), on="k"))  → 4
+# ★자세한 설명: merge 는 키가 같은 줄을 모든 조합으로 짝지어서, 왼쪽 m 줄·오른쪽 n 줄인 키는 결과에 m×n 줄이 돼.
+#   그래서 대장에 설비가 두 번 있으면 그 설비의 샷 줄이 전부 두 배가 돼
+#   · 붙이기 전에 master["설비ID"].is_unique 나 duplicated().sum() 으로 키 중복을 확인하면 막을 수 있어
+#   예) pd.Series(["a", "b", "a"]).duplicated().tolist()  → [False, False, True]
+#   예) pd.Series(["a", "b", "a"]).is_unique  → False
 blown = pd.merge(shot, dup, on="설비ID", how="inner")
 print(
     "    깨끗한 대장으로 inner:", pd.merge(shot, master, on="설비ID", how="inner").shape
@@ -2502,6 +2724,11 @@ print(
 #   · 어기면 MergeError 로 딱 멈춰 줘
 #   · many = 왼쪽(샷 기록)은 여러 줄, one = 오른쪽(대장)은 한 줄
 #   · 줄이 몰래 늘어나는 것보다 멈추는 게 훨씬 착한 거야 ㅎㅎ
+# ★자세한 설명: validate 를 주면 merge 가 붙이기 전에 키 중복을 검사하고, 어기면 pandas.errors.MergeError 를 던져.
+#   값은 "one_to_one", "one_to_many", "many_to_one", "many_to_many"(검사 안 함) 네 가지야
+#   · "many_to_one" 은 오른쪽 키만 유일한지 봐. 왼쪽 중복은 괜찮아
+#   · MergeError 는 ValueError 의 자식이라 except ValueError 로도 잡혀
+#   예) issubclass(pd.errors.MergeError, ValueError)  → True
 try:
     pd.merge(shot, dup, on="설비ID", how="inner", validate="many_to_one")
 except Exception as e:
@@ -2592,6 +2819,10 @@ except Exception as e:
 #   · 왼쪽은 설비ID, 오른쪽은 장비코드
 #   · 두 열이 다 남으니 drop(columns=[...]) 으로 하나 지워
 #   예) pd.merge(pd.DataFrame({"a": [1]}), pd.DataFrame({"b": [1]}), left_on="a", right_on="b").columns.tolist()  → ['a', 'b']
+# ★자세한 설명: left_on / right_on 에 각 표의 키 열 이름을 따로 주면, 이름이 달라도 값끼리 짝을 지어. 이때 on 을 같이 주면 MergeError 야.
+#   두 키 열이 결과에 다 남고, 짝을 못 찾은 줄은 오른쪽 키 열(장비코드)이 NaN 이야
+#   · 아래 drop(columns=["장비코드"]) 은 그 열을 뺀 새 표를 돌려줘. 없는 열 이름이면 KeyError
+#   예) pd.DataFrame({"a": [1], "b": [2]}).drop(columns=["b"]).columns.tolist()  → ['a']
 wide = pd.merge(shot, renamed, left_on="설비ID", right_on="장비코드", how="left")
 print("    left_on / right_on 으로 붙이면:", wide.shape)
 print(
@@ -2619,6 +2850,10 @@ print("    그냥 붙이면 형체력 열이:", [c for c in clash.columns if "�
 #   · 앞은 왼쪽 표용, 뒤는 오른쪽 표용
 #   · 안 정하면 _x, _y 가 붙어서 나중에 헷갈려
 #   예) pd.merge(pd.DataFrame({"k": [1], "v": [2]}), pd.DataFrame({"k": [1], "v": [3]}), on="k", suffixes=("_L", "_R")).columns.tolist()  → ['k', 'v_L', 'v_R']
+# ★자세한 설명: 키가 아닌 열 이름이 양쪽에 같으면, suffixes 의 앞 꼬리는 왼쪽 열에, 뒤 꼬리는 오른쪽 열에 붙여 구별해. 기본값은 ("_x", "_y").
+#   키 열(on)에는 꼬리가 안 붙어
+#   · 한쪽 꼬리를 None 으로 주면 그쪽 이름은 그대로 둬. 둘 다 None 이면 이름이 겹쳐서 ValueError
+#   예) pd.merge(pd.DataFrame({"k": [1], "v": [2]}), pd.DataFrame({"k": [1], "v": [3]}), on="k").columns.tolist()  → ['k', 'v_x', 'v_y']
 named = pd.merge(shot, spec, on="설비ID", how="left", suffixes=("_측정", "_기준"))
 print("    suffixes 를 주면      :", [c for c in named.columns if "형체력" in c])
 print(named.loc[0:1, ["샷", "설비ID", "형체력_측정", "형체력_기준"]].to_string())
@@ -2689,6 +2924,10 @@ print("[18] 화면으로는 똑같은데 안 붙는 값")
 #   · [v for v in 목록 if 조건] = "목록에서 v 를 하나씩, 조건 맞으면 담아"
 #   · v != v.strip() = 공백을 떼면 달라지니? (= 앞뒤에 공백이 있니?)
 #   예) [v for v in ["a ", "b"] if v != v.strip()]  → ['a ']
+# ★자세한 설명: 리스트 컴프리헨션은 for 로 돌며 if 가 참인 값만 새 list 에 append 하는 것과 같아. 결과는 파이썬 list 야.
+#   v.strip() 은 앞뒤의 공백·탭·줄바꿈을 뗀 새 글자를 돌려줘 (가운데 공백은 그대로)
+#   · 값에 NaN(float)이 섞이면 float 에는 strip 이 없어서 AttributeError. 판다스 방식은 s != s.str.strip()
+#   예) "  a b \n".strip()  → 'a b'
 print(
     "    실제 데이터 확인 - 설비ID 중 앞뒤 공백이 있는 값:",
     [v for v in shot["설비ID"].unique() if v != v.strip()],
@@ -2727,6 +2966,11 @@ fixed = dirty.copy()
 #   · 아래쪽 str.upper() 는 대문자로 통일하기
 #   예) pd.Series([" a ", "b "]).str.strip().tolist()  → ['a', 'b']
 #   예) pd.Series(["die-b"]).str.upper().tolist()  → ['DIE-B']
+# ★자세한 설명: str.strip() 은 칸마다 앞뒤 공백을 뗀 새 Series 를 돌려줄 뿐이라, 같은 열 이름에 다시 대입해야 표가 바뀌어.
+#   왼쪽만 떼려면 str.lstrip(), 오른쪽만은 str.rstrip()
+#   · 아래 str.upper() 도 새 Series 를 돌려줘서 다시 담아야 해
+#   · merge 키는 공백·대소문자 하나만 달라도 다른 값이라 짝이 안 맞아. 그래서 붙이기 전에 정리하는 거야
+#   예) pd.Series([" a "]).str.lstrip().tolist()  → ['a ']
 fixed["설비ID"] = fixed["설비ID"].str.strip()
 step2 = pd.merge(fixed, master, on="설비ID", how="left", indicator=True)
 print("    ① strip 뒤 repr:", [repr(v) for v in fixed["설비ID"]])
@@ -2836,6 +3080,11 @@ part2 = small.iloc[-2:]
 #   · [part1, part2] 처럼 꼭 목록으로 줘야 해
 #   · 원래 이름표가 따라오니 ignore_index=True 로 새로 매길 수 있어~
 #   예) pd.concat([pd.Series([1, 2]), pd.Series([3])]).index.tolist()  → [0, 1, 0]
+# ★자세한 설명: pd.concat(목록) 은 기본 axis=0 으로 표를 위아래로 쌓고 열은 이름으로 맞춰. 한쪽에만 있는 열은 NaN 으로 채워져.
+#   인덱스는 원래 것을 그대로 이어 붙여서 라벨이 겹칠 수 있어
+#   · 목록 없이 pd.concat(a, b) 처럼 표를 따로 넘기면 TypeError
+#   · 라벨이 겹치면 loc[0] 이 여러 줄을 돌려줘서 헷갈려. 그래서 ignore_index=True 를 자주 써
+#   예) pd.concat([pd.DataFrame({"a": [1]}), pd.DataFrame({"b": [2]})]).shape  → (2, 2)
 stacked = pd.concat([part1, part2])
 print("    앞 3줄 + 뒤 2줄 ->", stacked.shape)
 print(stacked[["샷", "설비ID", "형체력"]].to_string())
@@ -2870,6 +3119,11 @@ right_bad = small.iloc[-3:][["형체력"]]
 # ★쉬운 설명: axis=1 = 좌우로 붙이기. 단, 같은 이름표끼리 짝을 지어!
 #   · 이름표가 하나도 안 겹치면 옆이 아니라 어긋나게 늘어서고 빈 칸 투성이~
 #   예) pd.concat([pd.Series([1, 2], index=[0, 1]), pd.Series([3, 4], index=[2, 3])], axis=1).shape  → (4, 2)
+# ★자세한 설명: axis=1 이면 concat 이 인덱스 라벨들을 합집합으로 모은 뒤 열을 옆으로 붙여. 몇 번째 줄이 아니라 라벨로 짝지어.
+#   짝 없는 라벨 자리는 NaN 이 되고, 그래서 3줄 + 3줄이 6줄이 될 수 있어
+#   · 위치대로 옆에 붙이고 싶으면 양쪽을 reset_index(drop=True) 한 뒤 붙여
+#   · join="inner" 를 주면 양쪽에 다 있는 라벨만 남겨
+#   예) pd.concat([pd.Series([1], index=[0]), pd.Series([2], index=[1])], axis=1, join="inner").shape  → (0, 2)
 broken = pd.concat([left_part, right_bad], axis=1)
 print("    이름표가 어긋난 표와 붙이면:", broken.shape, " 3줄 + 3줄인데요")
 print(broken.to_string())
@@ -2888,6 +3142,11 @@ spec_idx = master.set_index("설비ID")
 #   · 그래서 대장을 먼저 set_index("설비ID") 해 둔 거야
 #   · 기본이 left 라 왼쪽 줄은 다 남아
 #   예) pd.DataFrame({"k": ["a", "z"]}).join(pd.DataFrame({"n": [1]}, index=["a"]), on="k")["n"].fillna(0).tolist()  → [1.0, 0.0]
+# ★자세한 설명: 왼표.join(오른표, on="열") 은 왼쪽 그 열의 값과 오른쪽의 인덱스를 맞춰 붙여. 기본 how="left" 라 왼쪽 줄 수와 인덱스가 그대로야.
+#   on 을 안 주면 왼쪽 인덱스와 오른쪽 인덱스끼리 맞춰
+#   · 오른쪽 인덱스에 그 값이 없으면 붙인 칸은 NaN
+#   · 겹치는 열 이름이 있으면 lsuffix·rsuffix 를 줘야 해. 안 주면 ValueError
+#   예) pd.DataFrame({"v": [1]}).join(pd.DataFrame({"v": [2]}), rsuffix="_r").columns.tolist()  → ['v', 'v_r']
 joined2 = small.iloc[:4].join(spec_idx, on="설비ID")
 print("    small.head(4).join(대장, on='설비ID') ->", joined2.shape)
 print(joined2[["샷", "설비ID", "라인", "도입연도", "담당반"]].to_string())
@@ -3042,6 +3301,10 @@ print("[실습 ③] 대장을 붙여 설비별 점검표 만들고 검산하기"
 #   · "다 남겨" = how="left" (shot 이 왼쪽!)
 #   · 출력할 때 drop 으로 _merge 를 빼고 열 수를 세
 #   · 붙인 뒤 줄 수 200 확인, 잊지 말자!
+# ★자세한 설명: how="left" 는 왼쪽(shot) 줄을 다 지키니까, 대장 키가 유일하면 결과 줄 수가 shot 과 정확히 같아. indicator=True 로 _merge 열이 하나 더 붙어.
+#   drop(columns=["_merge"]) 는 그 열을 뺀 새 표를 돌려줄 뿐이라 full_log 는 안 바뀌어
+#   · 줄 수가 shot 보다 많으면 대장 키 중복(m×n)을 의심해. validate="many_to_one" 을 같이 주면 코드가 대신 막아 줘
+#   예) len(pd.merge(pd.DataFrame({"k": [1, 2]}), pd.DataFrame({"k": [1]}), on="k", how="left"))  → 2
 full_log = pd.merge(shot, master, on="설비ID", how="left", indicator=True)  # ①
 print("    ① shape", full_log.drop(columns=["_merge"]).shape, "/ 원래 로그", shot.shape)
 #  ── 힌트는 3단입니다. 막힐 때 한 단씩만 열어 보세요 ────────────────
@@ -3082,6 +3345,10 @@ print(
 #   · 정격이 빈 칸인 줄은 False 라서 안 뽑혀
 #   · 아랫줄 .copy() 는 새 열을 더할 거라서 붙인 거야
 #   예) (pd.Series([300.0, 300.0]) > pd.Series([280.0, None])).tolist()  → [True, False]
+# ★자세한 설명: 열 > 열 은 같은 인덱스 줄끼리 비교해서 bool Series 를 돌려줘. 한쪽이라도 NaN 이면 그 줄은 False 야.
+#   같은 표에서 꺼낸 두 열이라 인덱스가 딱 맞아. 인덱스가 다른 두 Series 를 비교하면 ValueError
+#   · loc[over] 에 새 열을 더할 거라 .copy() 로 따로 쓰는 표라고 분명히 한 거야
+#   예) (pd.Series([3, 1]) > pd.Series([2, 2])).tolist()  → [True, False]
 over = full_log["형체력"] > full_log["정격형체력"]  # ③
 check = full_log.loc[over].copy()
 print(
@@ -3109,6 +3376,9 @@ print("       담당반이 빈 칸인 줄:", int(full_log["담당반"].isna().su
 #   · 합계가 전체 줄 수랑 안 맞으면 이걸 의심하자~
 #   예) int(pd.Series(["1반", None]).value_counts().sum())  → 1
 #   예) int(pd.Series(["1반", None]).value_counts(dropna=False).sum())  → 2
+# ★자세한 설명: dropna=False 면 NaN 도 하나의 키로 세서, 결과 개수의 합이 항상 전체 줄 수와 같아. to_dict() 하면 키에 nan 이 들어가.
+#   · normalize=True 와 같이 쓰면 분모에도 빈 칸이 들어가서 비율이 달라져
+#   예) pd.Series(["a", None]).value_counts(dropna=False, normalize=True).tolist()  → [0.5, 0.5]
 print(
     "       빈 칸까지 세려면   :",
     full_log["담당반"].value_counts(dropna=False).to_dict(),
