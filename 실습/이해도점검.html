@@ -60,7 +60,7 @@ pre{white-space:pre-wrap}
 <body>
 <main>
 <h1>데이터분석 이해도 점검</h1>
-<p class="sub">01~10·12단원, 단원마다 6문제(뒤로 갈수록 어려움). 객관식은 바로 채점, 코딩은 답안을 보고 스스로 채점하며 진행 상황은 이 브라우저에 저장됩니다.</p>
+<p class="sub">01~10·12~22단원, 단원마다 6문제(뒤로 갈수록 어려움). 객관식은 바로 채점, 코딩은 답안을 보고 스스로 채점하며 진행 상황은 이 브라우저에 저장됩니다.</p>
 <div class="top"><p id="status" aria-live="polite"></p><progress id="bar" aria-label="푼 문제 수"></progress></div>
 <section class="report" aria-label="단원별 결과"><strong>단원별 결과</strong><div id="report"></div></section>
 <div id="quiz"></div>
@@ -112,7 +112,47 @@ const UNITS = [
 ["12 시계열 데이터와 시간 인덱스", [
  ["시계열 표의 줄을 무작위로 섞어도 그대로인 것은?", ["s_4 열의 평균","직전 줄과의 차이(diff)","오르는지 내리는지(추세)","5줄 이동평균"], 0, "평균·합계처럼 값만 보는 계산은 그대로지만, 순서를 보는 계산은 망가집니다."],
  ["읽어 온 timestamp 열이 글자(object)일 때 시간 계산 전에 먼저 할 일은?", ["sort_values로 정렬","pd.to_datetime으로 바꾸기","dropna로 지우기","astype(int)로 바꾸기"], 1, "글자인 채로는 뺄셈·.dt·resample·시간 슬라이싱이 안 됩니다. 읽을 때 parse_dates=[열]도 같은 일을 합니다."],
- ["시간 인덱스가 있는 1시간 간격 표를 하루 평균으로 묶는 코드는?", ["df.resample('D').mean()","df.asfreq('D')","df.sort_index()","df.pct_change()"], 0, "asfreq는 눈금만 다시 놓을 뿐 평균을 내지 않습니다. 평균 옆에 resample('D').size()로 몇 줄짜리 평균인지도 같이 봅니다."]]]
+ ["시간 인덱스가 있는 1시간 간격 표를 하루 평균으로 묶는 코드는?", ["df.resample('D').mean()","df.asfreq('D')","df.sort_index()","df.pct_change()"], 0, "asfreq는 눈금만 다시 놓을 뿐 평균을 내지 않습니다. 평균 옆에 resample('D').size()로 몇 줄짜리 평균인지도 같이 봅니다."]]],
+["13 추세와 변동성과 주기", [
+ ["192줄짜리 s.rolling(window=20).mean() 결과에서 앞쪽 NaN 은 몇 개일까?", ["0개", "19개", "20개", "10개"], 1, "창이 다 차기 전 줄은 비어 있어요. NaN 개수 = 창 크기 - 1 = 19. 그래서 창 20 의 첫 값은 iloc[19] 입니다."],
+ ["rolling(20, center=True).mean() 처럼 center=True 를 주면 어떻게 될까?", ["창이 맨 앞 줄에 붙어 NaN 이 사라진다", "평균 대신 중앙값을 낸다", "결과 줄 수가 절반으로 준다", "창이 가운데로 와서 앞뒤 모두 NaN 이 생긴다"], 3, "기본은 '지금까지의 평균', center=True 는 '전후 평균' 이라 뒤쪽도 빕니다. 미래 값을 쓰니 예측에 쓸 열에는 쓰지 않아요."],
+ ["s_11 의 이동표준편차는 4분기에 2.7배로 커졌는데, 변화량(diff)의 이동표준편차는 0.8배로 오히려 줄었다. 가장 알맞은 해석은?", ["추세가 급해졌다(기울기 때문에 퍼짐이 커졌다)", "흔들림이 커졌다", "하루 주기가 생겼다", "결측치가 늘었다"], 0, "표준편차는 흔들림과 기울기를 구별하지 않고 '퍼짐' 을 잽니다. diff() 로 추세를 걷어낸 쪽이 그대로면 흔들림이 아니라 기울기예요."]]],
+["14 리샘플링과 시점결측", [
+ ["pandas 3 에서 시간 인덱스 표 df 를 10초 단위 평균으로 바르게 묶은 코드는?", ["df.resample('10S').mean()", "df.resample('1T').mean()", "df.resample('10s').mean()", "df.resample('10s')"], 2, "초·분·시간은 소문자(s·min·h)로 씁니다. 옛 표기 '10S'·'1T' 는 pandas 3 에서 ValueError. resample 뒤에는 .mean() 같은 함수를 붙여야 값이 나와요."],
+ ["df.asfreq('10s') 가 하는 일로 맞는 것은?", ["10초 칸 안에 든 기록들을 평균 낸다", "빈 칸을 앞 값으로 채운다", "기록을 시간순으로 정렬한다", "10초 격자를 깔고 시각이 딱 맞는 값만 올린다"], 3, "asfreq 는 계산을 안 합니다. 눈금 시각에 딱 맞는 기록이 없으면 NaN 이 되고, 몇 초 어긋난 기록은 버려집니다. 평균 내는 건 resample 이에요."],
+ ["pd.Series([nan, 1, nan, 3, nan]).ffill() 의 결과는?", ["[nan, 1, 1, 3, 3]", "[1, 1, 3, 3, nan]", "[1, 1, 1, 3, 3]", "[nan, 1, 2, 3, nan]"], 0, "ffill 은 바로 앞 실제 값을 복사합니다. 맨 앞 NaN 은 끌어올 값이 없어서 못 채워요. [1, 1, 3, 3, nan] 은 bfill, 양 끝까지는 ffill().bfill()."]]],
+["15 상태변화추적과 다중센서", [
+ ["엔진 5대가 이어 붙은 표 df 에서 엔진 한 대를 꺼낼 때 늘 하는 세 단계로 맞는 것은?", ["정렬 -> 0~1 정규화 -> 조건으로 고르기", "조건으로 고르기 -> 사이클 순 정렬 -> reset_index(drop=True)", "reset_index -> diff() -> 조건으로 고르기", "groupby -> mean() -> sort_values"], 1, "df[df['unit_number'] == 2] 로 고르고, sort_values('time_cycles') 로 정렬하고, reset_index(drop=True) 로 번호를 새로 매깁니다. 안 끊으면 엔진 경계에서 가짜 변화량이 나와요."],
+ ["sensor_3 의 101번째 줄에 빈 칸 하나가 있을 때 rolling(10).mean() 을 걸면?", ["NaN 이 1개만 더 생긴다", "TypeError 가 난다", "빈 칸은 자동으로 건너뛰고 계산한다", "그 빈 칸을 품은 창 10개가 전부 NaN 이 된다"], 3, "빈 칸 하나가 창 크기만큼 번집니다(NaN 9개 -> 19개). 그래서 순서는 결측 처리 -> 이동평균 입니다."],
+ ["잔차(원본 - 이동평균)로 변화점을 찾을 때 임계 배수를 2 에서 3 으로 올리면 변화점 수는?", ["줄어든다", "늘어난다", "그대로다", "창 크기에 따라 늘 수도 줄 수도 있다"], 0, "배수는 한 방향이라 엄격할수록 줄어듭니다(13 -> 3). 방향을 미리 알 수 없는 건 창 크기 쪽이에요. 결과엔 창과 배수를 같이 적습니다."]]],
+["16 시계열 종합 실습", [
+ ["엔진 1 의 마지막 사이클이 192 일 때, 100번째 사이클 시점의 RUL 은?", ["100", "292", "92", "1.92"], 2, "RUL = 마지막 사이클 - 지금 사이클 = 192 - 100 = 92. 지금 시점에서 고장까지 남은 사이클 수입니다."],
+ ["시간 인덱스 표에서 그 시각의 줄이 통째로 빠진 '빈 시점' 을 NaN 으로 드러내는 방법은?", ["dropna()로 지우기", "asfreq('1h')로 1시간 격자에 올리기", "isna().sum()으로 세기", "fillna(0)으로 채우기"], 1, "줄이 아예 없으면 isna 로는 안 보입니다. 격자에 올려야 NaN 으로 드러나고, 그다음 보간으로 채웁니다(정렬 -> 격자 -> 채우기)."],
+ ["엔진 2 의 핵심 센서를 '엔진 2 전체 평균' 기준으로 표준화했더니, 앞 절반(사이클 5·10·14)에서도 |z| > 2 가 3건 나왔다. 가장 알맞은 해석은?", ["엔진 초기에 고장 신호가 있었다", "표준화 계산이 틀렸다", "죽은 센서가 섞여서 생긴 값이다", "전체 평균이 수명 중간쯤 값이라, 갓 나온 엔진도 평균에서 멀어 생긴 숫자다"], 3, "센서가 수명 내내 한쪽으로 기울어 있어서 전체 평균은 '정상' 이 아니라 수명 중간쯤 값입니다. 숫자를 읽기 전에 기준부터 묻습니다."]]],
+["17 머신러닝 최소 개념과 Z-score", [
+ ["머신러닝에서 피처(X)와 라벨(y)을 바르게 짝지은 것은?", ["X = 맞혀야 할 정답 열, y = 판단의 단서로 쓰는 열", "X = 판단의 단서로 쓰는 열, y = 맞혀야 할 정답 열", "X = 학습용 줄, y = 테스트용 줄", "X = 평균, y = 표준편차"], 1, "피처(X)는 문제지, 라벨(y)은 정답지입니다. 라벨을 피처에 섞으면 정확도는 100% 지만 현장에서는 못 쓰는 누수가 됩니다."],
+ ["소리 표 104줄 중 이상이 8줄이다. 무조건 '정상' 이라고만 답하는 DummyClassifier(most_frequent)의 정확도는?", ["7.7%", "50.0%", "100.0%", "92.3%"], 3, "96 / 104 = 92.3%. 이상은 한 줄도 못 잡았는데 정확도는 높습니다 - 정확도의 함정. 그래서 맞춤·놓침·헛맞춤을 같이 봅니다."],
+ ["rms 의 Z-score 기준(평균·표준편차)을 정상 96줄 대신 104줄 전체(이상 포함)로 세웠더니, 이상 2줄을 놓쳤다. 이유는?", ["이상치가 섞여 평균이 끌려가고 표준편차가 부풀어, 경계가 밀려난 틈에 이상이 숨었다", "임계값 3 이 너무 낮아서", "줄 수가 늘어 계산 오차가 생겨서", "라벨을 학습에 써서"], 0, "기준에 이상이 섞이면 표준편차가 약 6배로 부풀어 '세 걸음' 이 길어집니다. Z-score 가 로버스트하지 않다는 약점입니다."]]],
+["18 이상탐지 해석과 IsolationForest", [
+ ["IsolationForest 의 predict 결과에서 -1 은 무엇을 뜻하나?", ["정상", "이상", "점수가 가장 큰 줄", "학습에 쓰지 않은 줄"], 1, "사이킷런 약속은 이상 -1, 정상 1 입니다. label(이상 1, 정상 0)과 비교하려면 (pred == -1).astype(int) 로 바꿉니다. 빼먹으면 에러 없이 결과가 뒤집힙니다."],
+ ["IsolationForest 의 score_samples 점수로 점검 순서를 정하는 바른 방법은?", ["점수가 작을수록 이상하므로 작은 순(오름차순)으로 정렬해 위에서부터 점검한다", "점수가 클수록 이상하므로 큰 순으로 정렬한다", "점수는 고장의 심각도이므로 그대로 수리 비용으로 쓴다", "점수는 label 과 같으므로 label 순으로 정렬한다"], 0, "사이킷런 점수는 작을수록 이상합니다. 다만 점수는 '무리에서 얼마나 떨어졌나' 일 뿐 고장의 심각도가 아니라 특징값을 같이 봐야 합니다."],
+ ["rms 하나로 Z-score(|Z| > 3) 판정을 했더니 이상 40개 중 17개를 놓쳤다. 이 단원에서 놓친 이상 대부분을 잡은 방법은?", ["임계값을 30 으로 올린다", "기준선을 이상까지 섞은 220줄 전체로 세운다", "세 특징마다 정상 기준 Z 를 구해 하나라도 |Z| > 3 이면 이상으로 본다(OR 결합)", "rms 열을 지우고 다시 계산한다"], 2, "놓친 이상 대부분은 소리 세기는 평범하지만 톤이나 거칠기가 튄 줄입니다. 세 특징 OR 결합이면 맞춤이 23 에서 37 로 늘어납니다."]]],
+["19 고장 임박 예측 RUL과 랜덤 포레스트", [
+ ["RUL <= 30 이면 1 로 failure_soon 라벨을 만들 때, RUL 이 정확히 30 인 줄의 라벨은?", ["0", "1", "NaN(빈 칸)", "엔진마다 다르다"], 1, "'이하' 규칙이라 경계값 30 자신도 1 입니다. (df['RUL'] <= 30).astype(int) 로 만듭니다."],
+ ["failure_soon 을 맞히는 모델의 입력 X 에 넣으면 안 되는 열은?", ["sensor_7", "sensor_15", "RUL", "sensor_2"], 2, "RUL 은 정답을 만든 재료라 넣으면 정답을 베낍니다(정답 누수). 지금 도는 엔진의 RUL 은 아무도 모릅니다."],
+ ["1 이 17.2 % 뿐인 표에서 숲의 정확도 93.6 % 를 볼 때 꼭 같이 볼 숫자는?", ["나무 수 100", "센서 6개의 평균", "random_state 값 42", "'전부 0' 이라고만 답한 정확도 82.8 %"], 3, "불균형 표에서는 아무것도 안 해도 82.8 % 가 나옵니다. 숲은 그 공짜 점수보다 10.8 %p 위입니다."]]],
+["20 분류 평가와 혼동행렬", [
+ ["혼동행렬에서 '실제로는 고장 임박인데 모델이 정상이라고 한' 칸은?", ["TP 맞춤", "FP 헛맞춤", "FN 놓침", "TN 통과"], 2, "뒷글자 N 은 모델이 '정상' 이라 했다는 뜻, 앞글자 F 는 그 말이 틀렸다는 뜻입니다. 고장 예측에서 가장 비싼 실수입니다."],
+ ["재현율(recall)을 구하는 식은?", ["TP ÷ (TP + FP)", "TP ÷ (TP + FN)", "(TP + TN) ÷ 전체", "2 × P × R ÷ (P + R)"], 1, "재현율은 '진짜 고장 중 잡아낸 비율' 이라 분모에 놓침(FN)이 들어갑니다. TP ÷ (TP + FP) 는 정밀도, 마지막은 F1 입니다."],
+ ["확률 임계값을 0.5 에서 0.3 으로 내리면 대체로 어떻게 되나?", ["경보가 늘고 재현율이 오르며, 정밀도는 대체로 내려간다", "경보가 줄고 재현율이 내려간다", "모델을 다시 학습해야 결과가 바뀐다", "정확도와 F1 이 반드시 오른다"], 0, "임계값은 다시 학습하지 않고 돌리는 다이얼입니다. 내리면 적극적(놓침↓ 헛경보↑)이 됩니다."]]],
+["21 정비 판단과 RUL 통합 분석", [
+ ["정비 판단 문장에 꼭 들어가야 하는 네 요소가 아닌 것은?", ["대상(어느 설비)", "근거(데이터 숫자)", "조치(무엇을 할지)", "사용한 모델 이름"], 3, "네 요소는 대상 · 근거 · 판단 · 조치입니다. 모델 이름은 리포트의 모델 결과 칸에 적고, 판단 문장의 필수 요소는 아닙니다."],
+ ["RUL 회귀에서 MAE 의 뜻은?", ["|예측 - 실제| 의 평균", "(예측 - 실제)² 평균의 제곱근", "진짜 1 중 잡아낸 비율", "평균만 찍는 모델보다 얼마나 나은가"], 0, "MAE 는 평균 몇 사이클 빗나갔나입니다. 두 번째는 RMSE, 세 번째는 재현율, 네 번째는 r2 의 설명입니다."],
+ ["RUL 예측의 오차 중 정비에서 더 위험한 쪽은?", ["실제 35 인데 20 으로 본 과소예측", "실제 20 인데 35 로 본 과대예측", "두 경우의 위험은 늘 같다", "오차가 클수록 과소예측이 더 위험하다"], 1, "과대예측은 '아직 남았다' 며 정비를 미뤄 고장으로 이어집니다. 과소예측은 일찍 정비해 비용은 들지만 사고는 없습니다. MAE 는 이 방향을 지우니 따로 셉니다."]]],
+["22 git 협업", [
+ ["브랜치 feature-a 를 만들고 바로 그 브랜치로 옮겨 가는 명령은?", ["git branch feature-a", "git checkout -b feature-a", "git checkout feature-a", "git push -u origin feature-a"], 1, "git checkout -b 이름 은 만들고 바로 옮겨 갑니다(새 git 의 git switch -c 이름 도 같음). git branch 이름 은 만들기만 하고 옮겨 가지 않습니다."],
+ ["남의 저장소를 Fork 한 뒤 내 복사본을 clone 했다. origin 과 upstream 은 각각 어느 저장소인가?", ["origin = 원본(남의 저장소), upstream = 내 복사본", "origin 과 upstream 모두 원본", "origin = 내 복사본(Fork), upstream = 원본", "origin = 내 컴퓨터 폴더, upstream = 내 복사본"], 2, "origin 은 '내가 clone 해 온 곳' 이라 Fork 에서는 내 복사본입니다. 원본은 upstream 이라는 이름으로 따로 등록합니다."],
+ ["git push origin main 이 '! [rejected] main -> main (fetch first)' 로 거절됐다. 알맞은 다음 행동은?", ["git pull origin main 으로 받아 합친 뒤 다시 push 한다", "저장소 폴더를 지우고 다시 clone 한다", "git branch -d main 으로 main 을 지운다", "git remote add origin 을 다시 친다"], 0, "짝이 먼저 올린 커밋이 GitHub 에 있어서 거절된 것입니다. hint 대로 pull 로 받아 합친 뒤 push 합니다. commit 전에 pull 하는 습관이 이것을 줄입니다."]]]
 ];
 
 // 단원마다 응용 객관식 1개와 코딩 2개를 덧붙인다. 코딩은 [문제, 모범 답안]
@@ -331,6 +371,56 @@ const MORE = [
   ["엔진 5대가 이어 붙은 표 df에서 s_4의 직전 회차 대비 변화량을 바르게 구하는 코드는?", ["df['s_4'].diff()","df.groupby('unit_nr')['s_4'].diff()","df['s_4'].shift()","df['s_4'].pct_change()"], 1, "그냥 diff를 걸면 엔진이 바뀌는 줄에서 앞 엔진 끝 값과 빼는 틀린 값이 에러 없이 나옵니다. 대상별로 끊어야 합니다."],
   ["df에서 엔진 1만 골라 time_cycles 순으로 정렬한 e1을 만들고, s_11의 창 5 이동평균을 새 열 s_11_ma5로 넣은 뒤 그 열의 빈 칸 수를 출력하세요.", "e1 = df[df['unit_nr'] == 1].sort_values('time_cycles').reset_index(drop=True)\ne1['s_11_ma5'] = e1['s_11'].rolling(window=5).mean()\nprint(e1['s_11_ma5'].isna().sum())  # 창이 다 차기 전 4줄"],
   ["1시간 간격이어야 하는 시간 인덱스 표 ts에서 측정이 빠진 시각 목록을 찾아 개수를 출력하세요.", "full = pd.date_range(ts.index.min(), ts.index.max(), freq='h')\nmissing = full.difference(ts.index)\nprint(len(missing))"]
+ ],
+ [
+  ["엔진 3 에서 s_3 와 s_4 의 원본 상관은 0.971, 변화량(diff) 상관은 -0.142 였다. 바른 해석은?", ["두 센서는 강하게 연결된 진짜 짝이다", "변화량 상관 계산이 틀렸다", "둘 다 같은 추세를 타서 원본 상관이 부풀었다. 진짜 짝으로 보기 어렵다", "두 센서는 반대로 움직이는 관계다"], 2, "추세가 상관을 만듭니다(공통 원인). 추세를 걷어낸 변화량 상관이 0 근처면 회차마다 같이 움직이는 관계는 거의 없어요."],
+  ["엔진 3 만 회차 순으로 정렬한 표 e3 에서 s_11 의 이동표준편차(창 20)를 구하고, 유효값 앞 50개 평균을 '평소' 로 잡아 평소의 2배를 처음 넘은 time_cycles(변화점)를 출력하세요.", "r = e3['s_11'].rolling(20).std()\nbase = r.dropna().iloc[:50].mean()   # dropna 먼저! 안 하면 NaN 19개가 섞임\nprint(int(e3.loc[r > base * 2, 'time_cycles'].iloc[0]))   # 158"],
+  ["1시간 간격 시간 인덱스 표 ts 의 s_3 에서 24시간 중심 이동평균(추세)을 빼 잔차를 만들고, 잔차의 lag 24 자기상관을 소수 4자리로 출력하세요.", "resid = (ts['s_3'] - ts['s_3'].rolling(24, center=True).mean()).dropna()\nprint(round(resid.autocorr(24), 4))   # -0.0837 (원본 그대로면 0.9617 - 추세가 주기 흉내를 냄)"]
+ ],
+ [
+  ["[1, nan, nan, nan, 5] 처럼 3칸 연속 빈 칸이 있는 열에 interpolate(limit=2) 를 걸면?", ["3칸 모두 비워 둔다(2칸보다 길어서)", "앞에서부터 2칸만 채우고 마지막 1칸은 남긴다", "3칸 모두 채운다", "뒤에서부터 2칸을 채운다"], 1, "limit=2 는 '2칸보다 긴 구간을 건너뛴다' 가 아니라 구간마다 앞에서부터 2칸까지만 채웁니다. 결과는 [1, 2, 3, nan, 5]."],
+  ["시간 인덱스(정렬됨) 표 df 의 제어출력을 10초 격자에 올리고(asfreq), 연속 빈 칸 묶음 중 가장 긴 길이(칸)를 출력하세요.", "isna = df['제어출력'].asfreq('10s').isna()\ngroups = (isna != isna.shift()).cumsum()   # 바뀌는 자리마다 묶음 번호 +1\nprint(int(isna.groupby(groups).sum().max()))   # 10"],
+  ["CSV 경로와 주기를 받아 읽기 -> to_datetime -> set_index -> sort_index -> asfreq -> 시간 보간까지 한 뒤 표를 돌려주는 함수 preprocess(path, freq='10s') 를 만들고, '30s' 로 돌려 남은 NaN 합계를 출력하세요.", "def preprocess(path, freq='10s'):\n    d = pd.read_csv(path, encoding='utf-8-sig')\n    d['timestamp'] = pd.to_datetime(d['timestamp'])\n    d = d.set_index('timestamp').sort_index()\n    g = d[['제어출력', '소입로온도']].asfreq(freq)   # 격자 먼저, 채우기 나중\n    return g.interpolate(method='time')   # return 빠뜨리면 None\n\nready = preprocess('data/22_열처리.csv', '30s')\nprint(int(ready.isna().sum().sum()))   # 0"]
+ ],
+ [
+  ["엔진 2 에서 sensor_2 와 sensor_7 의 원본 상관은 -0.96, 변화량(diff) 상관은 0.09 였다. 바른 해석은?", ["sensor_7 이 오르면 sensor_2 가 바로 따라 내린다", "상관이 음수라 두 센서는 관계가 없다", "둘 다 시간 따라 꾸준히 움직여서(하나는 오르고 하나는 내려) 생긴 상관이다", "두 센서 중 하나가 고장이다"], 2, "원본 상관은 추세가 만든 숫자일 수 있어서 변화량으로 한 번 더 잽니다. 0.09 면 한 사이클 사이에 같이 오르내리는 관계는 거의 없어요. 열화를 함께 겪는다는 뜻으로만 씁니다."],
+  ["엔진 2 를 사이클 순으로 꺼낸 u2 에서 sensor_3 의 잔차(원본 - 이동평균 창 10)로 변화점(|잔차| > 2 x 잔차 표준편차)을 chg 열로 표시하고, ① 후반(time_cycles > 중앙값) 줄 중 변화점 비율 ② 변화점 중 후반에 있는 비율을 소수 2자리로 출력하세요.", "s = u2['sensor_3']\nresid = s - s.rolling(10).mean()\nu2['chg'] = resid.abs() > 2 * resid.std()\nhalf = u2['time_cycles'].median()\nprint(round(u2.loc[u2['time_cycles'] > half, 'chg'].mean(), 2))   # 0.09 (나누는 수 = 후반 줄 수)\nprint(round(u2.loc[u2['chg'], 'time_cycles'].gt(half).mean(), 2))   # 1.0 (나누는 수 = 변화점 수)"],
+  ["u2 의 센서 6개(sensors 리스트) 상관행렬에서 대각선과 겹친 쌍을 빼고 쌍 수와 가장 강한 양의 쌍·값(소수 3자리)을 출력하세요.", "corr = u2[sensors].corr()\npairs = corr.where(~np.eye(len(corr), dtype=bool)).unstack().dropna()   # 대각선 빼기 -> 30쌍\npairs = pairs[pairs.index.map(lambda x: x[0] < x[1])].sort_values()   # 겹친 쌍 빼기 -> 15쌍\nprint(len(pairs), pairs.index[-1], round(pairs.iloc[-1], 3))   # 15 ('sensor_11', 'sensor_2') 0.839"]
+ ],
+ [
+  ["엔진 2 에서 s_2 와 s_15 의 원본 상관은 0.9 인데, 변화량(diff)끼리의 상관은 0.08 이다. 바른 해석은?", ["둘 다 수명 내내 한쪽으로 기울어 생긴 상관이라, 한쪽이 움직이면 다른 쪽이 바로 따라온다고 읽으면 안 된다", "s_2 가 s_15 를 움직이는 원인이다", "변화량 상관이 낮으니 원본 상관 0.9 는 계산 실수다", "두 센서 중 하나는 죽은 센서다"], 0, "0.9 는 같은 열화(공통 원인)를 함께 타서 나온 숫자입니다. 상관은 인과가 아니고, 바로 따라 움직인다는 뜻도 아닙니다."],
+  ["엔진 5대 표 df 에서 엔진 2 만 꺼내(인덱스 0 부터) s_11 의 급변 기준(|변화량| 평균 + 3 x |변화량| 표준편차)을 넘는 사이클(time_cycles) 목록을 출력하세요.", "e2 = df[df['unit_nr'] == 2].reset_index(drop=True)\nd = e2['s_11'].diff().abs()\nthr = d.mean() + 3 * d.std()\nprint(e2.loc[d > thr, 'time_cycles'].tolist())  # [251]"],
+  ["timestamp 가 인덱스인 표 miss(1시간 간격이어야 하는데 줄과 칸이 빠짐)를 정렬 -> 1시간 격자 -> 보간 순서로 채운 clean 을 만들고, 행 수와 남은 빈 칸 수를 출력하세요.", "clean = miss.sort_index().asfreq('1h').interpolate()\nprint(len(clean), int(clean.isna().sum().sum()))  # 192 0"]
+ ],
+ [
+  ["Z-score 임계값을 3 에서 2 로 낮추면 대체로 어떻게 되나?", ["놓침과 헛맞춤이 둘 다 준다", "놓침도 헛맞춤도 그대로다", "놓침은 줄고 헛맞춤은 는다", "놓침은 늘고 헛맞춤은 준다"], 2, "임계값을 낮추면 민감해져 놓침이 줄고 헛맞춤이 늘어납니다(소리 표: 임계값 2 는 13줄 중 헛맞춤 5). 둘 다 줄이는 길은 보통 없어서 '어느 실수가 더 비싼가' 로 고릅니다."],
+  ["소리 표 sound 에서 label 이 0 인 줄만으로 rms 의 평균·표준편차를 구해, 104줄 전부의 |Z| 를 새 열 z_rms 로 붙이고 |Z| > 3 인 줄 수를 출력하세요.", "ok = sound.loc[sound['label'] == 0, 'rms']\nsound['z_rms'] = ((sound['rms'] - ok.mean()) / ok.std()).abs()\nprint(int((sound['z_rms'] > 3).sum()))  # 8"],
+  ["sound 를 X = sound[['rms', 'spectral_centroid', 'zero_crossing_rate']], y = sound['label'] 로 가르고, train_test_split 으로 테스트 25% (random_state=0, 정상·이상 비율 유지)를 떼어 낸 뒤 테스트셋 크기와 그 안의 이상 줄 수를 출력하세요.", "from sklearn.model_selection import train_test_split\nX = sound[['rms', 'spectral_centroid', 'zero_crossing_rate']]\ny = sound['label']\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)\nprint(X_test.shape, int((y_test == 1).sum()))  # (26, 3) 2"]
+ ],
+ [
+  ["IsolationForest 의 contamination 을 0.18 에서 0.25 로 바꾸면 어떻게 되나? (random_state 는 같다)", ["점수와 순위가 크게 바뀐다", "나무 수(n_estimators)가 늘어난다", "label 을 학습에 쓰게 된다", "점수·순위는 그대로이고, 이상으로 자르는 경계만 옮겨져 더 많은 줄을 이상으로 잡는다"], 3, "contamination 은 '어디까지를 이상으로 자를지' 다이얼입니다. 이 표에서 0.18 은 40줄, 0.25 는 55줄을 잡고, 점수는 네 값 모두 같았습니다."],
+  ["df(220줄, rms·spectral_centroid·zero_crossing_rate·label)에서 특징 세 개만으로 IsolationForest(contamination=0.18, random_state=42) 를 학습하고, predict 결과의 -1 을 1·1 을 0 으로 바꾼 열 anomaly 를 붙여 이상 개수를 출력하세요.", "from sklearn.ensemble import IsolationForest\nX = df[['rms', 'spectral_centroid', 'zero_crossing_rate']]\niso = IsolationForest(contamination=0.18, random_state=42)\niso.fit(X)\ndf['anomaly'] = (iso.predict(X) == -1).astype(int)\nprint(int(df['anomaly'].sum()))  # 40"],
+  ["위에서 학습한 모델 iso 를 다시 fit 하지 말고 새 데이터 new(같은 세 특징, label 없음)에 적용해, 이상으로 잡힌 개수와 score_samples 점수가 가장 작은(가장 이상한) 줄 번호를 출력하세요.", "X_new = new[['rms', 'spectral_centroid', 'zero_crossing_rate']]\nprint(int((iso.predict(X_new) == -1).sum()))  # 8\nprint(int(iso.score_samples(X_new).argmin()))  # 13"]
+ ],
+ [
+  ["숲의 feature_importances_ 에서 sensor_7 이 1위일 때 바른 해석은?", ["판단에 가장 많이 쓰인 단서이니 그 센서가 재는 부위를 먼저 살펴볼 힌트다", "sensor_7 부위가 고장의 원인이라고 확정된다", "sensor_7 만 남기고 나머지 센서는 지워도 된다", "random_state 를 바꿔도 모든 순위가 반드시 그대로다"], 0, "중요도는 원인이 아니라 단서입니다. 숲을 다시 심으면 가운데 순서는 바뀔 수 있어 1위와 맨 아래만 믿습니다."],
+  ["엔진 표 df 에 RUL <= 30 이면 1 인 failure_soon 을 만들고, 센서 6개(sensor_2·3·4·7·11·15)를 X 로 test_size=0.2, random_state=42, stratify=y 로 나눈 뒤, 나무 100그루(random_state=42) 랜덤 포레스트의 평가용 정확도(%)를 소수 1자리로 출력하세요.", "df[\"failure_soon\"] = (df[\"RUL\"] <= 30).astype(int)\nX = df[[\"sensor_2\", \"sensor_3\", \"sensor_4\", \"sensor_7\", \"sensor_11\", \"sensor_15\"]]\ny = df[\"failure_soon\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)\nmodel = RandomForestClassifier(n_estimators=100, random_state=42)\nmodel.fit(X_train, y_train)\nprint(round(accuracy_score(y_test, model.predict(X_test)) * 100, 1))  # 93.6"],
+  ["위에서 학습한 model 로 평가용 X_test 의 곧고장확률(1일 확률)을 구해, 0.9 이상인 줄 수와 0.4 ~ 0.6 사이(양 끝 포함)인 애매한 줄 수를 출력하세요.", "proba = model.predict_proba(X_test)[:, 1]   # 1일 확률 = 1 에 손 든 나무 비율\nprint(int((proba >= 0.9).sum()))                     # 39\nprint(int(((proba >= 0.4) & (proba <= 0.6)).sum()))  # 38"]
+ ],
+ [
+  ["고장 예측 모델의 classification_report 를 읽는 방법으로 옳은 것은?", ["weighted avg 가 높으면 고장도 잘 잡는다는 뜻이다", "accuracy 가 베이스라인보다 조금이라도 높으면 충분하다", "macro avg 는 줄 개수만큼 무게를 준 평균이다", "support 를 확인한 뒤 고장임박 줄의 recall 부터 본다"], 3, "weighted avg 는 개수가 많은 정상 쪽에 끌려 좋아 보입니다. macro avg 가 두 줄을 똑같이 평균한 것이고, 읽는 순서는 support → recall → precision → F1 → macro avg 입니다."],
+  ["평가용 정답 y_test 와 예측 y_pred 로 혼동행렬의 네 칸을 꺼낸 뒤, 정밀도·재현율·F1 을 네 칸으로 직접 계산해 소수 4자리로 출력하세요.", "tn, fp, fn, tp = confusion_matrix(y_test, y_pred).ravel()   # 순서 주의: tn, fp, fn, tp\nprecision = tp / (tp + fp)\nrecall = tp / (tp + fn)\nf1 = 2 * precision * recall / (precision + recall)\nprint(round(precision, 4), round(recall, 4), round(f1, 4))"],
+  ["학습한 model 의 평가용 고장 확률로 임계값 0.1 ~ 0.9(0.1 간격)마다 재현율과 FP 를 표로 만들고, 재현율 0.9 이상인 임계값 중 FP 가 가장 적은 임계값을 출력하세요.", "proba = model.predict_proba(X_test)[:, 1]\nrows = []\nfor t in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:\n    pt = (proba >= t).astype(int)\n    tn, fp, fn, tp = confusion_matrix(y_test, pt).ravel()\n    rows.append([t, recall_score(y_test, pt), fp])\ntable = pd.DataFrame(rows, columns=[\"임계값\", \"재현율\", \"FP\"])\nok = table[table[\"재현율\"] >= 0.9]\nprint(ok.loc[ok[\"FP\"].idxmin(), \"임계값\"])   # 0.2"]
+ ],
+ [
+  ["스냅샷 30줄이 모두 학습 표에 이미 있던 줄로 밝혀졌다. 새 엔진에 대한 실력을 보려면?", ["점수가 좋으니 그대로 리포트한다", "random_state 만 바꿔 다시 돌린다", "그 엔진들을 학습에서 통째로 빼고 다시 학습해 예측한다", "스냅샷을 학습용에 한 번 더 넣는다"], 2, "본 줄을 맞히는 건 기출문제를 외운 점수일 수 있습니다. 숲처럼 외울 수 있는 모델일수록 엔진째로 빼고 다시 재야 합니다."],
+  ["예측 RUL 배열 rul_pred 에서 음수는 0 으로 자르고, 30 이하 '즉시정비' · 60 이하 '계획정비' · 그 위 '정상운영' 으로 등급을 매겨 등급별 개수를 즉시·계획·정상 순서로 출력하세요.", "BINS = [-np.inf, 30, 60, np.inf]\nGRADES = [\"즉시정비\", \"계획정비\", \"정상운영\"]\nrul_clip = np.clip(rul_pred, 0, None)            # 남은 수명은 음수일 수 없음\ngrade = pd.cut(rul_clip, bins=BINS, labels=GRADES)   # 오른쪽 끝 포함: 30 은 즉시정비\nprint(pd.Series(grade).value_counts().reindex(GRADES).to_dict())"],
+  ["엔진 표 engines 의 센서 6개(s2·s3·s4·s7·s11·s15)로 RUL 을 맞히는 선형회귀를 test_size=0.3, random_state=42 로 나눠 학습하고, 평가용 MAE · RMSE(소수 2자리)와 과대예측(예측 > 실제) 줄 수를 출력하세요.", "X = engines[[\"s2\", \"s3\", \"s4\", \"s7\", \"s11\", \"s15\"]]\ny_rul = engines[\"RUL\"]\nXr_train, Xr_test, yr_train, yr_test = train_test_split(X, y_rul, test_size=0.3, random_state=42)\nreg = LinearRegression().fit(Xr_train, yr_train)\nrul_pred = reg.predict(Xr_test)\nprint(round(mean_absolute_error(yr_test, rul_pred), 2))              # 12.87\nprint(round(np.sqrt(mean_squared_error(yr_test, rul_pred)), 2))      # 16.73\nprint(int((rul_pred - yr_test.to_numpy() > 0).sum()))               # 과대예측 781"]
+ ],
+ [
+  ["git merge cat 에서 CONFLICT 가 났다. 둘 다 남기고 싶을 때 바른 순서는?", ["git merge --abort 를 친 뒤 바로 git push 한다", "git add 만 하면 git 이 알아서 한쪽을 고른다", "git branch -d cat 으로 브랜치를 지우면 충돌도 사라진다", "파일에서 남길 내용을 고치고 표시 줄 세 개(<<<<<<< · ======= · >>>>>>>)를 지운 뒤 git add, git commit 한다"], 3, "충돌은 사람이 고르라는 뜻입니다. ① 내용 고치기 ② 표시 줄 세 개 지우기 ③ git add 후 commit. git merge --abort 는 합치기를 처음으로 되돌릴 뿐입니다."],
+  ["main 에 있다. dog 브랜치를 만들고 옮겨 가서, 고친 my.txt 를 커밋한 뒤, GitHub(origin)에 dog 브랜치를 처음 올리면서 추적 연결까지 하는 명령을 차례로 쓰세요.", "git checkout -b dog\ngit add my.txt\ngit commit -m \"dog: 강아지 한 줄\"\ngit push -u origin dog"],
+  ["Fork 한 내 저장소 폴더에서 원본 https://github.com/partner-a/team.git 을 upstream 으로 등록하고, 원본의 새 커밋을 받아 내 main 에 합친 뒤 내 복사본(GitHub)에도 올리는 명령을 차례로 쓰세요.", "git remote add upstream https://github.com/partner-a/team.git\ngit fetch upstream\ngit checkout main\ngit merge upstream/main\ngit push origin main"]
  ]
 ];
 UNITS.forEach(([, qs], u) => qs.push(...MORE[u]));
