@@ -1839,7 +1839,7 @@
   "group": "Pandas",
   "desc": "열 이름, 빈칸 아닌 개수, 자료형을 한눈에 보여 줘. 스스로 출력하니까 print로 감싸면 None이 더 찍혀.",
   "example": "import pandas as pd\npd.DataFrame({\"a\": [1, None], \"b\": [\"x\", \"y\"]}).info()",
-  "output": "<class 'pandas.DataFrame'>\nRangeIndex: 2 entries, 0 to 1\nData columns (total 2 columns):\n #   Column  Non-Null Count  Dtype  \n---  ------  --------------  -----  \n 0   a       1 non-null      float64\n 1   b       2 non-null      str    \ndtypes: float64(1), str(1)\nmemory usage: 164.0 bytes\n",
+  "output": "<class 'pandas.DataFrame'>\nRangeIndex: 2 entries, 0 to 1\nData columns (total 2 columns):\n #   Column  Non-Null Count  Dtype  \n---  ------  --------------  -----  \n 0   a       1 non-null      float64\n 1   b       2 non-null      str    \ndtypes: float64(1), str(1)\nmemory usage: 166.0 bytes\n",
   "units": [
    "04",
    "07",
